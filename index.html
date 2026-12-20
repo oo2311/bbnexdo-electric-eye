@@ -980,6 +980,20 @@
   #nicknameMsg{display:none;margin:6px 0 0 40px;font-size:13px;font-weight:800;
     color:#a13a67;line-height:1.5;text-align:left}
   #nicknameMsg.show{display:block}
+  #nicknameMsg.ok{color:#2b8a3e}
+  #nicknameMsg.dup{color:#e8590c}
+  #nicknameDupBtns{display:none;gap:8px;flex-wrap:wrap;
+    width:calc(100% - 40px);margin:7px 0 0 40px}
+  #nicknameDupBtns.show{display:flex}
+  #nicknameDupBtns .rank-submit,#nicknameDupBtns .rank-skip{
+    flex:1 1 auto;min-height:44px;padding:7px 12px;font-size:14.5px}
+  #nicknameDupBtns .rank-submit:disabled{filter:none;opacity:.75}
+  html.vp-landscape #nicknameDupBtns .rank-submit,
+  html.vp-landscape #nicknameDupBtns .rank-skip{
+    min-height:38px;padding:4px 10px;font-size:13px}
+  #nicknameDupNote{display:none;margin:5px 0 0 40px;font-size:12px;
+    font-weight:700;color:#b07a94;line-height:1.5;text-align:left}
+  #nicknameDupNote.show{display:block}
   #rankRenameSubmitBtn{display:none;width:calc(100% - 40px);
     margin:7px 0 0 40px;min-height:46px}
   #rankRenameSubmitBtn.show{display:block}
@@ -1010,6 +1024,8 @@
   .rank-dup-card p .pink{color:#ff2e6e}
   .rank-dup-btns{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
   .rank-dup-btns .rank-submit,.rank-dup-btns .rank-skip{min-height:50px;font-size:16.5px;padding:10px 22px}
+  .rank-dup-note{margin:9px 0 0;font-size:12.5px;font-weight:700;
+    color:#b07a94;line-height:1.5}
 
   /* per-baby counts on the result card: one small tidy row */
   #babyCounts{display:flex;justify-content:center;gap:8px;margin-top:9px;flex-wrap:wrap}
@@ -1292,17 +1308,20 @@
   .dirwatch.hot{box-shadow:0 0 0 2.5px #ffb3b3,0 5px 14px rgba(224,49,49,.35)}
   .dirwatch.hot .dw-sec{color:#e03131}
   /* leaderboard rows: medal / avatar / name / score on the first
-     line, the 5 baby heads with x-counts on their own full-width
-     second line underneath — counts can never run into the
+     line, the 5 baby heads with x-counts on their own second
+     line underneath — counts can never run into the
      「带走 N 个宝宝」 text under the score, and a long name wraps
-     in its own column without pressing the score */
+     in its own column without pressing the score. The avatar
+     sits in the first row only, so that row is avatar-tall and
+     the name (and score, staying level with it) centres on the
+     avatar: name centre ≈ avatar centre, neither贴底 nor贴顶. */
   .rank-row{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;
-    grid-template-areas:"no ava name score" "no ava counts counts";
+    grid-template-areas:"no ava name score" ". . counts counts";
     column-gap:10px;row-gap:3px;align-items:center}
   .rank-no{grid-area:no;width:34px}
   .rank-ava{grid-area:ava}
-  .rank-name{grid-area:name;align-self:end}
-  .rank-score{grid-area:score;align-self:start;padding-top:2px}
+  .rank-name{grid-area:name;align-self:center;padding-top:0}
+  .rank-score{grid-area:score;align-self:center;padding-top:0}
   .rank-counts{grid-area:counts;display:flex;gap:7px;flex-wrap:wrap;
     align-items:center;padding-top:1px}
   .rank-count{display:inline-flex;align-items:center;gap:2px;font-size:11.5px;
@@ -2089,13 +2108,14 @@
     width:clamp(24px,calc(var(--vvh)*.094),36px);
     height:clamp(24px,calc(var(--vvh)*.094),36px);border-width:2px}
   html.short-stage .rank-name{
-    font-size:clamp(12px,calc(var(--vvh)*.045),14.5px);line-height:1.2}
-  /* score and 带走 N 个宝宝 share the name line, so the baby
-     counts keep their own full second line without the row
-     growing a third line tall */
+    font-size:clamp(12px,calc(var(--vvh)*.045),14.5px);line-height:1.2;
+    align-self:center;padding-top:0}
+  /* score and 带走 N 个宝宝 share the name line, centred on the
+     avatar with it, so the baby counts keep their own full
+     second line without the row growing a third line tall */
   html.short-stage .rank-score{
     display:flex;align-items:baseline;gap:6px;padding-top:0;
-    align-self:end;line-height:1.2}
+    align-self:center;line-height:1.2}
   html.short-stage .rank-score b{
     display:inline;font-size:clamp(12.5px,calc(var(--vvh)*.048),15.5px);
     line-height:1.2}
@@ -2211,9 +2231,9 @@
     column-gap:6px;row-gap:0;box-shadow:0 2px 6px rgba(91,42,74,.09)}
   .rank-no{width:21px;font-size:12.5px;line-height:1.25}
   .rank-ava{flex-basis:27px;width:27px;height:27px;border-width:2px}
-  .rank-name{font-size:12.5px;line-height:1.3}
+  .rank-name{font-size:12.5px;line-height:1.3;align-self:center;padding-top:0}
   .rank-score{display:flex;align-items:baseline;gap:5px;padding-top:0;
-    align-self:end;line-height:1.25}
+    align-self:center;line-height:1.25}
   .rank-score b{display:inline;font-size:13px;line-height:1.25}
   .rank-score span{display:inline;font-size:9.5px;line-height:1.25}
   .rank-counts{gap:5px;padding-top:0}
@@ -2386,6 +2406,87 @@
   html.vp-landscape body .stairbtn{
     min-height:41px;min-width:86px;font-size:13px;padding:6px 12px;
     border-width:2.5px;box-shadow:0 4px 11px rgba(255,77,132,.35)}
+
+  /* ===== portrait leaderboard: card follows its content =====
+     The lightweight pass shrank every rank row globally and the
+     portrait card kept a fixed 80%-of-screen height, so four
+     entries sat tiny at the top over a big blank card. Upright,
+     the card is only as tall as its rows (capped at ~86% of the
+     visible height, the list scrolls inside past that, and four
+     entries fit whole) at the whack-a-mole size tiers below.
+     Landscape keeps the small
+     centre card above, untouched. */
+  html.vp-portrait body .rank-card{
+    width:min(430px,calc(var(--vvw) - 28px));max-width:none;
+    height:auto;max-height:min(calc(var(--vvh)*.86),680px);
+    align-self:center;
+    border-width:3px;border-radius:22px}
+  html.vp-portrait body .rank-head{padding:12px 16px 2px;gap:8px}
+  html.vp-portrait body .rank-head h2{font-size:21px;line-height:1.3}
+  html.vp-portrait body .rank-refresh{
+    min-height:40px;padding:6px 16px;font-size:14px;border-width:2.5px}
+  html.vp-portrait body .rank-close{
+    width:40px;height:40px;font-size:16px}
+  html.vp-portrait body .rank-status{
+    padding:1px 18px 6px;min-height:20px;font-size:13.5px;line-height:1.4}
+  html.vp-portrait body .rank-list{
+    flex:0 1 auto;min-height:0;padding:2px 12px 6px}
+  /* whack-a-mole tiers upright: avatar 48, name 15.5, score 22.
+     The counts line starts under the avatar and runs the rest of
+     the row width, so all five baby heads fit on one line
+     (22px heads, tight gaps, never wraps) instead of folding
+     3+2 and pushing the 4th entry past the card's bottom. */
+  html.vp-portrait body .rank-row{
+    grid-template-areas:"no ava name score" ". counts counts counts";
+    padding:7px 10px;margin-bottom:7px;border-radius:16px;
+    column-gap:7px;row-gap:3px;min-height:0}
+  html.vp-portrait body .rank-no{width:28px;font-size:16px;line-height:1.3}
+  html.vp-portrait body .rank-ava{
+    flex-basis:48px;width:48px;height:48px;border-width:2.5px}
+  html.vp-portrait body .rank-name{font-size:15.5px;line-height:1.35;
+    align-self:center;padding-top:0}
+  html.vp-portrait body .rank-score{
+    display:block;text-align:right;align-self:center;padding-top:0;
+    line-height:1.3}
+  html.vp-portrait body .rank-score b{
+    display:block;font-size:22px;line-height:1.25}
+  html.vp-portrait body .rank-score span{
+    display:block;font-size:12.5px;line-height:1.3}
+  html.vp-portrait body .rank-counts{
+    gap:5px;padding-top:0;flex-wrap:nowrap;min-width:0}
+  html.vp-portrait body .rank-count{
+    font-size:12.5px;line-height:1.3;flex:0 0 auto}
+  html.vp-portrait body .rank-count .rc-ava{
+    width:22px;height:22px;border-width:1.5px;flex:0 0 auto}
+  html.vp-portrait body .rank-empty{
+    padding:36px 16px;font-size:16px;line-height:1.75}
+  /* centred card, not pinned to the bottom: no bottom-bar
+     padding inside it, or a blank strip opens under the foot */
+  html.vp-portrait body .rank-foot{
+    padding:6px 14px 12px;
+    font-size:12.5px;line-height:1.4}
+
+  /* ===== landscape homepage: the page itself scrolls =====
+     Sideways, the portrait column is taller than the short
+     visible height, but html.vp-landscape body{overflow:hidden}
+     (for the game) outranked the homepage's overflow-y:auto,
+     so the start / rank buttons were cut off with no way to
+     reach them. On the homepage the document scrolls normally
+     (pan-y, so double-tap zoom stays off via manipulation on
+     the controls and the viewport meta); in game the fixed,
+     hidden-overflow stage above is unchanged. */
+  html.vp-landscape:has(>body:not(.in-game)){
+    overflow-y:auto;overscroll-behavior-y:auto;touch-action:pan-y}
+  html.vp-landscape body:not(.in-game){
+    height:auto;min-height:var(--vvh);
+    overflow-x:hidden;overflow-y:visible;
+    overscroll-behavior-y:auto;touch-action:pan-y;
+    -webkit-overflow-scrolling:touch}
+  html.vp-landscape body:not(.in-game) .wrap{
+    height:auto;min-height:var(--vvh);touch-action:pan-y;
+    padding-bottom:calc(18px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  html.vp-landscape body:not(.in-game) #selectScreen{touch-action:pan-y}
 </style>
 </head>
 <body>
@@ -2430,6 +2531,11 @@
         </div>
       </div>
       <p id="nicknameMsg" role="status"></p>
+      <div id="nicknameDupBtns">
+        <button class="rank-submit" id="nicknameDupUpdateBtn" type="button">这是我</button>
+        <button class="rank-skip" id="nicknameDupRenameBtn" type="button">改名字</button>
+      </div>
+      <p id="nicknameDupNote"></p>
       <button class="rank-submit" id="rankRenameSubmitBtn" type="button">用新昵称上榜</button>
     </div>
     <div id="diffSection" class="optrow">
@@ -2543,9 +2649,10 @@
     <h3>这个名字已存在</h3>
     <p id="rankDupText"></p>
     <div class="rank-dup-btns">
-      <button class="rank-submit" id="rankDupUpdateBtn" type="button">更新分数</button>
+      <button class="rank-submit" id="rankDupUpdateBtn" type="button">这是我</button>
       <button class="rank-skip" id="rankDupRenameBtn" type="button">修改名字</button>
     </div>
+    <p class="rank-dup-note" id="rankDupNote"></p>
   </div>
 </div>
 
@@ -2628,6 +2735,20 @@ function saveChallengeName(){
 }
 var rankRenamePending=false, rankRenameOldName="", nicknameNotice="";
 var rankSubmitBusy=false;
+/* Duplicate-name check at nickname-typing time (homepage, before
+   the run): typing / blur / tapping start pulls the cloud board.
+   A taken name shows its current score under the field and the
+   player picks 这是我 (accepted: may start, settlement
+   updates that row with no second dialog) or 改名字. Undecided
+   duplicate = cannot start. Offline never blocks starting —
+   settlement re-checks as before. Acceptance is in-memory only:
+   a fresh visit asks again, this session does not. */
+var nameCheck={status:"idle",name:"",score:0,accepted:false};
+var nameCheckSeq=0, nameCheckTimer=null, nameCheckStartBusy=false;
+function nameDupUndecided(){
+  return nameCheck.status==="dup"&&!nameCheck.accepted&&
+    nameCheck.name===challengeName&&!!challengeName;
+}
 /* challenge best record, kept on this device */
 var CH_BEST_KEY="bbnexdo-dianyan-challenge-best-v1";
 var challengeBest={score:0,babies:0};
@@ -2986,18 +3107,53 @@ function updateSelectUI(){
   var showRename=ch&&rankRenamePending;
   renameBtn.classList.toggle("show",showRename);
   renameBtn.disabled=!showRename||rankSubmitBusy||!nameReady||
-    challengeName===rankRenameOldName;
-  if(showRename){
-    nameMsg.textContent=nicknameNotice||(!nameReady
-      ?"先填个新昵称，再点「用新昵称上榜」提交刚才的成绩 ♡"
-      :(challengeName===rankRenameOldName
-        ?"「"+rankRenameOldName+"」有人用啦，改个新昵称再上榜 ♡"
-        :"新昵称填好啦，点「用新昵称上榜」提交刚才的成绩 ♡"));
-    nameMsg.classList.add("show");
-  }else{
-    nameMsg.textContent="";
-    nameMsg.classList.remove("show");
+    nameDupUndecided()||
+    (challengeName===rankRenameOldName&&!nameCheck.accepted);
+  /* duplicate-name check result under the nickname field */
+  var dupBtns=$("nicknameDupBtns"), dupForName=ch&&nameReady&&
+    nameCheck.name===challengeName&&nameCheck.status==="dup";
+  dupBtns.classList.toggle("show",!!dupForName);
+  var dupUpdateBtn=$("nicknameDupUpdateBtn");
+  dupUpdateBtn.disabled=!!nameCheck.accepted;
+  dupUpdateBtn.textContent=nameCheck.accepted?"✓ 这是我":"这是我";
+  var dupNote=$("nicknameDupNote");
+  dupNote.classList.toggle("show",!!dupForName);
+  dupNote.textContent=dupForName
+    ?"低于目前 "+fmt(nameCheck.score)+" 分的不重复记录":"";
+  var msgText="", msgCls="";
+  if(ch&&nameReady&&nameCheck.name===challengeName){
+    if(nameCheck.status==="checking"){
+      msgText="正在看看这个名字有没有人用…";
+    }else if(nameCheck.status==="dup"&&!nameCheck.accepted){
+      msgText="这个名字已存在，目前 "+fmt(nameCheck.score)+
+        " 分。是你的话点「这是我」，不是就改个名字 ♡";
+      msgCls="dup";
+    }else if(nameCheck.status==="dup"&&nameCheck.accepted){
+      msgText=showRename
+        ?"好啦，这是你，目前 "+fmt(nameCheck.score)+
+          " 分，打得比这高才会更新那一条 ♡"
+        :"好啦，这是你，目前 "+fmt(nameCheck.score)+
+          " 分，打得比这高才会更新那一条 ♡";
+      msgCls="ok";
+    }else if(nameCheck.status==="ok"){
+      msgText=showRename?"":("这个名字可以用 ♡");
+      msgCls="ok";
+    }else if(nameCheck.status==="offline"){
+      msgText="现在没网，查不了这个名字，可以先开始，结算时再查 ♡";
+    }
   }
+  if(showRename&&!nameDupUndecided()){
+    msgText=nicknameNotice||(!nameReady
+      ?"先填个新昵称，再点「用新昵称上榜」提交刚才的成绩 ♡"
+      :(challengeName===rankRenameOldName&&!nameCheck.accepted
+        ?"「"+rankRenameOldName+"」有人用啦，改个新昵称再上榜 ♡"
+        :(msgText||"新昵称填好啦，点「用新昵称上榜」提交刚才的成绩 ♡")));
+    if(!nameReady||(challengeName===rankRenameOldName&&
+       !nameCheck.accepted))msgCls="";
+  }
+  if(ch&&nicknameNotice)msgText=nicknameNotice;
+  nameMsg.textContent=msgText;
+  nameMsg.className=msgText?("show"+(msgCls?" "+msgCls:"")):"";
   $("diffEasy").classList.toggle("sel",diffMode==="easy");
   $("diffHard").classList.toggle("sel",diffMode==="hard");
   $("diffEasy").setAttribute("aria-pressed",diffMode==="easy"?"true":"false");
@@ -3019,19 +3175,74 @@ function updateSelectUI(){
       fmt(c.goal)+" 分</b>就通关<br>"+c.level.desc+" · 情敌 "+c.rivalCount+" 个";
   }
   var sb=$("startBtn");
-  sb.disabled=!selectedId||(ch&&!nameReady)||rankSubmitBusy;
+  var dupBlock=ch&&nameDupUndecided();
+  sb.disabled=!selectedId||(ch&&!nameReady)||rankSubmitBusy||
+    dupBlock||nameCheckStartBusy;
   sb.textContent=rankSubmitBusy?"上榜中…"
+    :(nameCheckStartBusy?"正在查昵称…"
     :(!selectedId?(ch&&!nameReady?"先选宝宝、填昵称":"先选一个宝宝")
     :(ch&&!nameReady?"先填昵称"
+    :(dupBlock?"先确认昵称 ♡"
     :(ch?("用 "+babyById(selectedId).name+" 开始挑战！")
-        :("用 "+babyById(selectedId).name+" 挑战"+c.level.name+"！"))));
+        :("用 "+babyById(selectedId).name+" 挑战"+c.level.name+"！"))))));
 }
 var nicknameComposing=false;
+/* Pull the cloud board and see whether this nickname is taken.
+   Resolves true when starting may proceed (free name, accepted
+   duplicate, or offline), false only for an undecided duplicate.
+   A name accepted earlier this session stays accepted on re-check
+   (score refreshed); typing a different name resets acceptance. */
+function checkNicknameDup(){
+  var name=challengeName;
+  if(!name){
+    nameCheck={status:"idle",name:"",score:0,accepted:false};
+    updateSelectUI();
+    return Promise.resolve(true);
+  }
+  var seq=++nameCheckSeq;
+  var wasAccepted=nameCheck.accepted&&nameCheck.name===name;
+  nameCheck={status:"checking",name:name,score:nameCheck.score,
+    accepted:wasAccepted};
+  updateSelectUI();
+  return fetchCloudRank().then(function(cloud){
+    if(seq!==nameCheckSeq||challengeName!==name)return !nameDupUndecided();
+    var best=null;
+    cloud.forEach(function(e){
+      if(e.name===name&&(!best||e.score>best.score))best=e;
+    });
+    nameCheck=best
+      ?{status:"dup",name:name,score:best.score,accepted:wasAccepted}
+      :{status:"ok",name:name,score:0,accepted:false};
+    updateSelectUI();
+    return !nameDupUndecided();
+  },function(){
+    if(seq!==nameCheckSeq||challengeName!==name)return !nameDupUndecided();
+    /* offline: never block starting; settlement re-checks */
+    nameCheck={status:"offline",name:name,score:0,accepted:wasAccepted};
+    updateSelectUI();
+    return true;
+  });
+}
+function scheduleNicknameCheck(){
+  if(nameCheckTimer)clearTimeout(nameCheckTimer);
+  nameCheckTimer=setTimeout(function(){
+    nameCheckTimer=null;
+    if(gameMode==="challenge"&&challengeName)checkNicknameDup();
+  },600);
+}
 function syncChallengeNameFromInput(){
+  var prev=challengeName;
   challengeName=cleanChallengeName($("challengeName").value);
   nicknameNotice="";
   saveChallengeName();   /* remembered: auto-filled next visit */
+  if(challengeName!==prev){
+    /* a different name needs its own check + its own decision */
+    nameCheckSeq++;
+    nameCheck={status:"idle",name:"",score:0,accepted:false};
+  }
   updateSelectUI();
+  if(challengeName)scheduleNicknameCheck();
+  else if(nameCheckTimer){clearTimeout(nameCheckTimer);nameCheckTimer=null;}
 }
 $("challengeName").addEventListener("compositionstart",function(){
   nicknameComposing=true;
@@ -3050,18 +3261,39 @@ $("challengeName").addEventListener("blur",function(){
   $("challengeName").value=challengeName;
   saveChallengeName();
   updateSelectUI();
+  if(nameCheckTimer){clearTimeout(nameCheckTimer);nameCheckTimer=null;}
+  if(gameMode==="challenge"&&challengeName)checkNicknameDup();
 });
 $("challengeName").addEventListener("keydown",function(ev){
   if(ev.key==="Enter"){ ev.preventDefault(); $("challengeName").blur(); }
 });
 pressable($("rankRenameSubmitBtn"),function(){
   if(!rankRenamePending||rankSubmitBusy||!challengeName||
-     challengeName===rankRenameOldName)return;
+     nameDupUndecided()||
+     (challengeName===rankRenameOldName&&!nameCheck.accepted))return;
   audio(); tone(1319,0.12,"sine",0.1);
   submitRank();
 });
+pressable($("nicknameDupUpdateBtn"),function(){
+  if(nameCheck.status!=="dup"||nameCheck.name!==challengeName)return;
+  nameCheck.accepted=true;
+  audio(); tone(1319,0.12,"sine",0.1);
+  updateSelectUI();
+});
+pressable($("nicknameDupRenameBtn"),function(){
+  audio(); tone(1047,0.1,"sine",0.1);
+  var input=$("challengeName");
+  input.focus();
+  input.select();   /* typing replaces the taken name straight away */
+});
 pressable($("gameModeLevels"),function(){ gameMode="levels"; audio(); tone(1047,0.1,"sine",0.1); updateSelectUI(); });
-pressable($("gameModeChallenge"),function(){ gameMode="challenge"; audio(); tone(1319,0.12,"sine",0.1); updateSelectUI(); });
+pressable($("gameModeChallenge"),function(){
+  gameMode="challenge"; audio(); tone(1319,0.12,"sine",0.1);
+  updateSelectUI();
+  /* a remembered nickname gets checked as soon as challenge opens */
+  if(challengeName&&nameCheck.name!==challengeName)checkNicknameDup();
+  else if(challengeName&&nameCheck.status==="idle")checkNicknameDup();
+});
 pressable($("diffEasy"),function(){ diffMode="easy"; audio(); tone(1047,0.1,"sine",0.1); updateSelectUI(); });
 pressable($("diffHard"),function(){ diffMode="hard"; audio(); tone(784,0.12,"sine",0.1); updateSelectUI(); });
 updateSelectUI();
@@ -3479,25 +3711,45 @@ function startGame(){
    turning the phone sideways (real landscape) then starts the
    game by itself. Already landscape: straight in. */
 function requestStart(){
-  if(!selectedId||rankSubmitBusy)return;
+  if(!selectedId||rankSubmitBusy||nameCheckStartBusy)return;
   if(gameMode==="challenge"&&!challengeName){
     $("challengeName").focus();
     return;
   }
   if(gameMode==="challenge")saveChallengeName();
   if(playing&&document.body.classList.contains("in-game"))return;
-  playing=false;  /* a stale flag must never block starting from home */
-  audio();
-  if(window.__setWantGame)window.__setWantGame(true);
-  if(window.__vpLandscape){ pendingStart=false; startGame(); }
-  else pendingStart=true;
+  audio();   /* unlock sound inside the tap, before any await */
+  function go(){
+    playing=false;  /* a stale flag must never block starting from home */
+    if(window.__setWantGame)window.__setWantGame(true);
+    if(window.__vpLandscape){ pendingStart=false; startGame(); }
+    else pendingStart=true;
+  }
+  if(gameMode!=="challenge"){ go(); return; }
+  /* fresh duplicate check right before starting: an undecided
+     duplicate blocks here and shows the choice under the field;
+     a free name, an accepted duplicate, or being offline all go */
+  if(nameCheckTimer){clearTimeout(nameCheckTimer);nameCheckTimer=null;}
+  nameCheckStartBusy=true;
+  updateSelectUI();
+  checkNicknameDup().then(function(mayStart){
+    nameCheckStartBusy=false;
+    updateSelectUI();
+    if(!mayStart){
+      $("nicknameSection").scrollIntoView({block:"center"});
+      return;
+    }
+    go();
+  });
 }
 /* plain click, not pressable: starting is idempotent, and a quick
    gate-back -> start tap must never be eaten by press debounce */
 $("startBtn").addEventListener("click",requestStart);
 pressable($("againBtn"),function(){
   if(rankSubmitBusy)return;
-  if(gameMode==="challenge"&&!challengeName){ goHome(); return; }
+  if(gameMode==="challenge"&&(!challengeName||nameDupUndecided())){
+    goHome(); return;
+  }
   if(resultAction==="next")currentLevel=Math.min(LEVELS.length-1,currentLevel+1);
   else if(resultAction==="restart")currentLevel=0;
   if(window.__setWantGame)window.__setWantGame(true);
@@ -5868,9 +6120,11 @@ function sanitizeRank(e,fallbackId){
     });
     if(any)counts=tmp;
   }
+  var knownBest=(typeof e.knownBest==="number"&&isFinite(e.knownBest)&&
+    e.knownBest>=0)?Math.floor(e.knownBest):null;
   return {id:id,name:name,avatar:avatar,score:score,babies:babies,counts:counts,
     diff:e.diff==="challenge"?"challenge":(e.diff==="hard"?"hard":"easy"),date:date,
-    pending:e.pending===true,replace:e.replace===true};
+    pending:e.pending===true,replace:e.replace===true,knownBest:knownBest};
 }
 function rankSort(arr){
   return arr.sort(function(a,b){
@@ -5878,13 +6132,13 @@ function rankSort(arr){
       String(a.date||"").localeCompare(String(b.date||""));
   });
 }
-/* one name, one row — keep that name's highest score; your own
-   pending update wins over the cloud row it is replacing, even
-   when the new score is lower (the player chose to update) */
+/* one name, one row — keep that name's highest score, always:
+   a lower (or equal) new score never replaces the existing row
+   and is never recorded as a second row */
 function dedupeRank(arr){
   var sorted=(arr||[]).slice().sort(function(a,b){
-    return ((b.pending?1:0)-(a.pending?1:0))||(b.score-a.score)||
-      (b.babies-a.babies)||String(a.date||"").localeCompare(String(b.date||""));
+    return (b.score-a.score)||(b.babies-a.babies)||
+      String(a.date||"").localeCompare(String(b.date||""));
   });
   var seen={},out=[];
   sorted.forEach(function(e){
@@ -5971,7 +6225,7 @@ function clearPending(id){
 }
 function postCloudEntry(entry){
   var clean=Object.assign({},entry);
-  delete clean.pending; delete clean.replace; /* local-only flags */
+  delete clean.pending; delete clean.replace; delete clean.knownBest;
   return cloudFetch(CLOUD_BASE+"/scores/"+encodeURIComponent(entry.id),{
     method:"POST",
     headers:{"Content-Type":"application/json"},
@@ -6008,10 +6262,17 @@ function syncCloudEntry(entry){
       var same=state.all.filter(function(e){
         return e.name===entry.name&&e.id!==entry.id;
       });
+      var bestSame=null;
+      same.forEach(function(e){
+        if(!bestSame||e.score>bestSame.score)bestSame=e;
+      });
+      if(bestSame&&entry.replace&&entry.score<=bestSame.score){
+        /* not higher than the existing row: don't record it again,
+           don't lower the board — the highest score stays */
+        return {posted:false,kept:bestSame,cloud:cloud};
+      }
       if(same.length&&!entry.replace){
-        var best=same[0];
-        same.forEach(function(e){if(e.score>best.score)best=e;});
-        return {posted:false,dup:best,cloud:cloud};
+        return {posted:false,dup:bestSame,cloud:cloud};
       }
       var merged=dedupeRank(cloud.filter(function(e){
         return e.name!==entry.name;
@@ -6044,6 +6305,11 @@ function syncCloudEntry(entry){
          isn't full; if it is, this fails and the score stays
          pending on this phone for the next retry */
       if(attempt>1)throw err;
+      if(entry.replace&&typeof entry.knownBest==="number"&&
+         entry.score<=entry.knownBest){
+        return {posted:false,cloud:null,
+          kept:{name:entry.name,score:entry.knownBest}};
+      }
       return postCloudEntry(entry).then(function(){
         return {posted:true,rank:0,cloud:null};
       });
@@ -6161,6 +6427,12 @@ function refreshRank(manual){
       chain=chain.then(function(){
         return syncCloudEntry(e).then(function(res){
           if(res.dup){rankDupBlocked[e.id]=1;return;}
+          if(res.kept){
+            saveLocalRank(loadLocalRank().filter(function(x){
+              return x.id!==e.id;
+            }));
+            changed=true;return;
+          }
           if(!res.posted)clearPending(e.id); /* didn't qualify; stop retrying */
           changed=true;
         },function(){});
@@ -6288,6 +6560,18 @@ function showRankForm(P){
   function announce(entries){
     if(seq!==rankFormSeq||rankSubmitted)return;
     var myName=rankResultData.name;
+    var sameBest=null;
+    entries.forEach(function(e){
+      if(e.name===myName&&(!sameBest||e.score>sameBest.score))sameBest=e;
+    });
+    if(sameBest&&rankResultData.score<=sameBest.score){
+      $("rankFormTitle").textContent="🏆 「"+myName+"」目前最高 "+
+        fmt(sameBest.score)+" 分";
+      $("rankFormMsg").textContent="这局 "+fmt(rankResultData.score)+
+        " 分不高于目前最高分，不重复记录，榜上保留 "+
+        fmt(sameBest.score)+" 分 ♡";
+      return;
+    }
     var ahead=entries.filter(function(e){
       return e.name!==myName&&
         (e.score>rankResultData.score||
@@ -6297,7 +6581,9 @@ function showRankForm(P){
     if(rank<=RANK_MAX){
       $("rankFormTitle").textContent="🏆 恭喜「"+myName+"」上榜啦！第 "+
         rank+" 名，点上榜提交";
+      $("rankFormMsg").textContent="";
     }else{
+      $("rankFormTitle").textContent="🏆 用这个昵称上排行榜";
       $("rankFormMsg").textContent="这局大概第 "+rank+
         " 名，还没进前 "+RANK_MAX+" 名，再冲一冲就能上榜啦 💗";
     }
@@ -6308,17 +6594,44 @@ function showRankForm(P){
     announce(cloudDisplay(cloud));
   },function(){});
 }
-var rankPendingEntry=null;
+var rankPendingEntry=null, rankPendingBest=null;
+/* this run didn't beat the name's existing best: record nothing,
+   keep the highest row, and say so on the result card (and on the
+   homepage when the score was submitted from there) */
+function keepExistingBest(entry,best){
+  var bestScore=(best&&typeof best==="object")?best.score:best;
+  saveLocalRank(loadLocalRank().filter(function(e){
+    return e.id!==entry.id;
+  }));
+  lastRankEntryId=(best&&best.id)?best.id:null;
+  var msg="这局 "+fmt(entry.score)+" 分不高于目前最高分 "+
+    fmt(bestScore)+" 分，不重复记录，榜上保留 "+
+    fmt(bestScore)+" 分 ♡";
+  nicknameNotice=rankRenamePending?msg:"";
+  rankRenamePending=false; rankRenameOldName="";
+  setRankSubmitState(false);
+  updateSelectUI();
+  $("rankForm").style.display="block";
+  $("rankFormTitle").textContent="🏆 「"+entry.name+"」目前最高 "+
+    fmt(bestScore)+" 分";
+  $("rankFormMsg").textContent=msg;
+  var btn=$("rankSubmitBtn");
+  btn.disabled=true; btn.textContent="已保留最高分";
+  btn.classList.remove("ready");
+}
 function showRankDup(entry,best){
-  rankPendingEntry=entry;
+  rankPendingEntry=entry; rankPendingBest=best;
+  entry.knownBest=best.score;
   $("rankDupText").innerHTML=
     "「"+escHtml(entry.name)+"」已经在排行榜上啦<br>"+
     "现有最高分 <span class='pink'>"+fmt(best.score)+"</span> 分 · "+
     "本局 <span class='pink'>"+fmt(entry.score)+"</span> 分<br>"+
-    (entry.score<best.score
-      ?"点「更新分数」的话，榜上会变成 <span class='pink'>"+
-        fmt(entry.score)+"</span> 分（比现在低哦）"
-      :"点「更新分数」就用本局成绩更新那一条");
+    (entry.score<=best.score
+      ?"这局不高于目前最高分，点「这是我」不会重复记录，"+
+        "榜上保留 <span class='pink'>"+fmt(best.score)+"</span> 分"
+      :"点「这是我」就用本局成绩更新那一条");
+  $("rankDupNote").textContent=
+    "低于目前 "+fmt(best.score)+" 分的不重复记录";
   $("rankDupOverlay").classList.add("open");
 }
 function submitRank(){
@@ -6357,6 +6670,14 @@ function submitRank(){
   var localSame=loadLocalRank().filter(function(e){return e.name===name;});
   saveLocalRank(loadLocalRank().concat([entry]));
   lastRankEntryId=entry.id;
+  /* already chose 这是我 at nickname time: update that
+     row directly, no second duplicate dialog at settlement */
+  if(nameCheck.accepted&&nameCheck.name===name){
+    entry.replace=true;
+    entry.knownBest=nameCheck.score;
+    doCloudRank(entry);
+    return;
+  }
   /* same name already on the shared board? let the player decide —
      never silently add a second row or overwrite someone's row.
      Check the fresh cloud board; offline, check this phone's cache
@@ -6383,8 +6704,8 @@ function doCloudRank(entry){
   setRankSubmitState(true);
   updateSelectUI();
   saveLocalRank(loadLocalRank().filter(function(e){
-    return e.id!==entry.id&&e.name!==entry.name;
-  }).concat([entry]));
+    return e.id!==entry.id;
+  }).concat([entry])); /* dedupe keeps the name's highest row */
   lastRankEntryId=entry.id;
   function finish(msg,prefetched){
     rankRenamePending=false; rankRenameOldName=""; nicknameNotice="";
@@ -6395,6 +6716,11 @@ function doCloudRank(entry){
     setTimeout(function(){ openRank(true,prefetched); },650);
   }
   syncCloudEntry(entry).then(function(res){
+    if(res.kept){ /* not higher than the existing row: keep it */
+      if(res.cloud)cloudDisplay(res.cloud);
+      keepExistingBest(entry,res.kept);
+      return;
+    }
     if(res.dup){ /* someone took the name meanwhile: ask, don't overwrite */
       setRankSubmitState(false);
       updateSelectUI();
@@ -6434,8 +6760,14 @@ function doCloudRank(entry){
 $("rankDupUpdateBtn").addEventListener("click",function(){
   $("rankDupOverlay").classList.remove("open");
   if(rankPendingEntry){
-    var entry=rankPendingEntry; rankPendingEntry=null;
+    var entry=rankPendingEntry, best=rankPendingBest;
+    rankPendingEntry=null; rankPendingBest=null;
+    if(best&&entry.score<=best.score){
+      keepExistingBest(entry,best);
+      return;
+    }
     entry.replace=true; entry.pending=true;
+    if(best)entry.knownBest=best.score;
     delete rankDupBlocked[entry.id];
     rankRenamePending=false; rankRenameOldName=""; nicknameNotice="";
     doCloudRank(entry);
@@ -6444,6 +6776,7 @@ $("rankDupUpdateBtn").addEventListener("click",function(){
 $("rankDupRenameBtn").addEventListener("click",function(){
   $("rankDupOverlay").classList.remove("open");
   var oldName=challengeName;
+  rankPendingBest=null;
   if(rankPendingEntry){
     /* drop the pending row saved under the taken name */
     var dropId=rankPendingEntry.id;
@@ -6458,6 +6791,7 @@ $("rankDupRenameBtn").addEventListener("click",function(){
   nicknameNotice="";
   gameMode="challenge";
   goHome();
+  checkNicknameDup();   /* show the taken-name choice under the field */
   $("nicknameSection").scrollIntoView({block:"center"});
   if(!window.__vpLandscape){
     var input=$("challengeName");
