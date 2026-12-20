@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>BBNEXDO电眼游戏</title>
@@ -27,11 +27,13 @@
    that nickname next to the player's own 上榜 button. */
 (function(){
   var last=null, lastVars="", wantGame=false, gateMode="";
+  var appliedW=0, appliedH=0, appliedLand=null;
   /* No page zoom, ever: double-tap / pinch must not magnify the game
-     (rapid-tapping a baby is gameplay). touch-action:manipulation in
-     CSS kills double-tap zoom; iOS pinch arrives as gesture events,
-     so those are cancelled here; the viewport meta already says
-     maximum-scale=1, user-scalable=no. */
+     (rapid-tapping a baby is gameplay). CSS touch-action is pan-y on
+     the homepage's inner scroller and none everywhere else (never
+     manipulation, which still allows pinch-zoom); iOS pinch also
+     arrives as gesture events, so those are cancelled here; the
+     viewport meta already says maximum-scale=1, user-scalable=no. */
   ["gesturestart","gesturechange","gestureend"].forEach(function(t){
     document.addEventListener(t,function(e){ e.preventDefault(); },
       {passive:false});
@@ -44,31 +46,49 @@
     /* The stage is sized from the VISUAL viewport — the area actually
        visible between the browser chrome — never from 100dvh/dvw,
        which on iOS can be taller than what is on screen and cropped
-       the title / start button off the edges. */
+       the title / start button off the edges.
+       BUT the size is then FROZEN. Almost every homepage size is a
+       calc() off --vvh, and the visual viewport grows/shrinks while
+       the player swipes (Safari toolbars collapsing/expanding), so
+       feeding it straight through made the whole page visibly grow
+       and shrink mid-slide. A new size is accepted only for a real
+       change: first load, turning the phone, a width change over
+       24px (window resize — pinch zoom never changes innerWidth),
+       a height jump over 170px (keyboard / split-screen, far more
+       than any toolbar), or while typing in the nickname box.
+       Toolbar wobble in between changes nothing on screen; the
+       homepage's inner scroller absorbs any small difference.
+       Visual-viewport offsets are pinned to 0 for the same reason:
+       they shift while sliding/zooming and dragged overlays along. */
     var vv=window.visualViewport;
-    var vw=vv?vv.width:w, vh=vv?vv.height:h;
-    var vox=vv?vv.offsetLeft:0, voy=vv?vv.offsetTop:0;
+    var vh=vv?vv.height:h;
     var land=w>h;
     window.__vpLandscape=land;
+    var typing=!!(document.activeElement&&
+      /INPUT|TEXTAREA/.test(document.activeElement.tagName||""));
+    if(!appliedH||land!==appliedLand||Math.abs(w-appliedW)>24||
+       Math.abs(vh-appliedH)>170||typing){
+      appliedW=w; appliedH=vh; appliedLand=land;
+    }
     var root=document.documentElement;
-    var vars=[vw,vh,vox,voy].map(function(n){
-      return Math.round(n*10)/10; }).join(",");
+    var vars=appliedW+","+Math.round(appliedH*10)/10;
     if(vars!==lastVars){
       lastVars=vars;
       var st=root.style;
-      st.setProperty("--vvw",vw+"px");
-      st.setProperty("--vvh",vh+"px");
-      st.setProperty("--vvox",vox+"px");
-      st.setProperty("--vvoy",voy+"px");
-      st.setProperty("--stage-w",vw+"px");
-      st.setProperty("--stage-h",vh+"px");
+      st.setProperty("--vvw",appliedW+"px");
+      st.setProperty("--vvh",appliedH+"px");
+      st.setProperty("--vvox","0px");
+      st.setProperty("--vvoy","0px");
+      st.setProperty("--stage-w",appliedW+"px");
+      st.setProperty("--stage-h",appliedH+"px");
     }
     root.classList.toggle("vp-landscape",land);
     root.classList.toggle("vp-portrait",!land);
     /* Short stage: a phone turned sideways inside a browser/host page
        leaves only ~250-390px of height; <=460px gets the compact
-       one-screen layout. */
-    root.classList.toggle("short-stage",land&&vh<=460);
+       one-screen layout. Judged on the frozen height, so the class
+       cannot flip (and resize everything) mid-slide either. */
+    root.classList.toggle("short-stage",land&&appliedH<=460);
     root.classList.toggle("want-game",wantGame);
     var gate=document.getElementById("rotateGate");
     if(gate){
@@ -1665,8 +1685,8 @@
      labelled capsule groups (mode / difficulty / level) + info +
      big start + leaderboard under it on the right, one small howto
      line along the bottom. No stacked heavy boxes, no blank hole. */
-  :root{--vvw:100dvw;--vvh:100dvh;--vvox:0px;--vvoy:0px;
-    --stage-w:100dvw;--stage-h:100dvh}
+  :root{--vvw:100svw;--vvh:100svh;--vvox:0px;--vvoy:0px;
+    --stage-w:100svw;--stage-h:100svh}
   html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;
     overscroll-behavior:none}
   /* gate / overlays fit the visible area */
@@ -2862,6 +2882,48 @@
   /* director nameplate stays readable facing left */
   .dir-plate-text{transform-box:fill-box;transform-origin:center}
   .ent.face-left .dir-plate-text{transform:scaleX(-1)}
+
+  /* ===== locked page: sliding never resizes or zooms anything =====
+     The document itself never scrolls, pans sideways, rubber-bands
+     or zooms: html/body are pinned to the frozen stage size (see
+     the <head> script) with touch-action:none, so double-tap and
+     pinch have nothing to magnify and a swipe cannot drag the page
+     around or collapse the browser toolbars into a resize.
+     The one thing allowed to move is the homepage column inside
+     .wrap, and only straight up/down (pan-y, contained, so reaching
+     its end does not stretch the page). The game, gate and overlays
+     are fully locked; only their inner lists/cards may pan-y. */
+  html,body{height:100%;overflow:hidden!important;
+    overscroll-behavior:none!important;touch-action:none;
+    -webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{position:fixed;inset:0;width:100%;
+    height:var(--vvh)!important;min-height:0!important;
+    -webkit-user-select:none;user-select:none}
+  body input{-webkit-user-select:text;user-select:text}
+  .wrap{height:100%!important;min-height:0!important;max-height:100%;
+    overflow:hidden;overscroll-behavior:none;touch-action:none}
+  body:not(.in-game) .wrap{overflow-y:auto;overflow-x:hidden;
+    overscroll-behavior:contain;touch-action:pan-y;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none}
+  body:not(.in-game) .wrap::-webkit-scrollbar{display:none}
+  /* controls on the homepage: a swipe starting on a card/button
+     scrolls the column, never pinch-zooms (manipulation allowed
+     pinch) and never double-tap-zooms */
+  body:not(.in-game) button,body:not(.in-game) input,
+  body:not(.in-game) .card{touch-action:pan-y}
+  /* in game everything is locked solid */
+  body.in-game,body.in-game .wrap,body.in-game #gameScreen,
+  body.in-game #arena,body.in-game button{touch-action:none}
+  body.mode-landscape #gameScreen{height:var(--vvh)}
+  #rankOverlay,#rankDupOverlay,#result,#rotateGate{
+    overscroll-behavior:none;touch-action:none}
+  #rankOverlay,#rankDupOverlay{width:var(--vvw);height:var(--vvh);
+    right:auto;bottom:auto}
+  .rank-list,.result-card,.rank-dup-card{
+    overscroll-behavior:contain;touch-action:pan-y;
+    -webkit-overflow-scrolling:touch}
+  #gateBackBtn{touch-action:none}
+  img{-webkit-user-drag:none}
 
 </style>
 </head>
