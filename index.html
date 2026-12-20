@@ -22,11 +22,13 @@
       stage 90deg to fill the portrait screen. If the viewport
       later really turns landscape, rotation switches itself off.
    Going back home clears wantGame and rotation, so the homepage
-   is upright again. Name entry in rotated mode briefly
-   un-rotates into an upright sheet so the system keyboard (and
-   Chinese IME) is the right way up. */
+   is upright again. Leaderboard name entry stays right in the
+   landscape stage: tap the field on the result card and type
+   with the landscape system keyboard (Chinese IME included) —
+   never un-rotate, never ask the player to turn the phone
+   upright just to type. */
 (function(){
-  var last=null, rotated=false, nameEntry=false, dir=-1, lastVars="", wantGame=false;
+  var last=null, rotated=false, dir=-1, lastVars="", wantGame=false;
   /* No page zoom, ever: double-tap / pinch must not magnify the game
      (rapid-tapping a baby is gameplay). touch-action:manipulation in
      CSS kills double-tap zoom; iOS pinch arrives as gesture events,
@@ -50,8 +52,8 @@
     var vox=vv?vv.offsetLeft:0, voy=vv?vv.offsetTop:0;
     var realLand=w>h;
     if(realLand)rotated=false;      /* true landscape wins, no rotation */
-    var rotOn=rotated&&!realLand&&!nameEntry;
-    var land=realLand||rotated||nameEntry;
+    var rotOn=rotated&&!realLand;
+    var land=realLand||rotated;
     window.__vpLandscape=land;
     window.__rotDir=rotOn?dir:0;
     var root=document.documentElement;
@@ -79,7 +81,6 @@
     root.classList.toggle("short-stage",land&&stageH<=460);
     root.classList.toggle("rotated",rotOn);
     root.classList.toggle("rot-flip",rotOn&&dir>0);
-    root.classList.toggle("name-entry",nameEntry);
     root.classList.toggle("want-game",wantGame);
     var gate=document.getElementById("rotateGate");
     if(gate){
@@ -101,7 +102,6 @@
   window.__setWantGame=function(on){ wantGame=!!on; apply(); };
   window.__wantGame=function(){ return wantGame; };
   window.__flipRotated=function(){ dir=-dir; apply(); };
-  window.__setNameEntry=function(on){ nameEntry=!!on; apply(); };
   window.__isRotated=function(){ return !!window.__rotDir; };
   apply();
   window.addEventListener("resize",apply);
@@ -960,7 +960,7 @@
   .rank-form-msg:empty{display:none}
   body.mode-landscape #rankForm{margin-top:7px;padding:7px 10px}
   body.mode-landscape .rank-form-title{font-size:14.5px;margin-bottom:5px}
-  body.mode-landscape #rankName{min-height:42px;padding:6px 14px;font-size:15px}
+  body.mode-landscape #rankName{min-height:42px;padding:6px 14px;font-size:16px}
   body.mode-landscape .rank-submit,body.mode-landscape .rank-skip{min-height:42px;padding:6px 16px;font-size:15px}
 
   #rankDupOverlay{position:fixed;inset:0;z-index:140;display:none;align-items:center;justify-content:center;
@@ -1457,8 +1457,6 @@
   html.rotated body:not(.in-game) #flipBtn{display:block}
   #flipRow{display:none}
   html.rotated #flipRow{display:flex}
-  .rank-form-hint{display:none;font-size:12px;font-weight:800;color:#a06a85;margin-top:6px}
-  html.rotated .rank-form-hint{display:block}
 
   html.rotated{overflow:hidden}
   html.rotated body,html.rotated body.in-game.mode-landscape{
@@ -1559,7 +1557,7 @@
   html.rotated .rank-count .rc-ava{width:22px;height:22px}
   html.rotated .rank-count{font-size:11.5px}
   /* result card fits the stage height whole, buttons included
-     (the rotated-only name hint must not push them off the card) */
+     (nothing may push the name row / buttons off the card) */
   html.rotated #result{padding:8px}
   html.rotated .result-card{padding:8px 14px 7px}
   html.rotated .result-card h2{font-size:18px;line-height:1.25}
@@ -1571,42 +1569,13 @@
   html.rotated .baby-count .bc-n{font-size:11.5px}
   html.rotated #rankForm{margin-top:5px;padding:5px 8px}
   html.rotated .rank-form-title{font-size:13.5px;margin-bottom:3px}
-  html.rotated #rankName{min-height:38px;padding:5px 12px;font-size:14px}
+  html.rotated #rankName{min-height:42px;padding:5px 12px;font-size:16px}
   html.rotated .rank-submit,html.rotated .rank-skip{
     min-height:38px;padding:5px 14px;font-size:14px}
-  html.rotated .rank-form-hint{font-size:11px;margin-top:4px}
   html.rotated .rank-form-msg{font-size:12px;margin-top:4px}
   html.rotated .result-btns{margin-top:5px}
   html.rotated .result-btns .bigbtn{font-size:15px;padding:6px 20px;min-height:40px}
   html.rotated .ghostbtn{font-size:15px;padding:5px 18px;min-height:40px}
-
-  /* upright name sheet: shown instead of the rotated stage while
-     typing, so the portrait system keyboard / Chinese IME is the
-     right way up. The game behind it is untouched. */
-  #nameSheet{display:none;position:fixed;inset:0;z-index:1100;
-    align-items:flex-start;justify-content:center;
-    padding:9dvh 18px 18px;
-    background:
-      radial-gradient(circle at 16% 12%,rgba(255,255,255,.8) 0 64px,transparent 140px),
-      radial-gradient(circle at 86% 82%,rgba(190,228,255,.65) 0 76px,transparent 160px),
-      linear-gradient(180deg,#ffd3e6 0%,#fff0f6 48%,#d9f1ff 100%)}
-  html.name-entry #nameSheet{display:flex}
-  html.name-entry .wrap,html.name-entry #flipBtn{display:none}
-  html.name-entry #rankOverlay,html.name-entry #rankDupOverlay{visibility:hidden}
-  html.name-entry body{overflow:hidden}
-  .name-sheet-card{background:linear-gradient(180deg,#fff,#fff3f8 60%,#eaf6ff);
-    border:4px solid #ffd0e2;border-radius:26px;width:100%;max-width:430px;
-    padding:20px 20px 16px;text-align:center;
-    box-shadow:0 24px 56px rgba(91,42,74,.35)}
-  .name-sheet-title{margin:0;font-size:22px;font-weight:900;color:#e8437f}
-  .name-sheet-sub{margin:6px 0 14px;font-size:14px;font-weight:800;color:#a06a85}
-  #nameSheetInput{width:100%;font-family:inherit;font-size:18px;font-weight:700;
-    color:#5b2a4a;border:2.5px solid #ffd0e2;border-radius:999px;
-    padding:12px 18px;min-height:54px;background:#fff;outline:none;text-align:center}
-  #nameSheetInput:focus{border-color:#ff8fb5}
-  .name-sheet-btns{display:flex;gap:10px;justify-content:center;margin-top:14px}
-  .name-sheet-btns .rank-submit,.name-sheet-btns .rank-skip{
-    flex:1 1 0;min-height:52px;font-size:17px;padding:10px 8px}
 
   /* ===== corridor furniture scales with arena height (--ah) =====
      Doors/windows/board/stairs keep their proportions at any arena
@@ -1787,8 +1756,8 @@
     transform:translateY(var(--vvh)) rotate(-90deg)}
   html.rotated.rot-flip body,html.rotated.rot-flip body.in-game.mode-landscape{
     transform:translateX(var(--vvw)) rotate(90deg)}
-  /* gate / name sheet / overlays also fit the visible area */
-  #rotateGate,#nameSheet{left:var(--vvox);top:var(--vvoy);right:auto;bottom:auto;
+  /* gate / overlays also fit the visible area */
+  #rotateGate{left:var(--vvox);top:var(--vvoy);right:auto;bottom:auto;
     width:var(--vvw);height:var(--vvh)}
   html.vp-landscape:not(.rotated) #rankOverlay,
   html.vp-landscape:not(.rotated) #rankDupOverlay{
@@ -2055,6 +2024,10 @@
     max-width:none;text-align:center;
     font-size:clamp(10px,calc(var(--vvh)*.0145),11px);line-height:1.5;
     white-space:nowrap;color:#b07a98}
+  body:not(.in-game) #selectScreen .credit{flex:0 0 auto;margin:0;
+    text-align:center;font-weight:600;letter-spacing:.02em;
+    font-size:clamp(10px,calc(var(--vvh)*.014),11px);line-height:1.55;
+    color:#bd8ca8}
   /* leaderboard from the portrait homepage fits the visible area */
   body:not(.in-game) #rankOverlay,body:not(.in-game) #rankDupOverlay{
     left:var(--vvox);top:var(--vvoy);right:auto;bottom:auto;
@@ -2067,6 +2040,28 @@
     body:not(.in-game){height:auto;min-height:var(--vvh);overflow-y:auto}
     body:not(.in-game) .wrap{height:auto;min-height:var(--vvh)}
   }
+
+  /* ===== typing a leaderboard name, right in the landscape stage =====
+     The landscape keyboard takes the bottom half of the screen and
+     shrinks the visual viewport (--vvh), which already shrinks the
+     game screen / arena / result overlay with it. While the name
+     field is focused (body.typing-rank) the card also compacts —
+     HUD and baby counts step aside, the card hugs the top — so the
+     name row and its 上榜 button stay on the visible strip above
+     the keyboard, one screen, no scrolling needed to submit. */
+  body.typing-rank .hud{display:none}
+  body.typing-rank #result{align-items:flex-start;padding:6px}
+  body.typing-rank .result-card{padding:8px 14px 8px;max-width:560px}
+  body.typing-rank .result-card h2{font-size:17px;line-height:1.25}
+  body.typing-rank .result-card .stats{font-size:12px;line-height:1.4}
+  body.typing-rank .result-card .stats .pink{font-size:14px}
+  body.typing-rank #babyCounts{display:none}
+  body.typing-rank #rankForm{margin-top:5px;padding:6px 10px}
+  body.typing-rank .rank-form-title{font-size:14px;margin-bottom:4px}
+  body.typing-rank #rankName{min-height:44px;font-size:16px}
+  body.typing-rank .rank-submit,body.typing-rank .rank-skip{
+    min-height:44px;font-size:16px;padding:6px 18px}
+  body.typing-rank .result-btns{display:none}
 </style>
 </head>
 <body>
@@ -2084,17 +2079,6 @@
   </div>
 </div>
 <button id="flipBtn" type="button" aria-label="画面方向反了，翻转画面">⇄ 画面反了</button>
-<div id="nameSheet" role="dialog" aria-label="填名字上排行榜">
-  <div class="name-sheet-card">
-    <p class="name-sheet-title">🏆 填名字上排行榜</p>
-    <p class="name-sheet-sub">把手机转正打字，可以打中文 ♡</p>
-    <input id="nameSheetInput" type="text" maxlength="24" placeholder="你的名字" autocomplete="off" enterkeyhint="done" aria-label="排行榜名字">
-    <div class="name-sheet-btns">
-      <button class="rank-submit" id="nameSheetSubmit" type="button">上榜</button>
-      <button class="rank-skip" id="nameSheetCancel" type="button">先不填</button>
-    </div>
-  </div>
-</div>
 <div class="wrap">
 
   <section id="selectScreen">
@@ -2130,6 +2114,7 @@
     </div>
     </div>
     <p class="howto"><b>长按宝宝</b>放电（滑开停）♡ <b>左右键</b>移动 ♡ 同层30秒主任来</p>
+    <p class="credit">♡ Threads @imoo2311 ♡<br>♡ GitHub @oo2311 ♡</p>
   </section>
 
   <section id="gameScreen">
@@ -2190,7 +2175,6 @@
               <button class="rank-submit" id="rankSubmitBtn" type="button">上榜</button>
               <button class="rank-skip" id="rankSkipBtn" type="button">跳过</button>
             </div>
-            <div class="rank-form-hint">点名字框会转正打字，可以打中文 ♡</div>
             <div class="rank-form-msg" id="rankFormMsg"></div>
           </div>
           <div class="result-btns">
@@ -5652,18 +5636,35 @@ $("rankDupRenameBtn").addEventListener("click",function(){
   input.focus(); input.select();
 });
 pressable($("rankSubmitBtn"),submitRank);
-/* landscape system keyboard: when it opens it squeezes the corridor
-   and the result card; keep the name input (and its buttons) scrolled
-   into view inside the card so they stay reachable */
+/* Typing stays in the landscape stage: tap the name field on the
+   result card and the landscape system keyboard (Chinese IME and
+   all) comes up over the bottom of the game. While it is up the
+   card compacts (body.typing-rank) so the name row + 上榜 button
+   sit on the strip above the keyboard; keep the whole form
+   scrolled into view inside the card as a backstop. */
 function keepRankNameVisible(){
-  var input=$("rankName");
-  if(document.activeElement!==input)return;
-  try{ input.scrollIntoView({block:"center",behavior:"smooth"}); }
-  catch(e){ input.scrollIntoView(); }
+  if(document.activeElement!==$("rankName"))return;
+  var form=$("rankForm");
+  try{ form.scrollIntoView({block:"center",behavior:"smooth"}); }
+  catch(e){ form.scrollIntoView(); }
 }
+var typingRankOffTimer=null;
 $("rankName").addEventListener("focus",function(){
+  if(typingRankOffTimer){ clearTimeout(typingRankOffTimer); typingRankOffTimer=null; }
+  document.body.classList.add("typing-rank");
   setTimeout(keepRankNameVisible,350);
   setTimeout(keepRankNameVisible,750);
+});
+$("rankName").addEventListener("blur",function(){
+  /* restore the full card a beat after the keyboard goes down, so
+     the tap that closed it (e.g. on 上榜) cannot land its click on
+     a button that slides under the finger as the card expands */
+  if(typingRankOffTimer)clearTimeout(typingRankOffTimer);
+  typingRankOffTimer=setTimeout(function(){
+    typingRankOffTimer=null;
+    document.body.classList.remove("typing-rank");
+    setTimeout(refit,30);
+  },400);
 });
 if(window.visualViewport){
   window.visualViewport.addEventListener("resize",function(){
@@ -5681,9 +5682,9 @@ pressable($("rankSkipBtn"),function(){
 /* ================= rotated-stage controls =================
    Gate button: enter CSS-rotated landscape (locked-portrait embed
    fallback). Flip buttons: same stage turned the other way, for
-   turning the phone counterclockwise instead. Name sheet: typing
-   un-rotates into an upright sheet so the system keyboard and
-   Chinese IME are the right way up, then returns to the stage. */
+   turning the phone counterclockwise instead. Leaderboard typing
+   needs no control here: it happens in the landscape result card
+   with the landscape keyboard, stage untouched. */
 /* Rotating the stage on pointerdown means the tap's compatibility
    click lands on whatever rotated under the finger (it reopened
    the leaderboard once) — swallow clicks for a beat after every
@@ -5717,46 +5718,6 @@ pressable($("flipMenuBtn"),function(){
   closeHudMenu();
   swallowClickThrough();
   if(window.__flipRotated)window.__flipRotated();
-});
-var nameSheetOpen=false;
-function openNameSheet(){
-  if(nameSheetOpen||!(window.__isRotated&&window.__isRotated()))return;
-  nameSheetOpen=true;
-  $("nameSheetInput").value=$("rankName").value;
-  if(document.activeElement&&document.activeElement.blur)
-    document.activeElement.blur();
-  if(window.__setNameEntry)window.__setNameEntry(true);
-  var input=$("nameSheetInput");
-  try{ input.focus(); }catch(e){}
-  setTimeout(function(){ try{ input.focus(); }catch(e){} },80);
-}
-function closeNameSheet(submit){
-  if(!nameSheetOpen)return;
-  nameSheetOpen=false;
-  swallowClickThrough();
-  $("rankName").value=$("nameSheetInput").value;
-  if(document.activeElement&&document.activeElement.blur)
-    document.activeElement.blur();
-  if(window.__setNameEntry)window.__setNameEntry(false);
-  setTimeout(refit,30); setTimeout(refit,220);
-  if(submit)submitRank();
-}
-$("rankName").addEventListener("pointerdown",function(ev){
-  if(window.__isRotated&&window.__isRotated()){
-    ev.preventDefault(); openNameSheet();
-  }
-});
-$("rankName").addEventListener("focus",function(){
-  /* programmatic focus (duplicate-name rename) in rotated mode
-     would raise a sideways keyboard: route it to the sheet */
-  if(window.__isRotated&&window.__isRotated()&&!nameSheetOpen){
-    $("rankName").blur(); openNameSheet();
-  }
-});
-pressable($("nameSheetSubmit"),function(){ closeNameSheet(true); });
-pressable($("nameSheetCancel"),function(){ closeNameSheet(false); });
-$("nameSheetInput").addEventListener("keydown",function(ev){
-  if(ev.key==="Enter"){ ev.preventDefault(); closeNameSheet(true); }
 });
 </script>
 </body>
