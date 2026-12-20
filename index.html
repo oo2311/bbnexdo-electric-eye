@@ -1985,6 +1985,157 @@
   @keyframes paradeFloat{from{transform:translateY(0)}to{transform:translateY(-3px)}}
   @media (prefers-reduced-motion:reduce){
     body.parading .ent.is-player .bob{animation:none!important}}
+
+  /* ===== compact centre cards: result + leaderboard =====
+     One centred card with the game still showing on both sides,
+     covering the HUD row on top, using the full visible height
+     (--vvh) instead of only the corridor under the HUD. On a
+     short landscape phone (browser chrome eats the height, so
+     ~260-340px is all there is) every size scales with --vvh:
+     the result card shows title / stats / baby counts / 上榜 /
+     跳过 / 再来一局 / 回首页 with no scrolling, and the board
+     shows about five rows at once (the top 100 still scroll
+     inside the list). Portrait keeps its roomier sizes. */
+  #result{position:fixed;left:var(--vvox);top:var(--vvoy);
+    right:auto;bottom:auto;width:var(--vvw);height:var(--vvh);
+    z-index:125;background:rgba(91,42,74,.22);padding:10px}
+  .result-card{max-height:calc(var(--vvh) - 20px)}
+  html.vp-landscape #rankOverlay,
+  html.vp-landscape #rankDupOverlay{background:rgba(91,42,74,.22)}
+
+  html.short-stage #result{padding:4px}
+  html.short-stage .result-card{
+    width:min(540px,calc(var(--vvw)*.72),calc(var(--vvw) - 24px));
+    max-width:none;height:calc(var(--vvh) - 8px);
+    max-height:calc(var(--vvh) - 8px);
+    display:flex;flex-direction:column;justify-content:center;
+    border-width:3px;border-radius:22px;
+    padding:clamp(6px,calc(var(--vvh)*.026),12px) 16px
+      clamp(5px,calc(var(--vvh)*.022),10px)}
+  html.short-stage .result-card h2{
+    font-size:clamp(15px,calc(var(--vvh)*.062),21px);line-height:1.2}
+  html.short-stage .result-card .stats{
+    font-size:clamp(11px,calc(var(--vvh)*.042),14px);line-height:1.38}
+  html.short-stage .result-card .stats .pink{
+    font-size:clamp(13.5px,calc(var(--vvh)*.052),17.5px)}
+  html.short-stage #babyCounts{
+    margin-top:clamp(2px,calc(var(--vvh)*.01),5px);gap:6px;flex-wrap:nowrap}
+  html.short-stage .baby-count{
+    width:clamp(32px,calc(var(--vvh)*.13),44px);flex:0 1 auto}
+  html.short-stage .baby-count .bc-ava{
+    width:clamp(21px,calc(var(--vvh)*.085),30px);
+    height:clamp(21px,calc(var(--vvh)*.085),30px);border-width:2px}
+  html.short-stage .baby-count .bc-n{
+    font-size:clamp(10px,calc(var(--vvh)*.039),12.5px);line-height:1.2}
+  html.short-stage #rankForm{
+    margin-top:clamp(3px,calc(var(--vvh)*.015),7px);
+    padding:clamp(4px,calc(var(--vvh)*.015),7px) 10px;
+    border-width:2px;border-radius:15px}
+  html.short-stage .rank-form-title{
+    font-size:clamp(11.5px,calc(var(--vvh)*.044),14.5px);line-height:1.28;
+    margin-bottom:clamp(2px,calc(var(--vvh)*.01),5px)}
+  html.short-stage .rank-form-row{gap:6px}
+  html.short-stage .rank-name-display{
+    min-height:clamp(29px,calc(var(--vvh)*.118),42px);
+    padding:3px 10px;font-size:clamp(11.5px,calc(var(--vvh)*.042),14px)}
+  html.short-stage .rank-name-display b{
+    font-size:clamp(12.5px,calc(var(--vvh)*.048),15.5px)}
+  html.short-stage .rank-submit,html.short-stage .rank-skip{
+    min-height:clamp(29px,calc(var(--vvh)*.118),42px);
+    padding:3px 15px;font-size:clamp(12.5px,calc(var(--vvh)*.048),15.5px)}
+  html.short-stage .rank-skip{padding:3px 12px}
+  html.short-stage .rank-form-msg{
+    font-size:clamp(10.5px,calc(var(--vvh)*.039),12.5px);
+    line-height:1.35;margin-top:3px}
+  html.short-stage .result-btns{
+    margin-top:clamp(4px,calc(var(--vvh)*.017),8px);gap:8px;flex-wrap:nowrap}
+  html.short-stage .result-btns .bigbtn,
+  html.short-stage .result-btns .ghostbtn{
+    min-height:clamp(33px,calc(var(--vvh)*.132),46px);
+    font-size:clamp(13.5px,calc(var(--vvh)*.052),17px);
+    padding:5px 24px;white-space:nowrap}
+  html.short-stage .result-btns .ghostbtn{border-width:2.5px;padding:5px 20px}
+
+  html.short-stage #rankOverlay{padding:4px}
+  html.short-stage .rank-card{
+    width:min(560px,calc(var(--vvw)*.72),calc(var(--vvw) - 24px));
+    max-width:none;height:calc(var(--vvh) - 8px);
+    max-height:calc(var(--vvh) - 8px);
+    border-width:3px;border-radius:20px}
+  html.short-stage .rank-head{
+    padding:clamp(3px,calc(var(--vvh)*.014),7px) 12px 1px;gap:7px}
+  html.short-stage .rank-head h2{
+    font-size:clamp(14.5px,calc(var(--vvh)*.056),19px);line-height:1.25}
+  html.short-stage .rank-refresh{
+    min-height:clamp(24px,calc(var(--vvh)*.092),34px);
+    padding:2px 11px;font-size:clamp(11px,calc(var(--vvh)*.04),12.5px)}
+  html.short-stage .rank-close{
+    width:clamp(24px,calc(var(--vvh)*.092),34px);
+    height:clamp(24px,calc(var(--vvh)*.092),34px);
+    font-size:clamp(12px,calc(var(--vvh)*.045),15px)}
+  html.short-stage .rank-status{
+    padding:0 14px 2px;min-height:clamp(12px,calc(var(--vvh)*.045),17px);
+    font-size:clamp(10px,calc(var(--vvh)*.037),12px);line-height:1.3}
+  html.short-stage .rank-list{flex:1 1 auto;min-height:0;padding:1px 9px 4px}
+  html.short-stage .rank-row{
+    padding:clamp(2px,calc(var(--vvh)*.0085),5px) 9px;
+    margin-bottom:clamp(2.5px,calc(var(--vvh)*.01),5px);
+    column-gap:8px;row-gap:1px;border-radius:13px}
+  html.short-stage .rank-no{
+    width:clamp(22px,calc(var(--vvh)*.086),32px);
+    font-size:clamp(12px,calc(var(--vvh)*.045),15px);line-height:1.2}
+  html.short-stage .rank-ava{
+    flex-basis:clamp(24px,calc(var(--vvh)*.094),36px);
+    width:clamp(24px,calc(var(--vvh)*.094),36px);
+    height:clamp(24px,calc(var(--vvh)*.094),36px);border-width:2px}
+  html.short-stage .rank-name{
+    font-size:clamp(12px,calc(var(--vvh)*.045),14.5px);line-height:1.2}
+  /* score and 带走 N 个宝宝 share the name line, so the baby
+     counts keep their own full second line without the row
+     growing a third line tall */
+  html.short-stage .rank-score{
+    display:flex;align-items:baseline;gap:6px;padding-top:0;
+    align-self:end;line-height:1.2}
+  html.short-stage .rank-score b{
+    display:inline;font-size:clamp(12.5px,calc(var(--vvh)*.048),15.5px);
+    line-height:1.2}
+  html.short-stage .rank-score span{
+    display:inline;font-size:clamp(9.5px,calc(var(--vvh)*.035),11.5px);
+    line-height:1.2}
+  html.short-stage .rank-counts{gap:5px;padding-top:0}
+  html.short-stage .rank-count{
+    font-size:clamp(9.5px,calc(var(--vvh)*.035),11.5px);line-height:1.2}
+  html.short-stage .rank-count .rc-ava{
+    width:clamp(13px,calc(var(--vvh)*.05),19px);
+    height:clamp(13px,calc(var(--vvh)*.05),19px);border-width:1.5px}
+  html.short-stage .rank-empty{
+    padding:clamp(12px,calc(var(--vvh)*.06),30px) 14px;
+    font-size:clamp(12.5px,calc(var(--vvh)*.047),15px);line-height:1.6}
+  html.short-stage .rank-foot{
+    padding:2px 12px
+      calc(4px + max(env(safe-area-inset-bottom,0px),
+        var(--bottom-padding,0px)));
+    font-size:clamp(9.5px,calc(var(--vvh)*.035),11.5px);line-height:1.25}
+
+  /* duplicate-name dialog joins the same compact centre card */
+  html.short-stage #rankDupOverlay{padding:6px}
+  html.short-stage .rank-dup-card{
+    width:min(400px,calc(var(--vvw) - 24px));max-width:none;
+    max-height:calc(var(--vvh) - 12px);overflow-y:auto;
+    border-width:3px;border-radius:20px;
+    padding:clamp(8px,calc(var(--vvh)*.035),16px) 16px
+      clamp(7px,calc(var(--vvh)*.03),13px)}
+  html.short-stage .rank-dup-card h3{
+    font-size:clamp(15px,calc(var(--vvh)*.06),20px);line-height:1.25;
+    margin-bottom:5px}
+  html.short-stage .rank-dup-card p{
+    font-size:clamp(12px,calc(var(--vvh)*.045),15px);line-height:1.55}
+  html.short-stage .rank-dup-btns{margin-top:8px;gap:8px;flex-wrap:nowrap}
+  html.short-stage .rank-dup-btns .rank-submit,
+  html.short-stage .rank-dup-btns .rank-skip{
+    min-height:clamp(33px,calc(var(--vvh)*.13),46px);
+    font-size:clamp(13px,calc(var(--vvh)*.05),16px);
+    padding:5px 18px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2095,29 +2246,33 @@
         <button class="movebtn" id="moveLeftBtn" type="button" aria-label="按住向左跑">◀</button>
         <button class="movebtn" id="moveRightBtn" type="button" aria-label="按住向右跑">▶</button>
       </div>
-      <div id="result">
-        <div class="result-card">
-          <h2 id="resultTitle">时间到啦！</h2>
-          <div class="stats" id="resultStats"></div>
-          <div id="babyCounts" aria-label="每个宝宝电到的数量"></div>
-          <div id="rankForm" style="display:none">
-            <div class="rank-form-title" id="rankFormTitle">🏆 用这个昵称上排行榜</div>
-            <div class="rank-form-row">
-              <div class="rank-name-display"><span>昵称</span><b id="rankNameDisplay"></b></div>
-              <button class="rank-submit" id="rankSubmitBtn" type="button">上榜</button>
-              <button class="rank-skip" id="rankSkipBtn" type="button">跳过</button>
-            </div>
-            <div class="rank-form-msg" id="rankFormMsg"></div>
-          </div>
-          <div class="result-btns">
-            <button class="bigbtn" id="againBtn">再来一局</button>
-            <button class="ghostbtn" id="reselectBtn">换个宝宝</button>
-          </div>
-        </div>
-      </div>
     </div>
 
   </section>
+</div>
+
+<!-- result card lives at body level like the leaderboard: a centred
+     compact card over the whole visible screen (HUD included),
+     game showing on both sides, never squeezed into the corridor -->
+<div id="result" role="dialog" aria-label="结算">
+  <div class="result-card">
+    <h2 id="resultTitle">时间到啦！</h2>
+    <div class="stats" id="resultStats"></div>
+    <div id="babyCounts" aria-label="每个宝宝电到的数量"></div>
+    <div id="rankForm" style="display:none">
+      <div class="rank-form-title" id="rankFormTitle">🏆 用这个昵称上排行榜</div>
+      <div class="rank-form-row">
+        <div class="rank-name-display"><span>昵称</span><b id="rankNameDisplay"></b></div>
+        <button class="rank-submit" id="rankSubmitBtn" type="button">上榜</button>
+        <button class="rank-skip" id="rankSkipBtn" type="button">跳过</button>
+      </div>
+      <div class="rank-form-msg" id="rankFormMsg"></div>
+    </div>
+    <div class="result-btns">
+      <button class="bigbtn" id="againBtn">再来一局</button>
+      <button class="ghostbtn" id="reselectBtn">换个宝宝</button>
+    </div>
+  </div>
 </div>
 
 <div id="rankOverlay" role="dialog" aria-label="挑战排行榜">
