@@ -665,12 +665,16 @@
   .ent.is-special.charmed .bob img{filter:drop-shadow(0 0 13px rgba(255,200,40,.95)) drop-shadow(0 0 16px rgba(255,93,143,.8))}
 
   /* ===== ending parade inside the game scene ===== */
-  #paradeBar{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:90;display:none;
-    text-align:center;background:rgba(255,255,255,.94);border:3px solid #ffb3cd;border-radius:20px;
-    padding:6px 22px 7px;box-shadow:0 10px 26px rgba(91,42,74,.32);pointer-events:none;max-width:92%}
-  #paradeTitle{font-size:clamp(15px,2.6vw,20px);font-weight:900;color:#e8437f;line-height:1.3;white-space:nowrap}
-  #paradeScore{font-size:clamp(19px,3.4vw,27px);font-weight:900;color:#ff8a00;line-height:1.25;white-space:nowrap}
-  #paradeScore .goal{color:#a13a67;font-size:.62em;font-weight:800}
+  /* slim one-line strip pinned to the very top of the corridor:
+     title + score side by side, never over the babies / cart */
+  #paradeBar{position:absolute;top:5px;left:50%;transform:translateX(-50%);z-index:90;display:none;
+    flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:10px;row-gap:0;
+    width:max-content;max-width:94%;text-align:center;background:rgba(255,255,255,.92);
+    border:2px solid #ffb3cd;border-radius:999px;padding:3px 13px 4px;
+    box-shadow:0 4px 12px rgba(91,42,74,.22);pointer-events:none}
+  #paradeTitle{font-size:clamp(11.5px,1.7vw,14px);font-weight:900;color:#e8437f;line-height:1.25;white-space:nowrap}
+  #paradeScore{font-size:clamp(14px,2.1vw,17px);font-weight:900;color:#ff8a00;line-height:1.2;white-space:nowrap}
+  #paradeScore .goal{color:#a13a67;font-size:.68em;font-weight:800}
   #skipBtn{position:absolute;right:14px;bottom:14px;z-index:92;display:none;appearance:none;cursor:pointer;
     font-family:inherit;font-weight:900;font-size:16px;color:#e8437f;background:rgba(255,255,255,.95);
     border:3px solid #ffb3cd;border-radius:999px;padding:10px 20px;min-height:48px;
@@ -895,7 +899,7 @@
   .sun{width:72px;height:72px;box-shadow:0 0 32px 15px rgba(255,224,130,.55)}
   .skyline{opacity:.38}
   .stairbtn{font-size:15.5px;padding:10px 16px;min-height:48px;min-width:108px}
-  #paradeBar{padding:5px 18px 6px;border-width:2.5px}
+  #paradeBar{top:4px;padding:2px 11px 3px;border-width:2px;column-gap:8px}
   #skipBtn{font-size:14.5px;padding:8px 16px;min-height:44px}
 
   /* ===== game-mode pick + challenge rank ===== */
@@ -1158,9 +1162,9 @@
       white-space:normal;text-align:center;line-height:1.25}
     body.mode-portrait #comboWord{top:96px;font-size:15px;width:max-content;max-width:92%;
       white-space:normal;text-align:center}
-    body.mode-portrait #paradeBar{top:8px;width:max-content;max-width:94%;padding:6px 14px 7px}
-    body.mode-portrait #paradeTitle{font-size:15px;white-space:normal;line-height:1.35}
-    body.mode-portrait #paradeScore{font-size:21px;white-space:normal}
+    body.mode-portrait #paradeBar{top:4px;width:max-content;max-width:94%;padding:3px 11px 4px;column-gap:8px}
+    body.mode-portrait #paradeTitle{font-size:12.5px;white-space:normal;line-height:1.3}
+    body.mode-portrait #paradeScore{font-size:15px;white-space:normal}
     body.mode-portrait #skipBtn{right:10px;bottom:10px;font-size:14px;
       padding:8px 14px;min-height:44px}
     body.mode-portrait .stairbtns{bottom:10px}
@@ -1822,7 +1826,7 @@
     font-weight:900;color:#b06a8c;margin:0;
     text-align:center}
   body:not(.in-game) #selectScreen .grid{flex:0 0 auto;
-    height:clamp(168px,calc(var(--vvh)*.285),264px);
+    height:clamp(158px,calc(var(--vvh)*.265),246px);
     width:100%;max-width:440px;margin:0 auto;
     display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
     grid-template-rows:repeat(2,minmax(0,1fr));gap:9px}
@@ -1836,7 +1840,8 @@
     line-height:17px;font-size:12px;margin:2px 0 0;white-space:nowrap}
   body:not(.in-game) .select-right{display:flex!important;
     flex-direction:column;gap:clamp(4px,calc(var(--vvh)*.009),7px);
-    flex:0 0 auto;min-width:0}
+    flex:0 0 auto;min-width:0;
+    margin-top:clamp(10px,calc(var(--vvh)*.018),16px)}
   body:not(.in-game) #selectScreen .optrow{display:flex;
     flex-direction:row;align-items:center;gap:8px;min-width:0}
   body:not(.in-game) #selectScreen .pick-label{display:block!important;
@@ -2051,6 +2056,15 @@
     .kb-cand,.kb-page{height:24px}
     .kb-key{font-size:14px}
   }
+  /* parade: the pop word shrinks and sits up top under the slim
+     strip instead of big in the middle over the babies; the rider
+     on the cart stays steady — a slow, tiny float only, no walk
+     bob / sway / shake / recoil wobble while parading */
+  body.parading .banner{top:52px;font-size:clamp(17px,3vw,24px)}
+  body.parading .ent.is-player .bob{animation:paradeFloat 1.6s ease-in-out infinite alternate!important}
+  @keyframes paradeFloat{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+  @media (prefers-reduced-motion:reduce){
+    body.parading .ent.is-player .bob{animation:none!important}}
 </style>
 </head>
 <body>
@@ -5233,7 +5247,7 @@ function endGame(reason){
   camX=clamp(player.x-W*0.60,0,Math.max(0,WORLD-W));
   document.body.classList.add("parading");
   $("paradeTitle").textContent=(reason==="love"?"LOVE耗尽啦！":"时间到啦！")+" "+ending.title;
-  $("paradeBar").style.display="block";
+  $("paradeBar").style.display="flex";
   $("skipBtn").style.display="block";
   updateParadeBar(); updateHUD(true); draw();
   requestAnimationFrame(function(){ fade.style.opacity="0"; });
