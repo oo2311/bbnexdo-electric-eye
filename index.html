@@ -2576,10 +2576,18 @@
      cream-pink-blue walls, tidy frames, wainscot + pale wood
      floor, one small board, babies stay the loudest thing. */
   body{font-family:"Baloo 2","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    background:#fff7e0}
+  /* page backdrop on its own fixed layer: one smooth blue -> pink
+     -> cream gradient across the whole screen. Painted on body it
+     only covered the first viewport-height of the scrolling home
+     column, then tiled — cream hard-cutting back to blue behind
+     the howto / credit lines. Fixed, it never repeats, however
+     far the homepage scrolls. */
+  body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     background:
       radial-gradient(circle,rgba(255,159,182,.16) 3px,transparent 3.6px) 0 0/34px 34px,
       radial-gradient(circle,rgba(53,189,239,.16) 3px,transparent 3.6px) 17px 17px/34px 34px,
-      linear-gradient(180deg,#cdeffb 0%,#ffeef5 46%,#fff7e0 100%)}
+      linear-gradient(180deg,#bfe9fb 0%,#dff3ff 24%,#ffeef5 52%,#fff3e2 80%,#fff7e0 100%)}
   body::before{opacity:.14}
 
   /* ---- hero ---- */
@@ -4087,6 +4095,9 @@ function startGame(){
   }
   playing=true;
   gameStartAt=Date.now();
+  /* 偷偷记人数/局数（页面不显示，见下方统计区块）：
+     开一局记一次玩家（一个设备只记一次）+ 一条对局 */
+  try{ countPlayer(); countPlay(); }catch(e){}
   updateHUD(true);
   showBanner(cfg.challenge?"90秒挑战！拼最高分！":("90秒冲 "+fmt(cfg.goal)+" 分！"));
   var seq0=gameSeq;
@@ -6692,6 +6703,120 @@ function cloudFetch(url,opts){
   return fetch(url,opts).then(
     function(r){clearTimeout(timer);return r;},
     function(err){clearTimeout(timer);throw err;});
+}
+/* ============ 偷偷记录人数/局数（只在后台记，页面上不显示） ============
+   和打地鼠 / BBNEXDO飞行棋同一套记法，MantleDB 单独新空间，
+   不占排行榜的位置，记不上也不打扰玩家。从这个版本上线起
+   开始数，之前的没法倒查；老玩家回来开一局会补记上。
+   查数方法（胖胖写 STATS 时照这个数）：
+   1) 打开次数：空间 bbnexdo-dianyan-visits-3f8a1c，export
+      https://mantledb.sh/v2/export/bbnexdo-dianyan-visits-3f8a1c
+      里 visits/s0…s19 共 20 格的 count 相加 = 累计打开次数。
+   2) 累计玩家：128 个分片空间
+      bbnexdo-dianyan-players1-7b42e9-0 … -127（按设备号哈希分片），
+      每片 export 里 players/u- 开头的条数相加 = 累计玩家数
+      （一个设备记一次，每片最多 100 条，一共能记 12800 个）。
+      条目 body：{first: 首次开局时间 ISO}。
+   3) 累计对局：256 个分片空间
+      bbnexdo-dianyan-games1-5d91a7-s0 … -s255（按随机号哈希分片），
+      每片 export 里 g- 开头的条数相加 = 累计对局数
+      （每开一局记一条，每片最多 100 条，一共能记 25600 局）。
+      条目 body：{t: 开局时间戳ms, m: "challenge"|"level",
+      d: "YYYY-MM-DD" 本机日期, lv: 闯关第几关(1-4,仅level)}，
+      可按 d 分天、按 m 分模式数。 */
+var VISIT_BASE="https://mantledb.sh/v2/bbnexdo-dianyan-visits-3f8a1c";
+var VISIT_EXPORT="https://mantledb.sh/v2/export/bbnexdo-dianyan-visits-3f8a1c";
+var VISIT_SHARDS=20;
+var visitCounted=false;
+function countVisit(){
+  if(visitCounted)return;
+  visitCounted=true;
+  cloudFetch(VISIT_EXPORT+"?t="+Date.now(),{method:"GET",cache:"no-store"})
+  .then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(data){
+    var entries=(data&&data.entries&&typeof data.entries==="object")?data.entries:{};
+    var counts=[];
+    for(var i=0;i<VISIT_SHARDS;i++){
+      var e=entries["visits/s"+i];
+      var n=e?Math.floor(Number(e.count)):0;
+      if(!isFinite(n)||n<0)n=0;
+      if(n>10000000)n=10000000;
+      counts.push(n);
+    }
+    var shard=Math.floor(Math.random()*VISIT_SHARDS);
+    function post(s){
+      return cloudFetch(VISIT_BASE+"/visits/s"+s,{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({count:counts[s]+1})
+      }).then(function(r){
+        if(!r.ok)throw new Error("HTTP "+r.status);
+        return true;
+      });
+    }
+    return post(shard).then(null,function(){
+      /* 记这格失败就换一格再记一次；还失败这次就不记了，不打扰玩家 */
+      return post((shard+1)%VISIT_SHARDS);
+    });
+  }).then(null,function(){});
+}
+countVisit();
+/* 累计玩家：本机生成设备号存 localStorage，开局时把
+   players/u-<设备号> 写进对应分片，写成功打勾，以后不再写 */
+var PLAYER_SHARDS=128;
+var PLAYER_ID_KEY="bbnexdo-dianyan-device-v1";
+var PLAYER_DONE_KEY="bbnexdo-dianyan-player-counted-v1";
+var playerCountAttempted=false;
+function countPlayer(){
+  if(playerCountAttempted)return;
+  playerCountAttempted=true;
+  try{
+    if(localStorage.getItem(PLAYER_DONE_KEY))return;
+    var deviceId=localStorage.getItem(PLAYER_ID_KEY);
+    if(!deviceId||!/^[A-Za-z0-9_-]{6,40}$/.test(deviceId)){
+      deviceId=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+      localStorage.setItem(PLAYER_ID_KEY,deviceId);
+    }
+    var hash=0;
+    for(var i=0;i<deviceId.length;i++)hash=(hash*31+deviceId.charCodeAt(i))>>>0;
+    var shard=hash%PLAYER_SHARDS;
+    cloudFetch("https://mantledb.sh/v2/bbnexdo-dianyan-players1-7b42e9-"+shard
+      +"/players/u-"+encodeURIComponent(deviceId),{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({first:new Date().toISOString()})
+    }).then(function(r){
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      try{localStorage.setItem(PLAYER_DONE_KEY,"1");}catch(e){}
+    }).then(null,function(){
+      playerCountAttempted=false; /* 这次没记上，下一局再试 */
+    });
+  }catch(e){}
+}
+/* 累计对局：每开一局写一条 g-<随机号>，不带名字、不带设备号 */
+var PLAY_SHARDS=256;
+function countPlay(){
+  try{
+    var key="g-"+Date.now().toString(36);
+    for(var i=0;i<10;i++)key+="0123456789abcdefghijklmnopqrstuvwxyz".charAt(Math.floor(Math.random()*36));
+    var hash=0;
+    for(var j=0;j<key.length;j++)hash=(hash*31+key.charCodeAt(j))>>>0;
+    var now=new Date();
+    var pad=function(n){return (n<10?"0":"")+n;};
+    var body={
+      t:now.getTime(),
+      m:(gameMode==="challenge"?"challenge":"level"),
+      d:now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate())
+    };
+    if(body.m==="level")body.lv=currentLevel+1;
+    cloudFetch("https://mantledb.sh/v2/bbnexdo-dianyan-games1-5d91a7-s"+(hash%PLAY_SHARDS)+"/"+key,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(body)
+    }).then(null,function(){});
+  }catch(e){}
 }
 function fetchCloudState(){
   /* timestamp: in-app browsers cache GETs and would show a stale board */
