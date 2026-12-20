@@ -1245,7 +1245,7 @@
   .gate-babies img{height:96px;width:auto;display:block}
   .gate-babies img.mid{height:112px}
   /* director watch: one tiny bar in the HUD, fills as same-floor
-     cumulative beaming approaches the 30s trigger */
+     cumulative beaming approaches the 10s trigger */
   .dirwatch{gap:6px;padding:4px 11px}
   .dirwatch .dw-lab{font-size:11.5px;font-weight:900;color:#c92a2a;white-space:nowrap}
   .dirwatch .dw-bar{width:52px;height:9px;border-radius:999px;background:#f3dbe7;
@@ -2062,6 +2062,45 @@
   body.typing-rank .rank-submit,body.typing-rank .rank-skip{
     min-height:44px;font-size:16px;padding:6px 18px}
   body.typing-rank .result-btns{display:none}
+
+  /* ===== big countdown: same prominent pill in both modes =====
+     90s in challenge and in levels alike. It sits in the HUD row
+     between LOVE and the score, big tabular digits, a thin bar
+     draining underneath; the last 10 seconds turn red and pulse. */
+  .hud{align-items:center}
+  .hud .clock{position:relative;flex:0 0 auto;width:auto;min-width:122px;
+    height:52px;border-radius:999px;display:flex;align-items:center;
+    justify-content:center;gap:5px;padding:0 16px 5px;overflow:hidden;
+    background:linear-gradient(180deg,#ffffff,#ffeef5);
+    border:2.5px solid #ffb3cd;
+    box-shadow:0 5px 16px rgba(232,67,127,.28)}
+  .hud .clock .clock-ico{font-size:20px;line-height:1}
+  .hud .clock .num{position:static;display:block;font-size:31px;
+    font-weight:900;line-height:1;color:#d81b60;
+    font-variant-numeric:tabular-nums;letter-spacing:.5px}
+  .hud .clock .clock-unit{font-size:14px;font-weight:900;color:#a13a67;
+    align-self:center;margin-top:7px}
+  .hud .clock .clock-bar{position:absolute;left:14px;right:14px;bottom:5px;
+    height:5px;border-radius:999px;background:#f6d3e2;overflow:hidden}
+  .hud .clock .clock-bar i{display:block;height:100%;width:100%;
+    border-radius:999px;background:linear-gradient(90deg,#ff8fb5,#ff2e6e)}
+  .hud .clock.warn{background:linear-gradient(180deg,#ff6b6b,#e03131);
+    border-color:#fff;box-shadow:0 0 0 3px rgba(224,49,49,.45),
+      0 8px 22px rgba(224,49,49,.55);
+    animation:clockPulse .5s ease-in-out infinite alternate}
+  .hud .clock.warn .num,.hud .clock.warn .clock-unit{color:#fff}
+  .hud .clock.warn .clock-bar{background:rgba(255,255,255,.4)}
+  .hud .clock.warn .clock-bar i{background:#fff}
+  @keyframes clockPulse{from{transform:scale(1)}to{transform:scale(1.09)}}
+  html.vp-landscape .hud .clock,html.short-stage .hud .clock,
+  html.rotated .hud .clock{width:auto;min-width:108px;height:46px;
+    padding:0 13px 5px}
+  html.vp-landscape .hud .clock .num,html.short-stage .hud .clock .num,
+  html.rotated .hud .clock .num{font-size:27px}
+  html.vp-landscape .hud .clock .clock-ico,
+  html.short-stage .hud .clock .clock-ico{font-size:17px}
+  @media (prefers-reduced-motion:reduce){
+    .hud .clock.warn{animation:none} }
 </style>
 </head>
 <body>
@@ -2093,7 +2132,7 @@
     <p class="pick-label">模式</p>
     <div class="modepick gamemode" role="group" aria-label="模式选择" style="margin-top:0">
       <button class="modebtn sel" id="gameModeLevels" type="button" aria-pressed="true">🏫 闯关模式<small>逐关冲目标分</small></button>
-      <button class="modebtn" id="gameModeChallenge" type="button" aria-pressed="false">🔥 挑战模式<small>不计时，拼最高分</small></button>
+      <button class="modebtn" id="gameModeChallenge" type="button" aria-pressed="false">🔥 挑战模式<small>90秒倒计时，拼最高分</small></button>
     </div>
     </div>
     <div id="diffSection" class="optrow">
@@ -2113,7 +2152,7 @@
       <button class="rank-home-btn" id="rankHomeBtn" type="button">🏆 挑战排行榜</button>
     </div>
     </div>
-    <p class="howto"><b>长按宝宝</b>放电（滑开停）♡ <b>左右键</b>移动 ♡ 同层30秒主任来</p>
+    <p class="howto"><b>长按宝宝</b>放电（滑开停）♡ <b>左右键</b>移动 ♡ 同层10秒主任来</p>
     <p class="credit">♡ Threads @imoo2311 ♡<br>♡ GitHub @oo2311 ♡</p>
   </section>
 
@@ -2123,17 +2162,15 @@
         <span class="lab" id="loveLab">LOVE</span>
         <span id="hearts" aria-hidden="true"><span>💗</span><span>💗</span><span>💗</span><span>💗</span><span>💗</span><span>💗</span><span>💗</span><span>💗</span><span>💗</span></span>
       </div>
-      <div class="clock" id="clock" title="剩余时间">
-        <svg viewBox="0 0 44 44" aria-hidden="true">
-          <circle cx="22" cy="22" r="19" fill="none" stroke="#f3dbe7" stroke-width="5"/>
-          <circle id="clockArc" cx="22" cy="22" r="19" fill="none" stroke="#ff2e6e" stroke-width="5"
-            stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="0"/>
-        </svg>
-        <div class="num" id="clockNum">60</div>
+      <div class="clock" id="clock" title="剩余时间" aria-label="剩余时间">
+        <span class="clock-ico" aria-hidden="true">⏱</span>
+        <span class="num" id="clockNum">90</span>
+        <span class="clock-unit">秒</span>
+        <span class="clock-bar" aria-hidden="true"><i id="clockBar"></i></span>
       </div>
       <span class="pill scorepill" id="scorePill"><span id="scoreText">⭐ 0</span><span class="score-sub"><span id="levelText">第1关·简单</span> · 💗我<span class="mine" id="mineNum">0</span>·敌<span class="theirs" id="theirsNum">0</span></span></span>
       <span class="pill maskchip" id="maskPill" title="面具：能挡主任一次">🎭</span>
-      <span class="pill dirwatch" id="dirWatch" title="主任警戒：同一层累计放电30秒，主任5秒倒计时后冲过来；松手不清零，换层才清零"><span class="dw-lab">主任警戒</span><span class="dw-bar"><span class="dw-fill" id="dirWatchFill"></span></span><span class="dw-sec" id="dirWatchSec">0s</span></span>
+      <span class="pill dirwatch" id="dirWatch" title="主任警戒：同一层累计放电10秒，主任5秒倒计时后冲过来；松手不清零，换层才清零"><span class="dw-lab">主任警戒</span><span class="dw-bar"><span class="dw-fill" id="dirWatchFill"></span></span><span class="dw-sec" id="dirWatchSec">0s</span></span>
       <button class="iconbtn" id="menuBtn" type="button" aria-label="设置菜单" aria-expanded="false">☰</button>
       <div id="hudMenu" role="group" aria-label="设置">
         <div class="menurow"><span>背景音乐</span><button class="menubtn off" id="musicBtn" type="button" aria-label="背景音乐开关">♪</button></div>
@@ -2268,7 +2305,7 @@ var DIFFS={
     losePerRival:1.2,loseCap:3,directorPenalty:1}
 };
 var currentLevel=0, unlockedLevel=0, diffMode="easy";
-var gameMode="levels";          /* levels = 闯关逐关冲目标分 | challenge = 不计时拼最高分 */
+var gameMode="levels";          /* levels = 闯关逐关冲目标分 | challenge = 90秒拼最高分 */
 /* challenge best record, kept on this device */
 var CH_BEST_KEY="bbnexdo-dianyan-challenge-best-v1";
 var challengeBest={score:0,babies:0};
@@ -2283,27 +2320,31 @@ function saveChallengeBest(){
 function levelCfg(){
   if(gameMode==="challenge"){
     /* Challenge has NO easy/hard split: everyone runs the same fixed
-       curve so the leaderboard is fair. No clock, no goal — LOVE is
-       the only lifeline. Starts gentle (easy base rates, 1 rival),
-       then challengeEscalation keeps strengthening rivals/director
-       and adding rivals as score and time climb, well past hard. */
+       curve so the leaderboard is fair. 90 seconds on the clock —
+       time up settles and ranks, and LOVE running out first settles
+       early. The opening stays friendly (1 rival, near break-even
+       LOVE), but the base economy is already tighter than levels
+       (faster LOVE drain, hearts refill 20% less, babies a touch
+       harder), then challengeEscalation ramps everything hard
+       inside the 90s so a normal run ends low on LOVE or dead. */
     var D=DIFFS.easy;
-    var ch={challenge:true,level:{name:"挑战模式"},diff:{label:""},hard:false,time:0,goal:0,
+    var ch={challenge:true,level:{name:"挑战模式"},diff:{label:""},hard:false,time:90,goal:0,
       rivalCount:1,
-      zapRate:D.zapRate,
-      rivalRate:D.rivalRate*0.95,duelRate:D.duelRate*0.95,
-      guardRate:D.guardRate*0.95,superRate:D.superRate*0.95,
-      tapProg:D.tapProg,starTapProg:D.starTapProg,
-      loveDrain:D.loveDrain,startLove:D.startLove,
-      directorSpeed:D.directorBase*0.95,rivalSpeed:D.rivalSpeed,
-      losePerRival:D.losePerRival,loseCap:D.loseCap,
-      directorPenalty:D.directorPenalty,needMul:1,
+      zapRate:D.zapRate-2,
+      rivalRate:D.rivalRate*1.02,duelRate:D.duelRate*1.02,
+      guardRate:D.guardRate*1.02,superRate:D.superRate*0.95,
+      tapProg:D.tapProg-2,starTapProg:D.starTapProg-2,
+      loveDrain:0.53,startLove:D.startLove,
+      directorSpeed:D.directorBase*1.08,rivalSpeed:D.rivalSpeed+10,
+      losePerRival:1.1,loseCap:3.5,
+      directorPenalty:D.directorPenalty,needMul:1.04,
       prevBest:challengeBest.score};
-    ch.refillMul=1;
+    ch.refillMul=0.80;
     ch.base={rivalRate:ch.rivalRate,duelRate:ch.duelRate,guardRate:ch.guardRate,
       superRate:ch.superRate,directorSpeed:ch.directorSpeed,
       rivalSpeed:ch.rivalSpeed,loveDrain:ch.loveDrain,zapRate:ch.zapRate,
-      directorPenalty:ch.directorPenalty,losePerRival:ch.losePerRival};
+      directorPenalty:ch.directorPenalty,losePerRival:ch.losePerRival,
+      needMul:ch.needMul,refillMul:ch.refillMul};
     return ch;
   }
   var D=DIFFS[diffMode], hard=diffMode==="hard";
@@ -2624,8 +2665,8 @@ function updateSelectUI(){
     btn.innerHTML=(locked?"🔒 ":"")+LEVELS[i].name+"<small>目标 "+fmt(diffMode==="hard"?LEVELS[i].goalHard:LEVELS[i].goalEasy)+"</small>";
   });
   if(ch){
-    $("levelInfo").innerHTML="挑战模式：不计时，LOVE 耗尽才结束<br>"+
-      "越打越难：情敌主任越来越强，宝宝也越来越难电 · "+
+    $("levelInfo").innerHTML="挑战模式：<b>90秒倒计时</b>，时间到/LOVE耗尽结算上榜<br>"+
+      "90秒内越打越难：情敌主任越来越强，宝宝也越来越难电 · "+
       (challengeBest.score>0
         ?"最高纪录 <b>"+fmt(challengeBest.score)+" 分</b>（带走 "+challengeBest.babies+" 个宝宝）"
         :"还没有纪录，来打第一局上排行榜吧！");
@@ -2977,7 +3018,7 @@ function startGame(){
   cfg=levelCfg();
   challengeStage=0;challengeRoamAdded=0;specialRespawnTimer=0;specialRespawnFlip=false;
   challengeEscalation._t1=false;challengeEscalation._t2=false;
-  $("clock").style.display=cfg.challenge?"none":"";
+  $("clock").style.display="";   /* big countdown in both modes */
   $("rankForm").style.display="none";
   score=0;elapsed=0;timeLeft=cfg.time;totalCaptured=0;
   combo=0;lastCaptureAt=-9;displayedScore=0;pendingPts=0;
@@ -3039,12 +3080,12 @@ function startGame(){
   playing=true;
   gameStartAt=Date.now();
   updateHUD(true);
-  showBanner(cfg.challenge?"不计时！拼最高分！":("90秒冲 "+fmt(cfg.goal)+" 分！"));
+  showBanner(cfg.challenge?"90秒挑战！拼最高分！":("90秒冲 "+fmt(cfg.goal)+" 分！"));
   var seq0=gameSeq;
   setTimeout(function(){
     if(seq0!==gameSeq||!playing)return;
     toast("点准宝宝全身长按放电 · 情敌来抢就连打宝宝全身");
-    toast(cfg.challenge?"◀左下 ▶右下，按住跑动 · 💗 LOVE 耗尽才结束"
+    toast(cfg.challenge?"◀左下 ▶右下，按住跑动 · ⏱90秒，LOVE耗尽也结束"
                         :"◀左下 ▶右下，按住跑动 · ⭐ 闪光宝宝在3F/天台");
   },1750);
   lastTs=performance.now();
@@ -3755,12 +3796,12 @@ function updateHUD(force){
   if(phase!=="play")displayedScore=score;
   var secs=Math.ceil(Math.max(0,timeLeft));
   setText("clockNum",String(secs));
-  if(cfg&&!cfg.challenge)$("clockArc").style.strokeDashoffset=
-    String(119.4*(1-Math.max(0,timeLeft)/cfg.time));
+  if(cfg&&cfg.time)$("clockBar").style.width=
+    (clamp(timeLeft/cfg.time,0,1)*100).toFixed(1)+"%";
   if(cfg)setText("levelText",cfg.challenge
     ?"挑战模式"+(cfg.prevBest>0?" · 最高 "+fmt(Math.max(cfg.prevBest,score)):"")
     :cfg.level.name+"·"+cfg.diff.label);
-  $("clock").classList.toggle("warn",!!cfg&&!cfg.challenge&&timeLeft<=10&&playing);
+  $("clock").classList.toggle("warn",!!cfg&&timeLeft<=10&&playing&&phase==="play");
   if(cfg){
     setText("scoreText",cfg.challenge
       ?"⭐ "+fmt(displayedScore)
@@ -3772,11 +3813,11 @@ function updateHUD(force){
   var theirs=0; rivals.forEach(function(r){ if(!r.gone)theirs+=followersOf(r).length; });
   setText("theirsNum",String(theirs));
   $("maskPill").style.display=maskHeld?"inline-flex":"none";
-  var dwPct=Math.round(clamp(dirBeamTime/30,0,1)*100);
+  var dwPct=Math.round(clamp(dirBeamTime/10,0,1)*100);
   if(hudCache.dwPct!==dwPct){ hudCache.dwPct=dwPct;
     $("dirWatchFill").style.width=dwPct+"%"; }
-  setText("dirWatchSec",Math.floor(Math.min(30,dirBeamTime))+"s");
-  $("dirWatch").classList.toggle("hot",dirBeamTime>=20||dirChasing);
+  setText("dirWatchSec",Math.floor(Math.min(10,dirBeamTime))+"s");
+  $("dirWatch").classList.toggle("hot",dirBeamTime>=7||dirChasing);
   var beauty=isBeauty();
   $("loveBox").classList.toggle("fever",beauty);
   $("loveBox").classList.toggle("low",!beauty&&love<=2&&playing);
@@ -3790,12 +3831,12 @@ function updateHUD(force){
   }
 }
 function addLove(v){
-  if(isBeauty()){ beautyUntil=Math.min(elapsed+13,beautyUntil+v*1.1); return; }
+  if(isBeauty()){ beautyUntil=Math.min(elapsed+(cfg&&cfg.challenge?10.5:13),beautyUntil+v*1.1); return; }
   love=Math.min(9,love+v);
   if(love>=9)startBeauty();
 }
 function startBeauty(){
-  beautyUntil=elapsed+11;
+  beautyUntil=elapsed+(cfg&&cfg.challenge?9:11);
   player.el.classList.add("beauty");
   showBanner("BEAUTY TIME！");
   haptic([26,40,26,40,52],true);
@@ -3884,7 +3925,7 @@ function captureByPlayer(n){
   setCharmOwner(n);   /* back to pink hearts */
   if(cfg.challenge&&special){
     (n.guards||[]).forEach(function(g){ if(!g.gone)g.goneAt=elapsed+0.6; });
-    if(!specialRespawnTimer)specialRespawnTimer=22;
+    if(!specialRespawnTimer)specialRespawnTimer=18;
   }
   n.defendDuel=false;
   player.chain.unshift(n);   /* newest baby follows at the front */
@@ -4066,37 +4107,38 @@ function trailPoint(e,back){
 }
 
 /* ================= challenge escalation =================
-   Untimed: pressure comes from rivals/director strengthening with
-   elapsed time and score, extra roaming rivals joining, LOVE draining
-   a little faster, and a fresh flashing baby now and then so a long
-   run can keep climbing. */
+   90 seconds, tuned as one arc: the first ~12s stay gentle, a
+   second roaming rival joins at 24s and a third at 55s, and every
+   pressure knob ramps clearly inside the run — rivals bite harder
+   and run faster, the director patrols much faster, babies take
+   longer to charm, LOVE drains faster while picked-up hearts
+   refill less, and losing a duel costs more LOVE. Score feeds
+   the curve too, so a fast scorer feels the squeeze sooner.
+   Solo-baby LOVE maths: roughly break-even at the start, clearly
+   negative by ~45s, deeply negative in the last 20s — a normal
+   run finishes low on LOVE or dies, only clean play (duels for
+   bigger hearts, BEAUTY TIME, dodging the director) sees 0:00
+   with hearts to spare. Director hit stays exactly -1 heart. */
 var challengeStage=0, challengeRoamAdded=0;
 var specialRespawnTimer=0, specialRespawnFlip=false;
 function challengeEscalation(dt){
-  /* Stepped pressure, tuned so an expert run lasts about 3–5 minutes:
-     first ~30s stay gentle, ~45s a second rival joins and rivals bite
-     harder, ~90s the director clearly speeds up while babies take
-     longer to charm and LOVE drains faster (heart refills also shrink),
-     from ~2min a third rival can gang up and losing a duel costs more
-     LOVE, then everything keeps scaling to a hard cap. Score feeds the
-     curve too, so a fast scorer feels the pressure sooner. */
-  var p=Math.min(2.4,Math.max(0,elapsed-25)/175+score/195000);
+  var p=Math.min(2.2,Math.max(0,elapsed-12)/42+score/180000);
   var b=cfg.base;
-  cfg.rivalRate=b.rivalRate*(1+0.85*p);
-  cfg.duelRate=b.duelRate*(1+0.80*p);   /* rapid taps push back harder */
-  cfg.guardRate=b.guardRate*(1+0.65*p);
-  cfg.superRate=b.superRate*(1+0.65*p);
-  cfg.directorSpeed=b.directorSpeed*(1+0.65*p);
-  cfg.rivalSpeed=b.rivalSpeed+65*p;
-  cfg.loveDrain=Math.min(0.86,b.loveDrain+0.14*p);
-  cfg.needMul=1+0.42*p;                 /* new babies are harder to charm */
-  cfg.zapRate=b.zapRate*(1-0.10*p);
-  cfg.refillMul=1/(1+0.30*p);           /* picked-up hearts refill less */
+  cfg.rivalRate=b.rivalRate*(1+0.62*p);
+  cfg.duelRate=b.duelRate*(1+0.58*p);   /* rapid taps push back harder */
+  cfg.guardRate=b.guardRate*(1+0.45*p);
+  cfg.superRate=b.superRate*(1+0.38*p);
+  cfg.directorSpeed=b.directorSpeed*(1+0.52*p);
+  cfg.rivalSpeed=b.rivalSpeed+70*p;
+  cfg.loveDrain=Math.min(0.94,b.loveDrain+0.17*p);
+  cfg.needMul=b.needMul+0.31*p;         /* new babies are harder to charm */
+  cfg.zapRate=b.zapRate*(1-0.07*p);
+  cfg.refillMul=b.refillMul/(1+0.26*p); /* picked-up hearts refill less */
   /* director hit stays exactly -1 heart at every stage */
-  cfg.losePerRival=b.losePerRival*(1+0.5*p);
-  challengeStage=Math.floor(p*7);       /* feeds the steal gate */
+  cfg.losePerRival=b.losePerRival*(1+0.45*p);
+  challengeStage=Math.floor(p*4.5);     /* feeds the steal gate + chase */
   var roamAlive=rivals.filter(function(r){return !r.gone&&r.role==="roam";}).length;
-  var wantRoam=1+(elapsed>=45?1:0)+(elapsed>=120?1:0);
+  var wantRoam=1+(elapsed>=24?1:0)+(elapsed>=55?1:0);
   if(roamAlive<Math.min(3,wantRoam)){
     challengeRoamAdded++;
     var nf=Math.floor(rand(0,4));
@@ -4105,12 +4147,12 @@ function challengeEscalation(dt){
     toast(wantRoam>=3?"🔥 三个情敌一起抢啦！连打回推！"
                      :"⚡ 又来一个情敌！越打越难啦");
     sfxFever();
-  }else if(elapsed>=90&&!challengeEscalation._t1){
+  }else if(elapsed>=45&&!challengeEscalation._t1){
     challengeEscalation._t1=true;
     toast("⚡ 主任加速啦！宝宝更难电，LOVE 消耗加快");
-  }else if(p>=1.5&&!challengeEscalation._t2){
+  }else if(elapsed>=70&&!challengeEscalation._t2){
     challengeEscalation._t2=true;
-    toast("🔥 压力拉满啦！守住 LOVE 拼最高分");
+    toast("🔥 最后20秒压力拉满！守住 LOVE 拼最高分");
   }
   if(specialRespawnTimer>0){
     specialRespawnTimer-=dt;
@@ -4158,15 +4200,13 @@ function loop(ts){
 function step(dt){
   if(phase==="parade"){ stepParade(dt); return; }
   elapsed+=dt;
-  if(cfg.challenge){
-    challengeEscalation(dt);   /* no clock: LOVE running out ends it */
-  }else{
-    timeLeft-=dt;
-    if(timeLeft<=0){ timeLeft=0; updateHUD(); endGame("time"); return; }
-  }
+  if(cfg.challenge)challengeEscalation(dt);
+  timeLeft-=dt;   /* 90s in both modes: time up settles (challenge
+                     then ranks); LOVE running out settles early */
+  if(timeLeft<=0){ timeLeft=0; updateHUD(); endGame("time"); return; }
   var beauty=isBeauty();
   if(beauty){
-    love=Math.max(3,love-0.6*dt);
+    love=Math.max(cfg.challenge?2.5:3,love-(cfg.challenge?0.75:0.6)*dt);
     if(elapsed>=beautyUntil)player.el.classList.remove("beauty");
   }
   var stunned=elapsed<player.stunUntil;
@@ -4561,10 +4601,10 @@ function showMeter(n){
 }
 
 /* ---- director: patrols on her own, but same-floor beaming really
-   adds up. EVERY beaming second on one floor counts toward 30s —
+   adds up. EVERY beaming second on one floor counts toward 10s —
    long holds, rapid taps and duel beaming alike, wherever she is
    patrolling. Releasing, switching baby or capturing never resets
-   it; only changing floor does. At 30s a fixed 5s countdown runs
+   it; only changing floor does. At 10s a fixed 5s countdown runs
    (little alarm clock mid-screen, ring over her head when she is on
    this floor) and keeps running even if you let go — changing floor
    is the way out. When it ends she comes to your floor (from the far
@@ -4574,9 +4614,9 @@ function showMeter(n){
    newest baby — he runs back into the corridor as a free baby you
    can zap again, so the team count drops by one. NOTHING but
    changing floor clears the accumulation: a patrol bump, a mask
-   block or a chase hit all leave it where it was, so at 30s the
+   block or a chase hit all leave it where it was, so at 10s the
    countdown simply starts again until you change floor. ---- */
-var DIR_BEAM_LIMIT=30, DIR_COUNTDOWN=5;
+var DIR_BEAM_LIMIT=10, DIR_COUNTDOWN=5;
 function sfxWhistle(){
   tone(1568,0.14,"sine",0.12,0,2093);
   tone(2093,0.22,"sine",0.12,0.16,1568);
@@ -5366,7 +5406,8 @@ function finishParade(){
     }
     $("resultTitle").textContent=(chRecord?"🎉 新纪录！":"")+P.ending.title;
     $("resultStats").innerHTML=
-      "挑战模式 · 不计时，LOVE 耗尽结算<br>"+
+      (P.reason==="love"?"挑战模式 · 90秒挑战，LOVE提前耗尽结算<br>"
+                         :"挑战模式 · 90秒时间到，结算上榜<br>")+
       player.baby.name+" 带走了 <span class='pink'>"+P.mine.length+"</span> 个宝宝"+
       "（情敌抢走 "+P.theirs+" 个）· 一共电到 "+totalCaptured+" 次<br>"+
       "总分 <span class='pink'>"+fmt(P.finalScore)+"</span>"+
