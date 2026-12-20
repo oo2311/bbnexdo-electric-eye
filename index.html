@@ -1260,10 +1260,20 @@
   .dirwatch .dw-sec{font-size:11.5px;font-weight:900;color:#a06a85;min-width:27px;text-align:left}
   .dirwatch.hot{box-shadow:0 0 0 2.5px #ffb3b3,0 5px 14px rgba(224,49,49,.35)}
   .dirwatch.hot .dw-sec{color:#e03131}
-  /* leaderboard rows: name wraps above one small row of 5 baby heads
-     with x-counts; the score column never gets pressed */
-  .rank-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
-  .rank-counts{display:flex;gap:7px;flex-wrap:nowrap}
+  /* leaderboard rows: medal / avatar / name / score on the first
+     line, the 5 baby heads with x-counts on their own full-width
+     second line underneath — counts can never run into the
+     「带走 N 个宝宝」 text under the score, and a long name wraps
+     in its own column without pressing the score */
+  .rank-row{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;
+    grid-template-areas:"no ava name score" "no ava counts counts";
+    column-gap:10px;row-gap:3px;align-items:center}
+  .rank-no{grid-area:no;width:34px}
+  .rank-ava{grid-area:ava}
+  .rank-name{grid-area:name;align-self:end}
+  .rank-score{grid-area:score;align-self:start;padding-top:2px}
+  .rank-counts{grid-area:counts;display:flex;gap:7px;flex-wrap:wrap;
+    align-items:center;padding-top:1px}
   .rank-count{display:inline-flex;align-items:center;gap:2px;font-size:11.5px;
     font-weight:900;color:#a13a67;white-space:nowrap}
   .rank-count .rc-ava{width:22px;height:22px;border-radius:50%;overflow:hidden;display:block;
@@ -1272,6 +1282,8 @@
   .rank-count.zero{opacity:.45;filter:grayscale(.7)}
   .rank-count.none{opacity:.55}
   @media (max-width:560px){
+    .rank-row{column-gap:7px}
+    .rank-no{width:28px}
     .rank-counts{gap:5px}
     .rank-count .rc-ava{width:20px;height:20px}
     .rank-count{font-size:11px}
@@ -1605,6 +1617,25 @@
     left:var(--vvox);top:var(--vvoy);right:auto;bottom:auto;
     width:var(--vvw);height:var(--vvh)}
   .rank-card{max-height:calc(var(--stage-h) - 24px)}
+  @media (orientation:landscape) and (max-height:520px){
+    #rankOverlay{padding:8px}
+    .rank-card{width:min(640px,calc(var(--vvw) - 16px));
+      max-height:calc(var(--vvh) - 16px);border-radius:20px;border-width:3px}
+    .rank-head{padding:8px 14px 3px}
+    .rank-head h2{font-size:19px}
+    .rank-refresh{min-height:34px;padding:4px 12px;font-size:12.5px}
+    .rank-close{width:34px;height:34px}
+    .rank-status{padding:0 16px 4px;font-size:12px;min-height:17px}
+    .rank-list{padding:2px 10px 8px}
+    .rank-row{padding:5px 10px;margin-bottom:5px;row-gap:2px}
+    .rank-ava{flex-basis:38px;width:38px;height:38px}
+    .rank-name{font-size:14.5px}
+    .rank-count .rc-ava{width:19px;height:19px}
+    .rank-count{font-size:11px}
+    .rank-score b{font-size:15px}
+    .rank-score span{font-size:11px}
+    .rank-foot{padding:5px 14px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
 
   /* ---- homepage ---- */
   html.vp-landscape body{height:var(--vvh);overflow:hidden}
@@ -1890,6 +1921,11 @@
   body.typing-rank .rank-submit,body.typing-rank .rank-skip{
     min-height:44px;font-size:16px;padding:6px 18px}
   body.typing-rank .result-btns{display:none}
+  .rank-submit.ready{animation:rankReady 1s ease-in-out infinite alternate}
+  @keyframes rankReady{from{box-shadow:0 4px 0 #e8590c,0 0 0 0 rgba(255,138,0,.55)}
+    to{box-shadow:0 4px 0 #e8590c,0 0 0 7px rgba(255,138,0,0)}}
+  @media (prefers-reduced-motion:reduce){.rank-submit.ready{animation:none;
+    outline:3px solid #ff8a00;outline-offset:2px}}
 
   /* ===== big countdown: same prominent pill in both modes =====
      90s in challenge and in levels alike. It sits in the HUD row
@@ -1935,45 +1971,61 @@
      candidate script, delete / space / confirm. It sits along the
      bottom of the landscape stage, same direction as the game, and
      the compacted result card above it keeps 上榜 tappable. */
-  :root{--kb-key:clamp(32px,calc(var(--vvh)*.095),44px)}
+  :root{--kb-key:clamp(28px,calc(var(--vvh)*.074),36px)}
+  .kb-row.digits .kb-key{height:calc(var(--kb-key)*.8);font-size:14.5px}
   #rankName{cursor:pointer}
   #miniKb{position:fixed;left:50%;transform:translateX(-50%);
     bottom:max(6px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-    width:min(700px,calc(var(--vvw) - 10px));z-index:135;
+    width:min(600px,calc(var(--vvw) - 12px));z-index:135;
     background:rgba(255,251,253,.97);border:2.5px solid #ffd0e2;
-    border-radius:20px;padding:7px 8px 8px;
+    border-radius:18px;padding:6px 7px 7px;
     box-shadow:0 18px 44px rgba(91,42,74,.4);
     user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   #miniKb[hidden]{display:none}
-  .kb-candbar{display:flex;align-items:center;gap:6px;min-height:38px;
-    margin-bottom:2px;background:#fff2f7;border-radius:12px;padding:3px 6px}
-  .kb-comp{flex:0 0 auto;min-width:36px;text-align:center;
-    font-weight:900;color:#e8437f;font-size:15px;letter-spacing:.5px}
-  .kb-comp.hint{color:#c08aa5;font-size:12.5px;font-weight:800;letter-spacing:0}
+  .kb-candbar{display:flex;align-items:center;gap:6px;min-height:32px;
+    margin-bottom:1px;background:#fff2f7;border-radius:11px;padding:2px 6px}
+  /* textbox strip right above the keyboard, like the input box
+     above a system keyboard: the name typed so far + the pinyin
+     being composed, big and clear, always visible while typing */
+  .kb-preview{width:100%;min-height:35px;display:flex;margin-bottom:4px;
+    align-items:center;background:#fff;border:2.5px solid #ff8fb5;
+    border-radius:11px;padding:3px 12px;overflow:hidden;white-space:nowrap;
+    font-size:19px;font-weight:900;color:#5b2a4a;line-height:1.25;
+    box-shadow:inset 0 2px 5px rgba(232,67,127,.12)}
+  .kb-prev-name{overflow:hidden;white-space:nowrap}
+  .kb-prev-name.empty{color:#c08aa5;font-size:14px;font-weight:800}
+  .kb-prev-comp{color:#e8437f;text-decoration:underline;
+    text-underline-offset:3px;margin-left:2px;letter-spacing:.5px}
+  .kb-prev-cursor{color:#ff4d84;font-weight:900;margin-left:1px;
+    animation:kbBlink 1s steps(1) infinite}
+  @keyframes kbBlink{0%,55%{opacity:1}56%,100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.kb-prev-cursor{animation:none}}
+  .kb-comp.hint{color:#c08aa5;font-size:12.5px;font-weight:800;letter-spacing:0;
+    white-space:nowrap;overflow:hidden;align-self:center}
   .kb-cands{flex:1 1 auto;display:flex;gap:5px;min-width:0}
-  .kb-cand{flex:1 1 0;min-width:0;height:34px;padding:0;cursor:pointer;
-    font-family:inherit;font-size:19px;font-weight:800;color:#5b2a4a;
+  .kb-cand{flex:1 1 0;min-width:0;height:28px;padding:0;cursor:pointer;
+    font-family:inherit;font-size:17.5px;font-weight:800;color:#5b2a4a;
     background:#fff;border:2px solid #ffd9e8;border-radius:10px;
     touch-action:manipulation}
   .kb-cand:active{background:#ffe0ec;transform:scale(.94)}
-  .kb-page{flex:0 0 30px;height:34px;padding:0;cursor:pointer;
+  .kb-page{flex:0 0 28px;height:28px;padding:0;cursor:pointer;
     font-family:inherit;font-size:17px;font-weight:900;color:#a13a67;
     background:#fff;border:2px solid #ffd9e8;border-radius:10px;
     touch-action:manipulation}
   .kb-page:disabled{opacity:.32;cursor:default}
-  .kb-row{display:flex;gap:5px;margin-top:5px}
+  .kb-row{display:flex;gap:4px;margin-top:4px}
   .kb-key{flex:1 1 0;min-width:0;height:var(--kb-key);padding:0;cursor:pointer;
-    font-family:inherit;font-size:17px;font-weight:800;color:#5b2a4a;
+    font-family:inherit;font-size:16px;font-weight:800;color:#5b2a4a;
     background:linear-gradient(180deg,#fff,#fff2f7);
-    border:2px solid #ffd9e8;border-radius:11px;
+    border:2px solid #ffd9e8;border-radius:10px;
     box-shadow:0 2px 0 #f3c3d6;touch-action:manipulation}
   .kb-key:active{transform:translateY(2px);box-shadow:none;background:#ffe0ec}
   .kb-key.wide{flex-grow:1.6}
-  .kb-key.act{font-size:14px;color:#a13a67;background:#ffeef5}
+  .kb-key.act{font-size:13.5px;color:#a13a67;background:#ffeef5}
   .kb-key.act.dim{opacity:.45}
   .kb-key.on{background:#ff4d84;color:#fff;border-color:#ff4d84}
   .kb-key.space{flex-grow:4.2;font-size:14px;color:#a13a67}
-  .kb-key.confirm{flex-grow:1.9;font-size:16px;color:#fff;
+  .kb-key.confirm{flex-grow:2.3;font-size:17px;font-weight:900;color:#fff;
     background:linear-gradient(180deg,#ffa94d,#ff8a00);
     border-color:#ffb066;box-shadow:0 3px 0 #e8590c}
   .kb-key.confirm:active{box-shadow:none}
@@ -1981,20 +2033,22 @@
      its stats line, so name row + 上榜 always sit above the
      keyboard with no overlap and no scrolling */
   @media (max-height:500px){
-    :root{--kb-key:31px}
-    #miniKb{padding:6px 7px 7px}
-    .kb-candbar{min-height:34px}
-    .kb-cand,.kb-page{height:30px}
-    .kb-cand{font-size:17px}
-    .kb-row{margin-top:4px}
+    :root{--kb-key:27px}
+    #miniKb{padding:5px 6px 6px}
+    .kb-candbar{min-height:30px}
+    .kb-preview{min-height:32px;font-size:18px;padding:2px 10px;margin-bottom:3px}
+    .kb-cand,.kb-page{height:26px}
+    .kb-cand{font-size:16.5px}
+    .kb-row{margin-top:3px}
     .kb-key{font-size:15px}
     body.typing-rank .result-card .stats{display:none}
     body.typing-rank .result-card h2{font-size:15px}
   }
   @media (max-height:380px){
-    :root{--kb-key:27px}
-    .kb-candbar{min-height:30px}
-    .kb-cand,.kb-page{height:26px}
+    :root{--kb-key:25px}
+    .kb-candbar{min-height:28px}
+    .kb-preview{min-height:30px;font-size:17px}
+    .kb-cand,.kb-page{height:24px}
     .kb-key{font-size:14px}
   }
 </style>
@@ -5590,8 +5644,7 @@ function renderRank(entries){
       (e.id&&rankFreshIds[e.id]?" fresh":"")+'">'+
       '<span class="rank-no">'+(medals[i]||(i+1))+'</span>'+
       '<span class="rank-ava">'+ava+'</span>'+
-      '<span class="rank-main"><span class="rank-name">'+escHtml(e.name)+
-        '</span>'+countsHtml+'</span>'+
+      '<span class="rank-name">'+escHtml(e.name)+'</span>'+countsHtml+
       '<span class="rank-score"><b>'+fmt(e.score)+'</b>'+
       '<span>带走 '+e.babies+' 个宝宝</span></span></div>';
   }).join("");
@@ -5810,6 +5863,7 @@ function showRankDup(entry,best){
 }
 function submitRank(){
   if(rankSubmitted||!rankResultData)return;
+  $("rankSubmitBtn").classList.remove("ready");
   kbCommitFirst(); /* uncommitted pinyin: take its first candidate */
   closeMiniKb();
   rankSubmitted=true; /* lock first: no double-submit while syncing */
@@ -5927,10 +5981,12 @@ pressable($("rankSubmitBtn"),submitRank);
    picking a character consumes only its syllable). 简/繁 switches
    whether candidates come out simplified or traditional. 空格
    picks the first candidate while composing, otherwise types a
-   space; 确认 picks the first candidate while composing,
-   otherwise closes the keyboard and submits （上榜）. The 上榜
-   button on the card stays visible above the keyboard the whole
-   time. Dictionary: common characters ordered nickname-first,
+   space; 确认 finishes typing: any composing pinyin takes its
+   first candidate, the keyboard folds away and the name sits in
+   the input box — submitting is a separate tap on 上榜 by the
+   player, never automatic. The keyboard's top strip previews
+   the name typed so far plus the composing pinyin, big and
+   clear, the whole time. Dictionary: common characters ordered nickname-first,
    then by frequency; S2T maps a simplified candidate to its
    traditional form(s). */
 var PINYIN={"a":"啊阿呵","ai":"爱艾哎唉挨碍哀矮蔼隘癌埃欸","an":"安岸按案暗鞍氨俺鹌黯","ang":"昂肮","ao":"嗷傲奥澳熬凹袄懊坳","ba":"八巴爸吧把芭拔霸叭坝笆罢扒靶","bai":"白百柏摆拜败掰","ban":"半班办板版伴扮搬斑颁瓣拌绊般扳","bang":"棒帮邦绑榜膀磅傍梆","bao":"宝包抱报保饱爆暴胞堡雹豹薄剥","bei":"贝北被备背倍悲杯辈蓓碑卑狈惫焙呗臂","ben":"本笨奔苯夯","beng":"崩蹦绷甭泵迸","bi":"比必碧笔币闭避壁鼻彼毕臂逼鄙毙痹庇蔽辟痺","bian":"边变便遍编辩辨鞭扁贬卞汴辫匾蝙","biao":"表标彪镖裱","bie":"别憋鳖瘪","bin":"斌彬宾滨缤殡鬓","bing":"冰饼病并兵丙炳柄秉禀","bo":"波博伯播薄拨玻驳脖勃搏舶箔剥膊卜簸泊跛","bu":"不布步补部卜捕哺怖埠簿","ca":"擦嚓","cai":"菜彩财才蔡采裁踩猜睬材","can":"灿参餐残惨蚕惭","cang":"仓苍藏舱沧","cao":"草曹操槽糙嘈","ce":"册策测侧厕","cen":"岑参","ceng":"曾层蹭","cha":"茶查察差插叉刹茬碴诧","chai":"柴拆差豺","chan":"婵蝉产缠铲阐颤搀馋","chang":"常长唱昌畅厂场尝肠偿敞猖倡","chao":"超朝潮吵炒抄嘲巢钞","che":"车彻撤扯掣","chen":"晨辰陈尘沉臣趁衬称谶忱","cheng":"橙成程诚城承乘盛称惩撑铛呈秤","chi":"吃池赤翅迟持尺齿耻斥痴驰匙侈哧蚩","chong":"宠冲虫重崇充涌憧","chou":"愁丑抽酬仇绸筹瞅臭踌稠","chu":"初楚出厨处除触储础畜橱躇锄矗","chuai":"揣","chuan":"川传船穿串喘椽","chuang":"窗创床闯疮幢","chui":"吹垂锤炊捶","chun":"春纯唇淳蠢醇椿鹑","chuo":"绰戳辍啜","ci":"此慈词刺次瓷辞磁雌祠赐伺","cong":"聪丛葱从匆囱淙","cou":"凑","cu":"粗醋促簇","cuan":"窜蹿篡","cui":"翠萃脆催摧粹悴","cun":"村存寸蹲","cuo":"错措挫搓磋","da":"大达哒答打搭瘩耷","dai":"带戴代呆待袋贷逮怠殆黛大","dan":"蛋丹单淡旦但担胆诞氮耽惮弹","dang":"当党档挡荡铛","dao":"刀道岛稻到倒导盗悼蹈祷捣","de":"得德的地","dei":"得","deng":"等灯邓登凳瞪澄蹬","di":"弟迪蒂地滴笛低底敌抵递堤的嘀缔第帝涤","dia":"嗲","dian":"点电店典甸垫殿淀碘掂颠奠佃惦踮","diao":"掉雕钓调吊叼凋貂","die":"爹蝶叠跌谍碟","ding":"丁顶定叮钉订鼎锭盯","diu":"丢","dong":"东冬懂洞咚董冻栋侗恫动","dou":"豆都斗逗兜抖陡蚪","du":"度杜渡嘟读独毒督赌堵睹镀肚都","duan":"段端短断锻缎","dui":"对队堆兑","dun":"吨顿敦墩蹲盾钝炖","duo":"朵多哆躲夺堕舵跺惰踱","e":"饿鹅恶额娥哦扼遏鳄鄂峨蛾呃愕俄","ei":"诶","en":"恩嗯摁","er":"儿二耳尔饵而贰","fa":"发法乏伐阀罚筏","fan":"饭范凡帆翻繁反犯泛返烦贩梵番","fang":"方芳放房防访纺仿坊妨肪","fei":"飞菲妃肥非啡费废肺沸匪诽","fen":"粉分芬纷奋份氛愤坟焚粪忿吩","feng":"风凤峰锋丰枫蜂封疯奉逢缝讽冯","fo":"佛","fou":"否","fu":"福富芙夫付傅伏符浮幅父妇负副服扶腐辅赋复","ga":"嘎尬","gai":"盖改该概钙溉","gan":"干感敢甘柑赶杆肝竿尴秆","gang":"刚钢港岗纲杠缸肛冈","gao":"高糕膏告搞稿镐羔","ge":"哥歌格鸽咯个革各隔割葛阁搁胳骼疙","gei":"给","gen":"根跟哏","geng":"更耿耕梗庚羹哽","gong":"公宫工功弓恭供共攻贡拱汞龚巩躬蚣","gou":"狗够钩勾构购沟苟垢","gu":"古谷菇顾咕姑孤骨固鼓股雇辜蛊故估僱钴","gua":"瓜挂刮呱寡褂","guai":"乖怪拐","guan":"关官观管馆冠贯惯灌罐棺","guang":"光广逛胱","gui":"贵桂龟归瑰规鬼轨跪柜闺硅诡","gun":"滚棍辊","guo":"果国过郭锅裹涡","ha":"哈虾蛤","hai":"海孩还害嗨咳骸嗐","han":"汉韩涵寒憨含喊罕旱汗翰撼憾悍焊捍","hang":"航杭行巷夯","hao":"好号浩豪昊皓耗毫嚎壕","he":"和河荷合何喝鹤贺呵禾核盒吓褐赫涸嗬","hei":"黑嘿","hen":"很狠恨痕","heng":"横恒衡哼亨","hong":"红洪宏虹鸿烘轰弘哄","hou":"后候厚猴吼喉侯","hu":"虎胡湖狐糊呼乎护壶户互忽弧沪蝴葫瑚唬惚","hua":"花华话画滑桦化划哗猾","huai":"怀坏槐徊","huan":"欢环幻换缓焕患唤宦痪豢还","huang":"黄皇凰煌慌晃谎惶蝗簧荒磺恍","hui":"会辉慧惠灰回绘茴汇挥悔毁晦讳诲卉恢","hun":"婚混魂浑荤馄昏","huo":"火活货获霍祸惑豁或伙和","ji":"鸡吉级记季纪基极几机积姬即急集籍济寄技际","jia":"家加佳嘉甲价假贾驾嫁夹架稼茄颊","jian":"见建健剑简间坚肩煎尖荐件渐减检剪践贱箭溅","jiang":"江姜将讲酱奖疆降僵浆蒋桨匠缰","jiao":"叫交娇胶脚教角蕉骄较缴搅轿窖酵觉焦浇郊剿","jie":"姐节街界杰洁结接捷解阶届戒竭借介揭劫睫截","jin":"金今进近斤锦津晋瑾紧尽仅筋谨浸禁襟劲巾","jing":"京静晶精景警镜敬睛靖净境竞径茎荆兢经惊竟","jiong":"窘炯迥","jiu":"九酒久救旧啾揪玖就究纠灸韭疚舅","ju":"菊橘居巨具聚句距锯举局矩拒俱惧剧捐驹鞠据","juan":"娟卷捐倦眷绢鹃圈","jue":"觉决绝爵掘倔诀厥撅嚼角","jun":"军君俊峻菌筠钧均郡竣","ka":"卡咖咔喀","kai":"开凯楷慨铠揩","kan":"看刊堪坎砍勘嵌槛","kang":"康抗炕扛慷糠","kao":"靠考烤铐","ke":"可克科客颗壳柯渴刻课咳磕瞌蝌呵棵","ken":"肯啃恳垦","keng":"坑吭铿","kong":"空孔控恐倥","kou":"口扣抠蔻寇叩","ku":"哭苦酷库裤窟枯","kua":"夸跨垮挎胯","kuai":"快块筷会侩","kuan":"宽款","kuang":"狂框筐况矿匡眶旷","kui":"葵奎愧亏盔窥溃馈魁","kun":"昆坤困捆鲲","kuo":"扩阔括廓","la":"拉啦辣蜡喇腊垃落","lai":"来莱赖癞","lan":"蓝兰篮懒澜岚烂览揽缆栏阑拦滥","lang":"浪郎朗狼廊榔螂","lao":"老劳捞烙酪姥涝牢","le":"乐了勒肋","lei":"雷蕾泪累磊垒类擂镭羸勒","leng":"冷愣棱","li":"里力丽莉梨礼李立利璃离粒理黎哩狸鲤例历厉","lia":"俩","lian":"连莲恋怜链炼帘涟脸联廉敛练镰","liang":"亮凉良梁量粮靓两辆谅晾","liao":"了聊辽料廖撩疗僚潦镣撂","lie":"烈猎裂劣咧趔列","lin":"林临琳麟淋霖邻吝赁鳞凛磷","ling":"灵铃零玲凌岭陵聆菱领令伶羚另龄","liu":"六刘流留柳溜榴琉硫瘤浏","long":"龙隆笼聋拢珑垄窿胧咙","lou":"楼漏露搂篓陋喽","lu":"路露鹿卢陆鲁录芦炉噜麓禄碌卤虏","luan":"乱卵峦栾孪","lue":"略掠","lun":"轮论伦沦仑纶抡","luo":"落罗洛萝螺骡络珞裸锣逻烙骆箩","lv":"绿律旅虑吕侣缕履屡滤率驴铝","lve":"略掠","ma":"妈马吗嘛麻玛蚂抹骂码蟆","mai":"买麦卖迈脉埋霾","man":"满慢曼漫蛮蔓馒瞒谩鳗埋","mang":"忙芒盲茫莽氓","mao":"猫毛帽冒茂茅矛锚貌贸髦牦","me":"么没","mei":"美妹梅每莓眉魅玫媚湄没煤霉昧枚镁酶","men":"们门闷焖","meng":"萌梦蒙猛盟朦檬","mi":"米蜜迷咪秘弥觅糜眯谜靡密瞇泌","mian":"面棉眠勉绵缅免冕","miao":"喵秒妙苗庙渺缈瞄描","mie":"灭咩蔑篾","min":"敏民珉闵皿抿闽","ming":"明名命鸣铭冥茗溟","miu":"谬","mo":"墨默莫摸魔磨蘑沫陌漠茉模膜寞抹末没摩","mou":"谋某牟眸","mu":"木目牧慕幕暮沐姆牡穆亩墓睦母模拇","n":"嗯","na":"那拿纳娜哪呐钠捺","nai":"奶耐奈乃","nan":"南男难楠喃","nang":"囊嚷","nao":"闹脑恼挠𰡻孬","ne":"呢哪呐","nei":"内馁","nen":"嫩","neng":"能","ng":"嗯","ni":"你尼妮泥拟逆倪霓匿腻溺呢","nian":"年念黏粘碾捻蔫廿撵","niang":"娘酿","niao":"鸟尿袅","nie":"捏涅孽聂镍","nin":"您","ning":"宁凝柠拧泞狞咛","niu":"牛纽扭妞钮拗","nong":"农浓弄侬脓","nou":"耨","nu":"怒努奴弩","nuan":"暖","nue":"虐疟","nuo":"诺糯懦挪","nv":"女","o":"喔噢哦","ou":"欧偶藕鸥呕殴","pa":"怕爬帕趴啪琶扒耙","pai":"派排牌拍徘湃","pan":"盼潘盘攀畔磐判叛","pang":"胖旁庞乓膀滂","pao":"跑泡炮抛袍咆刨","pei":"陪配佩培裴沛胚呸赔","pen":"盆喷","peng":"鹏朋碰捧彭蓬膨砰抨棚怦篷澎","pi":"皮批披疲啤匹辟霹屁僻痞脾譬坯劈","pian":"片偏篇骗翩便","piao":"票飘漂瓢嫖","pie":"撇瞥","pin":"品拼频贫聘嫔","ping":"平瓶萍屏评坪苹乒凭","po":"破婆泼坡颇泊珀迫魄","pou":"剖","pu":"普铺扑葡蒲朴浦璞谱瀑曝脯菩","qi":"七起奇琪棋旗气齐启骑企妻泣弃栖麒绮琦祺其","qia":"恰掐洽","qian":"千前钱浅签牵谦倩芊纤铅潜遣嵌歉钳黔茜欠迁","qiang":"强墙枪抢蔷羌呛腔","qiao":"桥巧乔悄敲俏翘荞瞧鞘壳锹峭","qie":"切且窃茄怯砌","qin":"亲琴秦勤芹钦沁禽擒寝侵","qing":"青清情晴轻卿庆倾蜻请氰顷氢","qiong":"琼穷穹","qiu":"秋球丘邱求裘蚯囚酋","qu":"去趣曲取娶屈驱渠蛆区趋躯祛岖","quan":"全泉圈权拳劝诠券犬痊","que":"缺却雀确鹊阙瘸","qun":"群裙","r":"儿","ran":"然燃冉染","rang":"让嚷壤攘","rao":"绕饶扰娆","re":"热惹","ren":"人任仁认忍韧刃妊","reng":"仍扔","ri":"日","rong":"荣容蓉融绒溶榕戎茸冗熔","rou":"肉柔揉糅","ru":"如入儒乳汝茹辱蠕褥","ruan":"软阮","rui":"瑞睿蕊锐芮","run":"润闰","ruo":"若弱偌","sa":"撒洒萨仨","sai":"赛腮塞鳃噻","san":"三散伞叁","sang":"桑丧嗓","sao":"扫骚嫂臊搔","se":"色瑟涩啬塞","sen":"森","seng":"僧","sha":"沙杀傻纱莎鲨砂啥煞厦刹霎","shai":"晒筛","shan":"山善闪衫珊杉扇陕姗删煽擅膳","shang":"上伤商赏尚裳晌","shao":"少烧绍勺哨韶邵芍梢捎稍","she":"社设射蛇舍涉奢赊赦慑摄舌折","shei":"谁","shen":"神深沈身申审慎伸绅莘什渗肾婶甚参呻","sheng":"生声胜圣盛升绳剩牲笙晟省","shi":"是十时诗师食实石狮拾湿适试世事市视氏誓柿","shou":"手受瘦寿守兽首售授绶狩收","shu":"书树舒数叔属鼠薯蔬梳淑蜀墅抒输熟述束朮术","shua":"刷耍唰","shuai":"帅衰摔甩率蟀","shuan":"栓拴涮","shuang":"双爽霜孀","shui":"水谁睡税","shun":"顺瞬舜吮","shuo":"说硕朔烁","si":"四思丝斯寺似死私饲嗣巳肆司撕嘶","song":"送宋松颂耸诵嵩怂讼","sou":"搜艘嗽擞嗖","su":"苏速素俗宿酥肃粟溯诉塑","suan":"酸算蒜","sui":"岁随碎穗髓隋绥遂隧祟虽","sun":"孙损笋榫","suo":"所锁缩索梭蓑唆嗦琐","ta":"他她它塔踏塌獭榻蹋","tai":"太台泰态抬胎苔钛汰","tan":"谈探叹谭坛弹痰坦滩檀贪瘫炭摊碳毯潭","tang":"糖汤唐堂躺烫塘棠膛趟淌倘搪","tao":"桃套逃陶涛淘萄滔讨掏","te":"特忒","teng":"疼腾藤滕","ti":"提题体替踢梯蹄啼剔剃惕屉涕","tian":"天甜田添填舔恬腆","tiao":"条跳调挑迢眺粜","tie":"贴铁帖萜","ting":"听停庭亭婷廷霆蜓厅挺艇","tong":"同通童铜统桶痛桐瞳彤筒捅","tou":"头投透偷","tu":"土图兔途涂吐凸秃屠徒突","tuan":"团湍","tui":"推退腿褪颓","tun":"吞屯臀囤豚","tuo":"托脱拖妥拓驼陀椭唾驮","wa":"哇娃挖瓦蛙袜","wai":"外歪崴","wan":"万晚玩弯碗湾顽腕婉莞挽皖完惋丸豌","wang":"王望网忘旺汪往亡枉妄","wei":"为位味伟微威卫围唯维薇韦伪尾慰蔚谓魏巍委","wen":"文问闻温稳吻纹雯蚊汶瘟","weng":"翁瓮嗡","wo":"我窝卧握沃蜗莴喔涡","wu":"五无舞武午雾乌屋吴悟伍捂梧巫芜吾侮呜物误","xi":"西喜希溪熙稀吸息夕昔惜席洗系细戏兮犀曦汐","xia":"下夏虾霞峡侠瞎暇匣辖吓狭","xian":"先仙鲜线现县限贤闲弦嫌显险献宪羡纤娴咸掀","xiang":"想香向象像项乡相湘翔祥享响巷橡襄镶箱详降","xiao":"小笑晓萧消销校效宵肖孝啸逍筱霄削硝哮箫","xie":"谢写鞋协歇邪斜卸蟹泄屑蝎谐挟携些械血胁","xin":"心新信欣馨芯辛薪鑫寻衅锌舋","xing":"星行兴幸性形醒型姓杏腥刑邢猩","xiong":"熊兄雄胸凶汹","xiu":"秀修休羞袖绣锈嗅咻朽宿","xu":"许须徐序续虚绪叙旭絮墟栩煦蓄恤需吁畜嘘","xuan":"选宣旋玄轩绚眩萱璇悬漩暄","xue":"雪学血靴薛穴谑削","xun":"寻训讯巡迅询旬勋熏驯荀汛殉循逊","ya":"呀牙雅压鸭芽崖哑亚讶丫涯衙轧鸦押蚜","yan":"言眼烟颜严延盐岩演厌燕彦艳焰妍谚雁砚焉阎","yang":"羊阳洋杨养样央扬仰氧漾鸯痒秧","yao":"要摇药腰咬遥姚耀邀妖尧谣瑶肴窑吆舀钥","ye":"也夜叶爷野业液冶页椰烨耶咽","yi":"一以意衣艺易医亿忆宜依姨仪移遗疑益翼毅谊","yin":"音因银引印饮阴隐殷尹吟姻寅荫茵瘾蚓","ying":"英影应迎营赢硬映樱鹰莹颖盈婴缨萤莺瑛滢嘤","yo":"哟唷","yong":"用勇永拥泳涌咏庸雍踊蛹佣","you":"有又友由油游优尤右幼幽悠佑诱邮柚酉莠犹忧","yu":"鱼玉雨语育遇余宇羽芋喻愉誉豫予于与愈浴狱","yuan":"远原员园圆愿源缘元援怨渊袁媛苑垣鸢冤院猿","yue":"月乐越约跃悦阅曰岳粤钥","yun":"云运晕允孕韵匀耘芸蕴郧筠陨","za":"杂砸咋扎咂","zai":"在再载仔栽宰灾哉崽","zan":"咱赞暂攒簪","zang":"脏藏葬赃臧","zao":"早造枣糟燥澡躁灶皂凿遭噪","ze":"则责择泽咋啧","zei":"贼","zen":"怎谮","zeng":"增曾赠憎","zha":"炸扎眨渣闸栅榨楂诈乍","zhai":"宅摘窄债斋寨","zhan":"站战展占沾粘斩盏詹栈湛绽颤崭毡瞻蘸","zhang":"张章长掌帐涨丈障彰樟漳胀仗","zhao":"找照赵招朝兆召罩昭沼着爪","zhe":"这者着折哲浙遮蔗辙","zhen":"真珍镇针振阵震枕甄贞侦斟帧臻疹诊","zheng":"正整证政争郑征挣蒸症睁峥筝铮怔証","zhi":"知只之直至纸指志智治制置职植质值止址芝枝","zhong":"中种重钟众终忠肿仲盅衷冢","zhou":"周州洲粥皱宙轴舟咒骤绉肘昼帚","zhu":"猪主住注祝珠竹煮驻助柱筑诸朱株蛛烛蛀拄茱","zhua":"抓爪","zhuai":"拽","zhuan":"专转传砖赚撰篆","zhuang":"装庄壮撞妆桩状","zhui":"追坠缀锥赘","zhun":"准谆","zhuo":"桌捉着卓灼茁酌啄濯镯拙浊","zi":"子字自紫仔姿资滋籽姊梓咨孜","zong":"总宗综纵踪棕粽鬃","zou":"走奏揍邹骤","zu":"组足族祖租阻卒诅","zuan":"钻攥纂","zui":"最嘴醉罪","zun":"尊遵樽","zuo":"做作左坐座昨佐柞琢"};
@@ -6059,11 +6115,20 @@ function kbSpace(){
   renderKb();
 }
 function kbConfirm(){
-  kbComputeCands();
-  if(kbMode==="cn"&&kbComp&&kbCands.length){ kbPick(kbCands[0]); return; }
-  kbComp="";
+  /* finish typing only: commit any composing pinyin, fold the
+     keyboard away, leave the name in the input box. 上榜 is the
+     player's own next tap — never auto-submit from here. */
+  kbCommitFirst();
+  kbPage=0;
   closeMiniKb();
-  submitRank();
+  var input=$("rankName");
+  input.scrollLeft=input.scrollWidth;
+  var has=input.value.trim().length>0;
+  $("rankFormMsg").textContent=has
+    ?"名字填好啦，点「上榜」提交 ♡"
+    :"先填个名字，再点「上榜」哦 ♡";
+  $("rankSubmitBtn").classList.toggle("ready",has);
+  haptic(10);
 }
 var kbEls={};
 function kbMakeKey(label,cls,fn,aria){
@@ -6081,8 +6146,19 @@ function buildMiniKb(){
   kb.innerHTML="";
   var bar=document.createElement("div");
   bar.className="kb-candbar";
-  kbEls.comp=document.createElement("span");
-  kbEls.comp.className="kb-comp";
+  kbEls.preview=document.createElement("div");
+  kbEls.preview.className="kb-preview";
+  kbEls.preview.setAttribute("aria-label","已输入的名字");
+  kbEls.prevName=document.createElement("span");
+  kbEls.prevName.className="kb-prev-name";
+  kbEls.prevComp=document.createElement("span");
+  kbEls.prevComp.className="kb-prev-comp";
+  var cursor=document.createElement("span");
+  cursor.className="kb-prev-cursor";
+  cursor.textContent="|";
+  kbEls.preview.appendChild(kbEls.prevName);
+  kbEls.preview.appendChild(kbEls.prevComp);
+  kbEls.preview.appendChild(cursor);
   kbEls.cands=document.createElement("div");
   kbEls.cands.className="kb-cands";
   kbEls.prev=document.createElement("button");
@@ -6101,22 +6177,22 @@ function buildMiniKb(){
     ev.preventDefault();
     if((kbPage+1)*KB_PAGE<kbCands.length){ kbPage++; renderKb(); }
   });
-  bar.appendChild(kbEls.comp);
   bar.appendChild(kbEls.cands);
   bar.appendChild(kbEls.prev);
   bar.appendChild(kbEls.next);
+  kb.appendChild(kbEls.preview);
   kb.appendChild(bar);
   kbEls.letters=[];
-  function row(keys){
+  function row(keys,cls){
     var r=document.createElement("div");
-    r.className="kb-row";
+    r.className="kb-row"+(cls?" "+cls:"");
     keys.forEach(function(k){ r.appendChild(k); });
     kb.appendChild(r);
     return r;
   }
   row("1234567890".split("").map(function(d){
     return kbMakeKey(d,"",function(){ kbDigit(d); });
-  }));
+  }),"digits");
   ["qwertyuiop","asdfghjkl"].forEach(function(line){
     row(line.split("").map(function(c){
       var b=kbMakeKey(c,"",function(){ kbLetter(c); });
@@ -6161,25 +6237,23 @@ function buildMiniKb(){
     kbEls.script,
     kbMakeKey("空格","space",kbSpace),
     kbMakeKey("收起","wide act",function(){ closeMiniKb(); },"收起小键盘"),
-    kbMakeKey("确认","confirm",kbConfirm,"确认并上榜")
+    kbMakeKey("确认 ✓","confirm",kbConfirm,"确认名字，填回输入框")
   ]);
   kb.addEventListener("contextmenu",function(ev){ ev.preventDefault(); });
 }
 function renderKb(){
-  if(!kbEls.comp)return;
+  if(!kbEls.preview)return;
   kbComputeCands();
   var pages=Math.max(1,Math.ceil(kbCands.length/KB_PAGE));
   if(kbPage>=pages)kbPage=pages-1;
-  if(kbMode==="en"){
-    kbEls.comp.textContent="英文";
-    kbEls.comp.classList.add("hint");
-  }else if(kbComp){
-    kbEls.comp.textContent=kbComp;
-    kbEls.comp.classList.remove("hint");
-  }else{
-    kbEls.comp.textContent="拼音";
-    kbEls.comp.classList.add("hint");
-  }
+  /* preview strip: name so far (tail kept visible when long)
+     plus the pinyin still being composed */
+  var nameChars=Array.from($("rankName").value);
+  var shown=nameChars.length>20
+    ?"…"+nameChars.slice(-20).join(""):nameChars.join("");
+  kbEls.prevName.textContent=shown||(kbComp?"":"填名字…");
+  kbEls.prevName.classList.toggle("empty",!shown&&!kbComp);
+  kbEls.prevComp.textContent=kbComp;
   kbEls.cands.innerHTML="";
   kbCands.slice(kbPage*KB_PAGE,(kbPage+1)*KB_PAGE).forEach(function(cand){
     var b=document.createElement("button");
@@ -6194,8 +6268,8 @@ function renderKb(){
   if(kbMode==="en"||!kbComp){
     var hint=document.createElement("span");
     hint.className="kb-comp hint";
-    hint.textContent=kbMode==="en"?"字母数字直接打"
-      :(kbScript==="trad"?"打拼音，选繁体字上屏":"打拼音，选字上屏");
+    hint.textContent=kbMode==="en"?"英文直接打"
+      :(kbScript==="trad"?"打拼音选繁体字":"打拼音选字");
     kbEls.cands.appendChild(hint);
   }
   kbEls.prev.disabled=kbPage<=0;
@@ -6212,7 +6286,8 @@ function renderKb(){
 }
 function openMiniKb(){
   if(!$("miniKb"))return;
-  if(!kbEls.comp)buildMiniKb();
+  if(!kbEls.preview)buildMiniKb();
+  $("rankSubmitBtn").classList.remove("ready");
   kbOpen=true;
   $("miniKb").hidden=false;
   document.body.classList.add("typing-rank");
