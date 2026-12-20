@@ -19,8 +19,9 @@
    the game by itself. Turning upright mid-game pauses behind
    the same gate ("游戏暂停啦"); turning back resumes. There is
    no CSS-rotated fallback stage and no button to enter one.
-   Leaderboard name entry uses the in-game mini keyboard in the
-   landscape stage, so no system keyboard is ever needed. */
+   The challenge nickname is typed on the portrait homepage with
+   the system keyboard before the run; the result card only shows
+   that nickname next to the player's own 上榜 button. */
 (function(){
   var last=null, lastVars="", wantGame=false, gateMode="";
   /* No page zoom, ever: double-tap / pinch must not magnify the game
@@ -953,9 +954,35 @@
     border-radius:18px;padding:10px 12px}
   .rank-form-title{font-size:16px;font-weight:900;color:#e8590c;margin-bottom:8px}
   .rank-form-row{display:flex;gap:7px;align-items:stretch}
-  #rankName{flex:1 1 auto;min-width:0;font-family:inherit;font-size:16px;font-weight:700;color:#5b2a4a;
-    border:2.5px solid #ffd0e2;border-radius:999px;padding:9px 16px;min-height:48px;background:#fff;outline:none}
-  #rankName:focus{border-color:#ff8fb5}
+  .rank-name-display{flex:1 1 auto;min-width:0;display:flex;align-items:center;
+    justify-content:center;gap:6px;font-size:15px;font-weight:800;color:#a06a85;
+    border:2.5px solid #ffd0e2;border-radius:999px;padding:8px 14px;min-height:48px;
+    background:#fff;text-align:center;line-height:1.3}
+  .rank-name-display b{color:#e8590c;font-size:16px;font-weight:900;
+    overflow-wrap:anywhere;word-break:break-word}
+  /* challenge nickname on the portrait homepage: system keyboard,
+     in place of the difficulty / level rows challenge mode hides */
+  .nickname-field{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px}
+  #challengeName{flex:1 1 auto;min-width:0;height:clamp(44px,calc(var(--vvh)*.062),50px);
+    font-family:inherit;font-size:16px;font-weight:800;color:#5b2a4a;
+    border:2.5px solid #ffd8a8;border-radius:999px;padding:8px 16px;
+    background:rgba(255,255,255,.96);outline:none;scroll-margin-bottom:96px;
+    box-shadow:0 4px 12px rgba(91,42,74,.10)}
+  #challengeName::placeholder{color:#c08aa5;font-weight:700}
+  #challengeName:focus{border-color:#ff8a00;
+    box-shadow:0 0 0 3px rgba(255,138,0,.22),0 4px 12px rgba(91,42,74,.10)}
+  #challengeName:disabled{opacity:.55}
+  #nicknameSection.needs-name #challengeName{border-color:#ff8a00;
+    background:#fffaf2}
+  .nickname-note{flex:0 0 auto;font-size:12.5px;font-weight:900;color:#e8590c;
+    background:#fff7e8;border:2px solid #ffd8a8;border-radius:999px;
+    padding:5px 10px;white-space:nowrap;line-height:1.3}
+  #nicknameMsg{display:none;margin:6px 0 0 40px;font-size:13px;font-weight:800;
+    color:#a13a67;line-height:1.5;text-align:left}
+  #nicknameMsg.show{display:block}
+  #rankRenameSubmitBtn{display:none;width:calc(100% - 40px);
+    margin:7px 0 0 40px;min-height:46px}
+  #rankRenameSubmitBtn.show{display:block}
   .rank-submit{appearance:none;border:none;cursor:pointer;font-family:inherit;font-weight:900;font-size:16px;
     color:#fff;background:linear-gradient(180deg,#ffa94d,#ff8a00);border-radius:999px;
     padding:9px 20px;min-height:48px;box-shadow:0 4px 0 #e8590c;touch-action:manipulation;white-space:nowrap}
@@ -969,7 +996,7 @@
   .rank-form-msg:empty{display:none}
   body.mode-landscape #rankForm{margin-top:7px;padding:7px 10px}
   body.mode-landscape .rank-form-title{font-size:14.5px;margin-bottom:5px}
-  body.mode-landscape #rankName{min-height:42px;padding:6px 14px;font-size:16px}
+  body.mode-landscape .rank-name-display{min-height:42px;padding:6px 14px}
   body.mode-landscape .rank-submit,body.mode-landscape .rank-skip{min-height:42px;padding:6px 16px;font-size:15px}
 
   #rankDupOverlay{position:fixed;inset:0;z-index:140;display:none;align-items:center;justify-content:center;
@@ -1188,7 +1215,7 @@
     body.mode-portrait #rankForm{margin-top:9px;padding:10px}
     body.mode-portrait .rank-form-title{font-size:15px;margin-bottom:7px}
     body.mode-portrait .rank-form-row{gap:6px}
-    body.mode-portrait #rankName{padding:8px 12px;min-height:48px;font-size:16px}
+    body.mode-portrait .rank-name-display{padding:8px 12px;min-height:48px}
     body.mode-portrait .rank-submit{padding:8px 14px;min-height:48px;font-size:15px}
     body.mode-portrait .rank-skip{padding:8px 12px;min-height:48px;font-size:14.5px}
     body.mode-portrait .result-btns{gap:8px;margin-top:10px}
@@ -1904,28 +1931,6 @@
     body:not(.in-game) .wrap{height:auto;min-height:var(--vvh)}
   }
 
-  /* ===== typing a leaderboard name with the in-game mini keyboard =====
-     Tapping the name field opens the game's own keyboard (never the
-     system one) along the bottom of the landscape stage. While it is
-     open (body.typing-rank) the result card compacts and hugs the
-     top — HUD and baby counts step aside — so the name row and its
-     上榜 button stay fully visible above the keyboard. */
-  body.typing-rank .hud{display:none}
-  body.typing-rank #result{align-items:flex-start;padding:6px}
-  body.typing-rank .result-card{padding:8px 14px 8px;max-width:560px;
-    max-height:max(104px,calc(var(--vvh) - var(--kb-key)*5 - 96px))}
-  body.typing-rank #rankName{border-color:#ff4d84;background:#fff7fa;
-    box-shadow:0 0 0 3px rgba(255,77,132,.25)}
-  body.typing-rank .result-card h2{font-size:17px;line-height:1.25}
-  body.typing-rank .result-card .stats{font-size:12px;line-height:1.4}
-  body.typing-rank .result-card .stats .pink{font-size:14px}
-  body.typing-rank #babyCounts{display:none}
-  body.typing-rank #rankForm{margin-top:5px;padding:6px 10px}
-  body.typing-rank .rank-form-title{font-size:14px;margin-bottom:4px}
-  body.typing-rank #rankName{min-height:44px;font-size:16px}
-  body.typing-rank .rank-submit,body.typing-rank .rank-skip{
-    min-height:44px;font-size:16px;padding:6px 18px}
-  body.typing-rank .result-btns{display:none}
   .rank-submit.ready{animation:rankReady 1s ease-in-out infinite alternate}
   @keyframes rankReady{from{box-shadow:0 4px 0 #e8590c,0 0 0 0 rgba(255,138,0,.55)}
     to{box-shadow:0 4px 0 #e8590c,0 0 0 7px rgba(255,138,0,0)}}
@@ -1971,121 +1976,6 @@
   @media (prefers-reduced-motion:reduce){
     .hud .clock.warn{animation:none} }
 
-  /* ===== in-game mini keyboard for the leaderboard name =====
-     Letters + numbers, 中/英 (pinyin candidates in 中文), 简/繁
-     candidate script, delete / space / confirm. It sits along the
-     bottom of the landscape stage, same direction as the game, and
-     the compacted result card above it keeps 上榜 tappable. */
-  :root{--kb-key:clamp(28px,calc(var(--vvh)*.074),36px)}
-  .kb-row.digits .kb-key{height:calc(var(--kb-key)*.8);font-size:14.5px}
-  #rankName{cursor:pointer}
-  #miniKb{position:fixed;left:50%;transform:translateX(-50%);
-    bottom:max(6px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-    width:min(620px,calc(var(--vvw) - 12px));z-index:135;
-    background:rgba(255,251,253,.97);border:2.5px solid #ffd0e2;
-    border-radius:18px;padding:6px 7px 7px;
-    box-shadow:0 18px 44px rgba(91,42,74,.4);
-    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
-    touch-action:none}
-  #miniKb[hidden]{display:none}
-  .kb-candbar{display:flex;align-items:center;gap:5px;min-height:34px;
-    margin-bottom:1px;background:#fff2f7;border-radius:11px;padding:2px 5px}
-  /* textbox strip right above the keyboard, like the input box
-     above a system keyboard: the name typed so far + the pinyin
-     being composed, big and clear, always visible while typing */
-  .kb-preview{position:relative;width:100%;min-height:35px;display:flex;
-    margin-bottom:4px;align-items:center;background:#fff;
-    border:2.5px solid #ff8fb5;border-radius:11px;padding:3px 58px 3px 12px;
-    overflow:hidden;white-space:nowrap;font-size:19px;font-weight:900;
-    color:#5b2a4a;line-height:1.25;
-    box-shadow:inset 0 2px 5px rgba(232,67,127,.12)}
-  .kb-prev-name{overflow:hidden;white-space:nowrap}
-  .kb-prev-name.empty{color:#c08aa5;font-size:14px;font-weight:800}
-  .kb-prev-comp{color:#e8437f;text-decoration:underline;
-    text-underline-offset:3px;margin-left:2px;letter-spacing:.5px}
-  .kb-prev-cursor{color:#ff4d84;font-weight:900;margin-left:1px;
-    animation:kbBlink 1s steps(1) infinite}
-  @keyframes kbBlink{0%,55%{opacity:1}56%,100%{opacity:0}}
-  @media (prefers-reduced-motion:reduce){.kb-prev-cursor{animation:none}}
-  .kb-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);
-    height:24px;padding:0 9px;cursor:pointer;font-family:inherit;
-    font-size:12px;font-weight:900;color:#a13a67;background:#ffeef5;
-    border:2px solid #ffd9e8;border-radius:999px;touch-action:none}
-  .kb-clear.pressed{background:#ffd0e2}
-  .kb-comp.hint{color:#c08aa5;font-size:12.5px;font-weight:800;letter-spacing:0;
-    white-space:nowrap;overflow:hidden;align-self:center}
-  .kb-label{flex:0 0 auto;font-size:11px;font-weight:900;color:#c08aa5;
-    line-height:1.1;text-align:center}
-  .kb-cands{flex:1 1 auto;display:flex;gap:4px;min-width:0;overflow:hidden}
-  .kb-cand{flex:0 1 auto;min-width:36px;height:30px;padding:0 6px;cursor:pointer;
-    font-family:inherit;font-size:17px;font-weight:800;color:#5b2a4a;
-    background:#fff;border:2px solid #ffd9e8;border-radius:10px;
-    white-space:nowrap;touch-action:none}
-  .kb-cand.word{font-size:16px}
-  .kb-cand.long{font-size:15px}
-  .kb-cand.first{background:#ffe0ec;border-color:#ff4d84;color:#d81b60}
-  .kb-cand.pressed{background:#ffd0e2;transform:scale(.94)}
-  .kb-page{flex:0 0 32px;height:30px;padding:0;cursor:pointer;
-    font-family:inherit;font-size:17px;font-weight:900;color:#a13a67;
-    background:#fff;border:2px solid #ffd9e8;border-radius:10px;
-    touch-action:none}
-  .kb-page.pressed{background:#ffd0e2;transform:scale(.94)}
-  .kb-page:disabled{opacity:.32;cursor:default}
-  /* expanded candidates float above the keyboard; the keys
-     underneath never shift while choosing */
-  .kb-expanded{position:absolute;left:0;right:0;bottom:calc(100% + 6px);
-    display:flex;flex-wrap:wrap;gap:5px;max-height:min(38dvh,190px);
-    overflow-y:auto;padding:7px;background:rgba(255,251,253,.98);
-    border:2.5px solid #ffd0e2;border-radius:16px;
-    box-shadow:0 18px 44px rgba(91,42,74,.4);touch-action:pan-y}
-  .kb-expanded[hidden]{display:none}
-  .kb-row{display:flex;gap:4px;margin-top:4px}
-  .kb-row.mid{padding:0 4.2%}
-  .kb-key{flex:1 1 0;min-width:0;height:var(--kb-key);padding:0;cursor:pointer;
-    font-family:inherit;font-size:16px;font-weight:800;color:#5b2a4a;
-    background:linear-gradient(180deg,#fff,#fff2f7);
-    border:2px solid #ffd9e8;border-radius:10px;
-    box-shadow:0 2px 0 #f3c3d6;touch-action:none}
-  .kb-key.pressed{transform:translateY(2px);box-shadow:none;background:#ffd0e2}
-  .kb-key.wide{flex-grow:1.6}
-  .kb-key.act{font-size:13.5px;color:#a13a67;background:#ffeef5}
-  .kb-key.act.dim{opacity:.45}
-  .kb-key.on{background:#ff4d84;color:#fff;border-color:#ff4d84}
-  .kb-key.space{flex-grow:4.2;font-size:14px;color:#a13a67}
-  .kb-key.confirm{flex-grow:2.3;font-size:17px;font-weight:900;color:#fff;
-    background:linear-gradient(180deg,#ffa94d,#ff8a00);
-    border-color:#ffb066;box-shadow:0 3px 0 #e8590c}
-  .kb-key.confirm.pressed{box-shadow:none;background:#ff8a00}
-  /* phone landscape is short: keys slim down and the card drops
-     its stats line, so name row + 上榜 always sit above the
-     keyboard with no overlap and no scrolling */
-  @media (max-height:500px){
-    :root{--kb-key:27px}
-    #miniKb{padding:5px 6px 6px}
-    .kb-candbar{min-height:32px}
-    .kb-preview{min-height:32px;font-size:18px;padding:2px 56px 2px 10px;margin-bottom:3px}
-    .kb-cand,.kb-page{height:28px}
-    .kb-cand{font-size:16.5px;min-width:36px}
-    .kb-cand.word{font-size:15.5px}
-    .kb-cand.long{font-size:14.5px}
-    .kb-expanded{max-height:min(36dvh,160px)}
-    .kb-row{margin-top:3px}
-    .kb-key{font-size:15px}
-    body.typing-rank .result-card .stats{display:none}
-    body.typing-rank .result-card h2{font-size:15px}
-  }
-  @media (max-height:380px){
-    :root{--kb-key:25px}
-    .kb-candbar{min-height:30px}
-    .kb-preview{min-height:30px;font-size:17px}
-    .kb-cand,.kb-page{height:26px}
-    .kb-cand{font-size:15.5px;min-width:36px}
-    .kb-cand.word{font-size:15px}
-    .kb-cand.long{font-size:14px}
-    .kb-page{flex-basis:29px}
-    .kb-expanded{max-height:min(34dvh,140px)}
-    .kb-key{font-size:14px}
-  }
   /* parade: the pop word shrinks and sits up top under the slim
      strip instead of big in the middle over the babies; the rider
      on the cart stays steady — a slow, tiny float only, no walk
@@ -2126,6 +2016,20 @@
       <button class="modebtn sel" id="gameModeLevels" type="button" aria-pressed="true">🏫 闯关模式<small>逐关冲目标分</small></button>
       <button class="modebtn" id="gameModeChallenge" type="button" aria-pressed="false">🔥 挑战模式<small>90秒，拼最高分</small></button>
     </div>
+    </div>
+    <div id="nicknameSection" style="display:none">
+      <div class="optrow nickname-row">
+        <label class="pick-label" for="challengeName">昵称</label>
+        <div class="nickname-field">
+          <input id="challengeName" type="text" name="nickname" maxlength="24"
+            placeholder="比如：胖胖" autocomplete="nickname" autocapitalize="off"
+            autocorrect="off" spellcheck="false" enterkeyhint="done"
+            aria-label="挑战模式昵称，用于排行榜">
+          <span class="nickname-note">用于排行榜</span>
+        </div>
+      </div>
+      <p id="nicknameMsg" role="status"></p>
+      <button class="rank-submit" id="rankRenameSubmitBtn" type="button">用新昵称上榜</button>
     </div>
     <div id="diffSection" class="optrow">
       <p class="pick-label">难度</p>
@@ -2197,9 +2101,9 @@
           <div class="stats" id="resultStats"></div>
           <div id="babyCounts" aria-label="每个宝宝电到的数量"></div>
           <div id="rankForm" style="display:none">
-            <div class="rank-form-title" id="rankFormTitle">🏆 填名字上排行榜</div>
+            <div class="rank-form-title" id="rankFormTitle">🏆 用这个昵称上排行榜</div>
             <div class="rank-form-row">
-              <input id="rankName" type="text" maxlength="24" placeholder="点这里填名字" autocomplete="off" readonly inputmode="none" aria-label="排行榜名字，点开小键盘填写">
+              <div class="rank-name-display"><span>昵称</span><b id="rankNameDisplay"></b></div>
               <button class="rank-submit" id="rankSubmitBtn" type="button">上榜</button>
               <button class="rank-skip" id="rankSkipBtn" type="button">跳过</button>
             </div>
@@ -2212,7 +2116,6 @@
         </div>
       </div>
     </div>
-    <div id="miniKb" hidden aria-label="填名字小键盘"></div>
 
   </section>
 </div>
@@ -2298,6 +2201,28 @@ var DIFFS={
 };
 var currentLevel=0, unlockedLevel=0, diffMode="easy";
 var gameMode="levels";          /* levels = 闯关逐关冲目标分 | challenge = 90秒拼最高分 */
+/* Challenge nickname: typed on the portrait homepage (system
+   keyboard) before the run, remembered on this device and
+   auto-filled next time. Levels mode never asks for one. The
+   result card only displays it; 上榜 is the player's own tap.
+   rankRenamePending: a duplicate-name rename sent the player
+   back home — the finished score waits there to be submitted
+   under the new nickname without replaying. */
+var RANK_NAME_KEY="bbnexdo-dianyan-rank-name";
+var challengeName="";
+try{ challengeName=(localStorage.getItem(RANK_NAME_KEY)||"").trim().slice(0,24); }catch(e){}
+function cleanChallengeName(v){
+  return Array.from(String(v||"").trim()).slice(0,24).join("");
+}
+challengeName=cleanChallengeName(challengeName);
+function saveChallengeName(){
+  try{
+    if(challengeName)localStorage.setItem(RANK_NAME_KEY,challengeName);
+    else localStorage.removeItem(RANK_NAME_KEY);
+  }catch(e){}
+}
+var rankRenamePending=false, rankRenameOldName="", nicknameNotice="";
+var rankSubmitBusy=false;
 /* challenge best record, kept on this device */
 var CH_BEST_KEY="bbnexdo-dianyan-challenge-best-v1";
 var challengeBest={score:0,babies:0};
@@ -2646,6 +2571,28 @@ function updateSelectUI(){
   $("gameModeChallenge").setAttribute("aria-pressed",ch?"true":"false");
   $("levelSection").style.display=ch?"none":"";
   $("diffSection").style.display=ch?"none":"";
+  $("nicknameSection").style.display=ch?"":"none";
+  var nameInput=$("challengeName"), nameReady=!!challengeName;
+  if(document.activeElement!==nameInput&&nameInput.value!==challengeName)
+    nameInput.value=challengeName;
+  nameInput.disabled=rankSubmitBusy;
+  $("nicknameSection").classList.toggle("needs-name",ch&&!nameReady);
+  var renameBtn=$("rankRenameSubmitBtn"), nameMsg=$("nicknameMsg");
+  var showRename=ch&&rankRenamePending;
+  renameBtn.classList.toggle("show",showRename);
+  renameBtn.disabled=!showRename||rankSubmitBusy||!nameReady||
+    challengeName===rankRenameOldName;
+  if(showRename){
+    nameMsg.textContent=nicknameNotice||(!nameReady
+      ?"先填个新昵称，再点「用新昵称上榜」提交刚才的成绩 ♡"
+      :(challengeName===rankRenameOldName
+        ?"「"+rankRenameOldName+"」有人用啦，改个新昵称再上榜 ♡"
+        :"新昵称填好啦，点「用新昵称上榜」提交刚才的成绩 ♡"));
+    nameMsg.classList.add("show");
+  }else{
+    nameMsg.textContent="";
+    nameMsg.classList.remove("show");
+  }
   $("diffEasy").classList.toggle("sel",diffMode==="easy");
   $("diffHard").classList.toggle("sel",diffMode==="hard");
   $("diffEasy").setAttribute("aria-pressed",diffMode==="easy"?"true":"false");
@@ -2667,11 +2614,47 @@ function updateSelectUI(){
       fmt(c.goal)+" 分</b>就通关<br>"+c.level.desc+" · 情敌 "+c.rivalCount+" 个";
   }
   var sb=$("startBtn");
-  sb.disabled=!selectedId;
-  sb.textContent=!selectedId?"先选一个宝宝"
+  sb.disabled=!selectedId||(ch&&!nameReady)||rankSubmitBusy;
+  sb.textContent=rankSubmitBusy?"上榜中…"
+    :(!selectedId?(ch&&!nameReady?"先选宝宝、填昵称":"先选一个宝宝")
+    :(ch&&!nameReady?"先填昵称"
     :(ch?("用 "+babyById(selectedId).name+" 开始挑战！")
-        :("用 "+babyById(selectedId).name+" 挑战"+c.level.name+"！"));
+        :("用 "+babyById(selectedId).name+" 挑战"+c.level.name+"！"))));
 }
+var nicknameComposing=false;
+function syncChallengeNameFromInput(){
+  challengeName=cleanChallengeName($("challengeName").value);
+  nicknameNotice="";
+  saveChallengeName();   /* remembered: auto-filled next visit */
+  updateSelectUI();
+}
+$("challengeName").addEventListener("compositionstart",function(){
+  nicknameComposing=true;
+});
+$("challengeName").addEventListener("compositionend",function(){
+  nicknameComposing=false;
+  syncChallengeNameFromInput();
+});
+$("challengeName").addEventListener("input",function(ev){
+  if(nicknameComposing||ev.isComposing)return;
+  syncChallengeNameFromInput();
+});
+$("challengeName").addEventListener("blur",function(){
+  if(nicknameComposing)return;
+  challengeName=cleanChallengeName($("challengeName").value);
+  $("challengeName").value=challengeName;
+  saveChallengeName();
+  updateSelectUI();
+});
+$("challengeName").addEventListener("keydown",function(ev){
+  if(ev.key==="Enter"){ ev.preventDefault(); $("challengeName").blur(); }
+});
+pressable($("rankRenameSubmitBtn"),function(){
+  if(!rankRenamePending||rankSubmitBusy||!challengeName||
+     challengeName===rankRenameOldName)return;
+  audio(); tone(1319,0.12,"sine",0.1);
+  submitRank();
+});
 pressable($("gameModeLevels"),function(){ gameMode="levels"; audio(); tone(1047,0.1,"sine",0.1); updateSelectUI(); });
 pressable($("gameModeChallenge"),function(){ gameMode="challenge"; audio(); tone(1319,0.12,"sine",0.1); updateSelectUI(); });
 pressable($("diffEasy"),function(){ diffMode="easy"; audio(); tone(1047,0.1,"sine",0.1); updateSelectUI(); });
@@ -3012,7 +2995,7 @@ function startGame(){
   challengeEscalation._t1=false;challengeEscalation._t2=false;
   $("clock").style.display="";   /* big countdown in both modes */
   $("rankForm").style.display="none";
-  closeMiniKb();
+  rankRenamePending=false; rankRenameOldName=""; nicknameNotice="";
   score=0;elapsed=0;timeLeft=cfg.time;totalCaptured=0;
   combo=0;lastCaptureAt=-9;displayedScore=0;pendingPts=0;
   comboWordHide();
@@ -3090,7 +3073,12 @@ function startGame(){
    turning the phone sideways (real landscape) then starts the
    game by itself. Already landscape: straight in. */
 function requestStart(){
-  if(!selectedId)return;
+  if(!selectedId||rankSubmitBusy)return;
+  if(gameMode==="challenge"&&!challengeName){
+    $("challengeName").focus();
+    return;
+  }
+  if(gameMode==="challenge")saveChallengeName();
   if(playing&&document.body.classList.contains("in-game"))return;
   playing=false;  /* a stale flag must never block starting from home */
   audio();
@@ -3102,7 +3090,8 @@ function requestStart(){
    gate-back -> start tap must never be eaten by press debounce */
 $("startBtn").addEventListener("click",requestStart);
 pressable($("againBtn"),function(){
-  closeMiniKb();
+  if(rankSubmitBusy)return;
+  if(gameMode==="challenge"&&!challengeName){ goHome(); return; }
   if(resultAction==="next")currentLevel=Math.min(LEVELS.length-1,currentLevel+1);
   else if(resultAction==="restart")currentLevel=0;
   if(window.__setWantGame)window.__setWantGame(true);
@@ -3115,7 +3104,6 @@ pressable($("againBtn"),function(){
 function goHome(){
   playing=false; gameSeq++; phase="play"; parade=null;
   pendingStart=false;
-  closeMiniKb();
   holding=false; spaceHeld=false; zapTarget=null; clearPad();
   setZapSound(false); closeHudMenu();
   if(musicTimer){ clearInterval(musicTimer); musicTimer=null; }
@@ -5442,7 +5430,6 @@ var CLOUD_BASE="https://mantledb.sh/v2/bbnexdo-dianyan-9f7bd74ea0ae";
 var CLOUD_EXPORT="https://mantledb.sh/v2/export/bbnexdo-dianyan-9f7bd74ea0ae";
 var RANK_POLL_MS=6000; /* while the board is open, re-pull this often */
 var RANK_LOCAL_KEY="bbnexdo-dianyan-rank-cloud-v1";
-var RANK_NAME_KEY="bbnexdo-dianyan-rank-name";
 var rankMem=null, lastRankEntryId=null, rankSubmitted=false;
 var rankResultData=null;
 function escHtml(s){
@@ -5848,31 +5835,51 @@ document.addEventListener("visibilitychange",function(){
 window.addEventListener("focus",function(){refreshRank(false);});
 window.addEventListener("pageshow",function(){refreshRank(false);});
 
-/* ---- submit from the challenge result card ---- */
+/* ---- submit the challenge score under the homepage nickname ----
+   The nickname was filled in on the portrait homepage before the
+   run (system keyboard, remembered on this device). The result
+   card only displays it — submitting is the player's own tap on
+   上榜, never automatic. A duplicate name still pops the
+   update / rename dialog; rename goes back to the homepage
+   nickname field with this score kept, ready to submit under
+   the new nickname without replaying. */
 var rankFormSeq=0;
+function setRankSubmitState(disabled){
+  rankSubmitBusy=!!disabled;
+  var btn=$("rankSubmitBtn");
+  btn.disabled=disabled;
+  btn.textContent=disabled?"上榜中…":"上榜";
+  var rb=$("rankRenameSubmitBtn");
+  rb.disabled=disabled||!rankRenamePending||!challengeName||
+    challengeName===rankRenameOldName;
+  rb.textContent=disabled?"上榜中…":"用新昵称上榜";
+  $("challengeName").disabled=disabled;
+}
 function showRankForm(P){
   rankSubmitted=false;
+  rankRenamePending=false; rankRenameOldName=""; nicknameNotice="";
   var seq=++rankFormSeq;
   var counts={};
   BABIES.forEach(function(b){ counts[b.id]=0; });
   P.mine.forEach(function(n){ if(n.baby)counts[n.baby.id]++; });
+  if(!challengeName){
+    try{ challengeName=cleanChallengeName(
+      localStorage.getItem(RANK_NAME_KEY)||""); }catch(e){}
+  }
   rankResultData={score:P.finalScore,babies:P.mine.length,counts:counts,
-    avatar:player.baby.id,diff:"challenge"};
-  closeMiniKb();
+    avatar:player.baby.id,diff:"challenge",name:challengeName};
   var form=$("rankForm");
   form.style.display="block";
-  $("rankFormTitle").textContent="🏆 填名字上排行榜";
+  $("rankFormTitle").textContent="🏆 用这个昵称上排行榜";
+  $("rankNameDisplay").textContent=challengeName||"还没填昵称";
   $("rankFormMsg").textContent="";
-  var btn=$("rankSubmitBtn");
-  btn.disabled=false; btn.textContent="上榜";
-  var savedName="";
-  try{ savedName=localStorage.getItem(RANK_NAME_KEY)||""; }catch(e){}
-  $("rankName").value=savedName;
+  setRankSubmitState(false);
+  $("rankSubmitBtn").classList.add("ready");
   /* tell them straight away roughly where this score lands,
      by the cloud board; fall back to this phone's cache offline */
   function announce(entries){
     if(seq!==rankFormSeq||rankSubmitted)return;
-    var myName=savedName.trim();
+    var myName=rankResultData.name;
     var ahead=entries.filter(function(e){
       return e.name!==myName&&
         (e.score>rankResultData.score||
@@ -5880,7 +5887,8 @@ function showRankForm(P){
     }).length;
     var rank=ahead+1;
     if(rank<=RANK_MAX){
-      $("rankFormTitle").textContent="🏆 目前第 "+rank+" 名，填名字上榜吧";
+      $("rankFormTitle").textContent="🏆 恭喜「"+myName+"」上榜啦！目前第 "+
+        rank+" 名，点「上榜」提交吧";
     }else{
       $("rankFormMsg").textContent="这局大概第 "+rank+
         " 名，还没进前 "+RANK_MAX+" 名，再冲一冲就能上榜啦 💗";
@@ -5906,13 +5914,26 @@ function showRankDup(entry,best){
   $("rankDupOverlay").classList.add("open");
 }
 function submitRank(){
-  if(rankSubmitted||!rankResultData)return;
+  if(rankSubmitted||rankSubmitBusy||!rankResultData)return;
+  var name=cleanChallengeName(challengeName||rankResultData.name);
+  if(!name){
+    /* challenge start requires a nickname, so this is only a
+       safety net: send them home to fill one, score kept */
+    rankRenamePending=true; rankRenameOldName="";
+    nicknameNotice="先填个昵称，再点「用新昵称上榜」提交刚才的成绩 ♡";
+    gameMode="challenge";
+    goHome();
+    if(!window.__vpLandscape)$("challengeName").focus();
+    return;
+  }
+  challengeName=name;
+  rankResultData.name=name;
+  saveChallengeName();
   $("rankSubmitBtn").classList.remove("ready");
-  kbCommitAll(); /* uncommitted pinyin: commit it all */
-  closeMiniKb();
   rankSubmitted=true; /* lock first: no double-submit while syncing */
-  var name=$("rankName").value.trim().slice(0,24)||"匿名宝宝";
-  try{ localStorage.setItem(RANK_NAME_KEY,name); }catch(e){}
+  if(rankRenamePending)nicknameNotice="上榜中…";
+  setRankSubmitState(true);
+  updateSelectUI();
   var entry=sanitizeRank({
     id:Date.now()+"-"+Math.random().toString(36).slice(2,8),
     name:name,avatar:rankResultData.avatar,score:rankResultData.score,
@@ -5928,8 +5949,6 @@ function submitRank(){
   var localSame=loadLocalRank().filter(function(e){return e.name===name;});
   saveLocalRank(loadLocalRank().concat([entry]));
   lastRankEntryId=entry.id;
-  var btn=$("rankSubmitBtn");
-  btn.disabled=true; btn.textContent="上榜中…";
   /* same name already on the shared board? let the player decide —
      never silently add a second row or overwrite someone's row.
      Check the fresh cloud board; offline, check this phone's cache
@@ -5941,7 +5960,8 @@ function submitRank(){
     if(!same.length){doCloudRank(entry);return;}
     var best=same[0];
     same.forEach(function(e){if(e.score>best.score)best=e;});
-    btn.disabled=false; btn.textContent="上榜";
+    setRankSubmitState(false);
+    updateSelectUI();
     showRankDup(entry,best);
   }
   fetchCloudRank().then(function(cloud){
@@ -5951,30 +5971,37 @@ function submitRank(){
   });
 }
 function doCloudRank(entry){
-  var btn=$("rankSubmitBtn");
-  btn.disabled=true; btn.textContent="上榜中…";
+  if(rankRenamePending)nicknameNotice="上榜中…";
+  setRankSubmitState(true);
+  updateSelectUI();
   saveLocalRank(loadLocalRank().filter(function(e){
     return e.id!==entry.id&&e.name!==entry.name;
   }).concat([entry]));
   lastRankEntryId=entry.id;
   function finish(msg,prefetched){
-    btn.disabled=false; btn.textContent="上榜";
+    rankRenamePending=false; rankRenameOldName=""; nicknameNotice="";
+    setRankSubmitState(false);
+    updateSelectUI();
     $("rankFormMsg").textContent=msg;
     $("rankForm").style.display="none";
     setTimeout(function(){ openRank(true,prefetched); },650);
   }
   syncCloudEntry(entry).then(function(res){
     if(res.dup){ /* someone took the name meanwhile: ask, don't overwrite */
-      btn.disabled=false; btn.textContent="上榜";
+      setRankSubmitState(false);
+      updateSelectUI();
       showRankDup(entry,res.dup);
       return;
     }
     if(!res.posted){
       clearPending(entry.id); /* didn't make top 100; stop retrying */
-      btn.disabled=false; btn.textContent="上榜";
-      rankSubmitted=false;   /* let them fix the name and try again */
-      $("rankFormMsg").textContent="这局第 "+res.rank+" 名，还没进前 "+
+      rankSubmitted=false;   /* let them try again */
+      var msg="这局第 "+res.rank+" 名，还没进前 "+
         RANK_MAX+" 名，再来一局冲一冲！💗";
+      $("rankFormMsg").textContent=msg;
+      if(rankRenamePending)nicknameNotice=msg;
+      setRankSubmitState(false);
+      updateSelectUI();
       return;
     }
     /* cloud confirmed; pull the full board for the real rank,
@@ -5983,11 +6010,13 @@ function doCloudRank(entry){
       var all=cloudDisplay(cloud);
       var rank=all.findIndex(function(e){return e.id===entry.id;})+1;
       finish(rank>0&&rank<=RANK_MAX
-        ?"🎉 上榜啦，目前第 "+rank+" 名，大家打开排行榜都能看到你！"
-        :"🎉 上榜啦，大家打开排行榜都能看到你！",all);
+        ?"🎉 恭喜「"+entry.name+"」上榜啦！目前第 "+rank+
+          " 名，大家打开排行榜都能看到你！"
+        :"🎉 恭喜「"+entry.name+"」上榜啦！大家打开排行榜都能看到你！",all);
     },function(){
       clearPending(entry.id);
-      finish("🎉 上榜啦，大家打开排行榜都能看到你！",res.cloud);
+      finish("🎉 恭喜「"+entry.name+"」上榜啦！大家打开排行榜都能看到你！",
+        res.cloud);
     });
   },function(){
     finish("💗 成绩先记在这台手机上了，网络恢复后打开一次排行榜，"+
@@ -6000,1094 +6029,39 @@ $("rankDupUpdateBtn").addEventListener("click",function(){
     var entry=rankPendingEntry; rankPendingEntry=null;
     entry.replace=true; entry.pending=true;
     delete rankDupBlocked[entry.id];
+    rankRenamePending=false; rankRenameOldName=""; nicknameNotice="";
     doCloudRank(entry);
   }
 });
 $("rankDupRenameBtn").addEventListener("click",function(){
   $("rankDupOverlay").classList.remove("open");
+  var oldName=challengeName;
   if(rankPendingEntry){
     /* drop the pending row saved under the taken name */
     var dropId=rankPendingEntry.id;
+    oldName=rankPendingEntry.name;
     rankPendingEntry=null;
     saveLocalRank(loadLocalRank().filter(function(e){return e.id!==dropId;}));
     if(lastRankEntryId===dropId)lastRankEntryId=null;
   }
   rankSubmitted=false;
-  openMiniKb();
+  rankRenamePending=true;
+  rankRenameOldName=oldName;
+  nicknameNotice="";
+  gameMode="challenge";
+  goHome();
+  $("nicknameSection").scrollIntoView({block:"center"});
+  if(!window.__vpLandscape){
+    var input=$("challengeName");
+    input.focus();
+    input.select();
+  }
 });
 pressable($("rankSubmitBtn"),submitRank);
-/* ================= in-game mini keyboard （填名字） =================
-   Tapping the name field opens this keyboard along the bottom of
-   the landscape stage — the system keyboard never appears (the
-   field is readonly). 英文 mode types letters / numbers directly;
-   中文 mode is pinyin with whole-word candidates （宝宝/妈咪/胖胖/
-   可爱）, 简拼 initials (bb/mm/pp/ka), mixed typing (baob/kea),
-   fuzzy sounds （平翘舌、前后鼻音、n/l、f/h: panpan -> 胖胖） and
-   联想 suggestions after every pick. Picking a character or word
-   never closes the keyboard and never clears the name: the name
-   accumulates in the textbox strip above the keyboard and the
-   remaining pinyin (or the associations) is offered next, so a
-   full name types in one go. 空格 picks the highlighted first
-   candidate while composing, otherwise types a space; 确认
-   commits every remaining syllable, folds the keyboard away and
-   leaves the name in the input box — submitting is a separate
-   tap on 上榜 by the player, never automatic. Candidates pack
-   about eleven to a row, page with ‹ ›, and ⌄ expands the full
-   list above the keyboard. 简/繁 switches candidate script.
-   Dictionary: common + nickname characters first, then frequency. */
-var PINYIN={"a":"啊阿呵","ai":"爱艾哎唉挨碍哀矮蔼隘癌埃欸","an":"安岸按案暗鞍氨俺鹌黯","ang":"昂肮","ao":"嗷傲奥澳熬凹袄懊坳","ba":"八巴爸吧把芭拔霸叭坝笆罢扒靶","bai":"白百柏摆拜败掰","ban":"半班办板版伴扮搬斑颁瓣拌绊般扳","bang":"棒帮邦绑榜膀磅傍梆","bao":"宝包抱报保饱爆暴胞堡雹豹薄剥","bei":"贝北被备背倍悲杯辈蓓碑卑狈惫焙呗臂","ben":"本笨奔苯夯","beng":"崩蹦绷甭泵迸","bi":"比必碧笔币闭避壁鼻彼毕臂逼鄙毙痹庇蔽辟痺","bian":"边变便遍编辩辨鞭扁贬卞汴辫匾蝙","biao":"表标彪镖裱","bie":"别憋鳖瘪","bin":"斌彬宾滨缤殡鬓","bing":"冰饼病并兵丙炳柄秉禀","bo":"波博伯播薄拨玻驳脖勃搏舶箔剥膊卜簸泊跛","bu":"不布步补部卜捕哺怖埠簿","ca":"擦嚓","cai":"菜彩财才蔡采裁踩猜睬材","can":"灿参餐残惨蚕惭","cang":"仓苍藏舱沧","cao":"草曹操槽糙嘈","ce":"册策测侧厕","cen":"岑参","ceng":"曾层蹭","cha":"茶查察差插叉刹茬碴诧","chai":"柴拆差豺","chan":"婵蝉产缠铲阐颤搀馋","chang":"常长唱昌畅厂场尝肠偿敞猖倡","chao":"超朝潮吵炒抄嘲巢钞","che":"车彻撤扯掣","chen":"晨辰陈尘沉臣趁衬称谶忱","cheng":"橙成程诚城承乘盛称惩撑铛呈秤","chi":"吃池赤翅迟持尺齿耻斥痴驰匙侈哧蚩","chong":"宠冲虫重崇充涌憧","chou":"愁丑抽酬仇绸筹瞅臭踌稠","chu":"初楚出厨处除触储础畜橱躇锄矗","chuai":"揣","chuan":"川传船穿串喘椽","chuang":"窗创床闯疮幢","chui":"吹垂锤炊捶","chun":"春纯唇淳蠢醇椿鹑","chuo":"绰戳辍啜","ci":"此慈词刺次瓷辞磁雌祠赐伺","cong":"聪丛葱从匆囱淙","cou":"凑","cu":"粗醋促簇","cuan":"窜蹿篡","cui":"翠萃脆催摧粹悴","cun":"村存寸蹲","cuo":"错措挫搓磋","da":"大达哒答打搭瘩耷","dai":"带戴代呆待袋贷逮怠殆黛大","dan":"蛋丹单淡旦但担胆诞氮耽惮弹","dang":"当党档挡荡铛","dao":"刀道岛稻到倒导盗悼蹈祷捣","de":"得德的地","dei":"得","deng":"等灯邓登凳瞪澄蹬","di":"弟迪蒂地滴笛低底敌抵递堤的嘀缔第帝涤","dia":"嗲","dian":"点电店典甸垫殿淀碘掂颠奠佃惦踮","diao":"掉雕钓调吊叼凋貂","die":"爹蝶叠跌谍碟","ding":"丁顶定叮钉订鼎锭盯","diu":"丢","dong":"东冬懂洞咚董冻栋侗恫动","dou":"豆都斗逗兜抖陡蚪","du":"度杜渡嘟读独毒督赌堵睹镀肚都","duan":"段端短断锻缎","dui":"对队堆兑","dun":"吨顿敦墩蹲盾钝炖","duo":"朵多哆躲夺堕舵跺惰踱","e":"饿鹅恶额娥哦扼遏鳄鄂峨蛾呃愕俄","ei":"诶","en":"恩嗯摁","er":"儿二耳尔饵而贰","fa":"发法乏伐阀罚筏","fan":"饭范凡帆翻繁反犯泛返烦贩梵番","fang":"方芳放房防访纺仿坊妨肪","fei":"飞菲妃肥非啡费废肺沸匪诽","fen":"粉分芬纷奋份氛愤坟焚粪忿吩","feng":"风凤峰锋丰枫蜂封疯奉逢缝讽冯","fo":"佛","fou":"否","fu":"福富芙夫付傅伏符浮幅父妇负副服扶腐辅赋复","ga":"嘎尬","gai":"盖改该概钙溉","gan":"干感敢甘柑赶杆肝竿尴秆","gang":"刚钢港岗纲杠缸肛冈","gao":"高糕膏告搞稿镐羔","ge":"哥歌格鸽咯个革各隔割葛阁搁胳骼疙","gei":"给","gen":"根跟哏","geng":"更耿耕梗庚羹哽","gong":"公宫工功弓恭供共攻贡拱汞龚巩躬蚣","gou":"狗够钩勾构购沟苟垢","gu":"古谷菇顾咕姑孤骨固鼓股雇辜蛊故估僱钴","gua":"瓜挂刮呱寡褂","guai":"乖怪拐","guan":"关官观管馆冠贯惯灌罐棺","guang":"光广逛胱","gui":"贵桂龟归瑰规鬼轨跪柜闺硅诡","gun":"滚棍辊","guo":"果国过郭锅裹涡","ha":"哈虾蛤","hai":"海孩还害嗨咳骸嗐","han":"汉韩涵寒憨含喊罕旱汗翰撼憾悍焊捍","hang":"航杭行巷夯","hao":"好号浩豪昊皓耗毫嚎壕","he":"和河荷合何喝鹤贺呵禾核盒吓褐赫涸嗬","hei":"黑嘿","hen":"很狠恨痕","heng":"横恒衡哼亨","hong":"红洪宏虹鸿烘轰弘哄","hou":"后候厚猴吼喉侯","hu":"虎胡湖狐糊呼乎护壶户互忽弧沪蝴葫瑚唬惚","hua":"花华话画滑桦化划哗猾","huai":"怀坏槐徊","huan":"欢环幻换缓焕患唤宦痪豢还","huang":"黄皇凰煌慌晃谎惶蝗簧荒磺恍","hui":"会辉慧惠灰回绘茴汇挥悔毁晦讳诲卉恢","hun":"婚混魂浑荤馄昏","huo":"火活货获霍祸惑豁或伙和","ji":"鸡吉级记季纪基极几机积姬即急集籍济寄技际","jia":"家加佳嘉甲价假贾驾嫁夹架稼茄颊","jian":"见建健剑简间坚肩煎尖荐件渐减检剪践贱箭溅","jiang":"江姜将讲酱奖疆降僵浆蒋桨匠缰","jiao":"叫交娇胶脚教角蕉骄较缴搅轿窖酵觉焦浇郊剿","jie":"姐节街界杰洁结接捷解阶届戒竭借介揭劫睫截","jin":"金今进近斤锦津晋瑾紧尽仅筋谨浸禁襟劲巾","jing":"京静晶精景警镜敬睛靖净境竞径茎荆兢经惊竟","jiong":"窘炯迥","jiu":"九酒久救旧啾揪玖就究纠灸韭疚舅","ju":"菊橘居巨具聚句距锯举局矩拒俱惧剧捐驹鞠据","juan":"娟卷捐倦眷绢鹃圈","jue":"觉决绝爵掘倔诀厥撅嚼角","jun":"军君俊峻菌筠钧均郡竣","ka":"卡咖咔喀","kai":"开凯楷慨铠揩","kan":"看刊堪坎砍勘嵌槛","kang":"康抗炕扛慷糠","kao":"靠考烤铐","ke":"可克科客颗壳柯渴刻课咳磕瞌蝌呵棵","ken":"肯啃恳垦","keng":"坑吭铿","kong":"空孔控恐倥","kou":"口扣抠蔻寇叩","ku":"哭苦酷库裤窟枯","kua":"夸跨垮挎胯","kuai":"快块筷会侩","kuan":"宽款","kuang":"狂框筐况矿匡眶旷","kui":"葵奎愧亏盔窥溃馈魁","kun":"昆坤困捆鲲","kuo":"扩阔括廓","la":"拉啦辣蜡喇腊垃落","lai":"来莱赖癞","lan":"蓝兰篮懒澜岚烂览揽缆栏阑拦滥","lang":"浪郎朗狼廊榔螂","lao":"老劳捞烙酪姥涝牢","le":"乐了勒肋","lei":"雷蕾泪累磊垒类擂镭羸勒","leng":"冷愣棱","li":"里力丽莉梨礼李立利璃离粒理黎哩狸鲤例历厉","lia":"俩","lian":"连莲恋怜链炼帘涟脸联廉敛练镰","liang":"亮凉良梁量粮靓两辆谅晾","liao":"了聊辽料廖撩疗僚潦镣撂","lie":"烈猎裂劣咧趔列","lin":"林临琳麟淋霖邻吝赁鳞凛磷","ling":"灵铃零玲凌岭陵聆菱领令伶羚另龄","liu":"六刘流留柳溜榴琉硫瘤浏","long":"龙隆笼聋拢珑垄窿胧咙","lou":"楼漏露搂篓陋喽","lu":"路露鹿卢陆鲁录芦炉噜麓禄碌卤虏","luan":"乱卵峦栾孪","lue":"略掠","lun":"轮论伦沦仑纶抡","luo":"落罗洛萝螺骡络珞裸锣逻烙骆箩","lv":"绿律旅虑吕侣缕履屡滤率驴铝","lve":"略掠","ma":"妈马吗嘛麻玛蚂抹骂码蟆","mai":"买麦卖迈脉埋霾","man":"满慢曼漫蛮蔓馒瞒谩鳗埋","mang":"忙芒盲茫莽氓","mao":"猫毛帽冒茂茅矛锚貌贸髦牦","me":"么没","mei":"美妹梅每莓眉魅玫媚湄没煤霉昧枚镁酶","men":"们门闷焖","meng":"萌梦蒙猛盟朦檬","mi":"米蜜迷咪秘弥觅糜眯谜靡密瞇泌","mian":"面棉眠勉绵缅免冕","miao":"喵秒妙苗庙渺缈瞄描","mie":"灭咩蔑篾","min":"敏民珉闵皿抿闽","ming":"明名命鸣铭冥茗溟","miu":"谬","mo":"墨默莫摸魔磨蘑沫陌漠茉模膜寞抹末没摩","mou":"谋某牟眸","mu":"木目牧慕幕暮沐姆牡穆亩墓睦母模拇","n":"嗯","na":"那拿纳娜哪呐钠捺","nai":"奶耐奈乃","nan":"南男难楠喃","nang":"囊嚷","nao":"闹脑恼挠𰡻孬","ne":"呢哪呐","nei":"内馁","nen":"嫩","neng":"能","ng":"嗯","ni":"你尼妮泥拟逆倪霓匿腻溺呢","nian":"年念黏粘碾捻蔫廿撵","niang":"娘酿","niao":"鸟尿袅","nie":"捏涅孽聂镍","nin":"您","ning":"宁凝柠拧泞狞咛","niu":"牛纽扭妞钮拗","nong":"农浓弄侬脓","nou":"耨","nu":"怒努奴弩","nuan":"暖","nue":"虐疟","nuo":"诺糯懦挪","nv":"女","o":"喔噢哦","ou":"欧偶藕鸥呕殴","pa":"怕爬帕趴啪琶扒耙","pai":"派排牌拍徘湃","pan":"盼潘盘攀畔磐判叛","pang":"胖旁庞乓膀滂","pao":"跑泡炮抛袍咆刨","pei":"陪配佩培裴沛胚呸赔","pen":"盆喷","peng":"鹏朋碰捧彭蓬膨砰抨棚怦篷澎","pi":"皮批披疲啤匹辟霹屁僻痞脾譬坯劈","pian":"片偏篇骗翩便","piao":"票飘漂瓢嫖","pie":"撇瞥","pin":"品拼频贫聘嫔","ping":"平瓶萍屏评坪苹乒凭","po":"破婆泼坡颇泊珀迫魄","pou":"剖","pu":"普铺扑葡蒲朴浦璞谱瀑曝脯菩","qi":"七起奇琪棋旗气齐启骑企妻泣弃栖麒绮琦祺其","qia":"恰掐洽","qian":"千前钱浅签牵谦倩芊纤铅潜遣嵌歉钳黔茜欠迁","qiang":"强墙枪抢蔷羌呛腔","qiao":"桥巧乔悄敲俏翘荞瞧鞘壳锹峭","qie":"切且窃茄怯砌","qin":"亲琴秦勤芹钦沁禽擒寝侵","qing":"青清情晴轻卿庆倾蜻请氰顷氢","qiong":"琼穷穹","qiu":"秋球丘邱求裘蚯囚酋","qu":"去趣曲取娶屈驱渠蛆区趋躯祛岖","quan":"全泉圈权拳劝诠券犬痊","que":"缺却雀确鹊阙瘸","qun":"群裙","r":"儿","ran":"然燃冉染","rang":"让嚷壤攘","rao":"绕饶扰娆","re":"热惹","ren":"人任仁认忍韧刃妊","reng":"仍扔","ri":"日","rong":"荣容蓉融绒溶榕戎茸冗熔","rou":"肉柔揉糅","ru":"如入儒乳汝茹辱蠕褥","ruan":"软阮","rui":"瑞睿蕊锐芮","run":"润闰","ruo":"若弱偌","sa":"撒洒萨仨","sai":"赛腮塞鳃噻","san":"三散伞叁","sang":"桑丧嗓","sao":"扫骚嫂臊搔","se":"色瑟涩啬塞","sen":"森","seng":"僧","sha":"沙杀傻纱莎鲨砂啥煞厦刹霎","shai":"晒筛","shan":"山善闪衫珊杉扇陕姗删煽擅膳","shang":"上伤商赏尚裳晌","shao":"少烧绍勺哨韶邵芍梢捎稍","she":"社设射蛇舍涉奢赊赦慑摄舌折","shei":"谁","shen":"神深沈身申审慎伸绅莘什渗肾婶甚参呻","sheng":"生声胜圣盛升绳剩牲笙晟省","shi":"是十时诗师食实石狮拾湿适试世事市视氏誓柿","shou":"手受瘦寿守兽首售授绶狩收","shu":"书树舒数叔属鼠薯蔬梳淑蜀墅抒输熟述束朮术","shua":"刷耍唰","shuai":"帅衰摔甩率蟀","shuan":"栓拴涮","shuang":"双爽霜孀","shui":"水谁睡税","shun":"顺瞬舜吮","shuo":"说硕朔烁","si":"四思丝斯寺似死私饲嗣巳肆司撕嘶","song":"送宋松颂耸诵嵩怂讼","sou":"搜艘嗽擞嗖","su":"苏速素俗宿酥肃粟溯诉塑","suan":"酸算蒜","sui":"岁随碎穗髓隋绥遂隧祟虽","sun":"孙损笋榫","suo":"所锁缩索梭蓑唆嗦琐","ta":"他她它塔踏塌獭榻蹋","tai":"太台泰态抬胎苔钛汰","tan":"谈探叹谭坛弹痰坦滩檀贪瘫炭摊碳毯潭","tang":"糖汤唐堂躺烫塘棠膛趟淌倘搪","tao":"桃套逃陶涛淘萄滔讨掏","te":"特忒","teng":"疼腾藤滕","ti":"提题体替踢梯蹄啼剔剃惕屉涕","tian":"天甜田添填舔恬腆","tiao":"条跳调挑迢眺粜","tie":"贴铁帖萜","ting":"听停庭亭婷廷霆蜓厅挺艇","tong":"同通童铜统桶痛桐瞳彤筒捅","tou":"头投透偷","tu":"土图兔途涂吐凸秃屠徒突","tuan":"团湍","tui":"推退腿褪颓","tun":"吞屯臀囤豚","tuo":"托脱拖妥拓驼陀椭唾驮","wa":"哇娃挖瓦蛙袜","wai":"外歪崴","wan":"万晚玩弯碗湾顽腕婉莞挽皖完惋丸豌","wang":"王望网忘旺汪往亡枉妄","wei":"为位味伟微威卫围唯维薇韦伪尾慰蔚谓魏巍委","wen":"文问闻温稳吻纹雯蚊汶瘟","weng":"翁瓮嗡","wo":"我窝卧握沃蜗莴喔涡","wu":"五无舞武午雾乌屋吴悟伍捂梧巫芜吾侮呜物误","xi":"西喜希溪熙稀吸息夕昔惜席洗系细戏兮犀曦汐","xia":"下夏虾霞峡侠瞎暇匣辖吓狭","xian":"先仙鲜线现县限贤闲弦嫌显险献宪羡纤娴咸掀","xiang":"想香向象像项乡相湘翔祥享响巷橡襄镶箱详降","xiao":"小笑晓萧消销校效宵肖孝啸逍筱霄削硝哮箫","xie":"谢写鞋协歇邪斜卸蟹泄屑蝎谐挟携些械血胁","xin":"心新信欣馨芯辛薪鑫寻衅锌舋","xing":"星行兴幸性形醒型姓杏腥刑邢猩","xiong":"熊兄雄胸凶汹","xiu":"秀修休羞袖绣锈嗅咻朽宿","xu":"许须徐序续虚绪叙旭絮墟栩煦蓄恤需吁畜嘘","xuan":"选宣旋玄轩绚眩萱璇悬漩暄","xue":"雪学血靴薛穴谑削","xun":"寻训讯巡迅询旬勋熏驯荀汛殉循逊","ya":"呀牙雅压鸭芽崖哑亚讶丫涯衙轧鸦押蚜","yan":"言眼烟颜严延盐岩演厌燕彦艳焰妍谚雁砚焉阎","yang":"羊阳洋杨养样央扬仰氧漾鸯痒秧","yao":"要摇药腰咬遥姚耀邀妖尧谣瑶肴窑吆舀钥","ye":"也夜叶爷野业液冶页椰烨耶咽","yi":"一以意衣艺易医亿忆宜依姨仪移遗疑益翼毅谊","yin":"音因银引印饮阴隐殷尹吟姻寅荫茵瘾蚓","ying":"英影应迎营赢硬映樱鹰莹颖盈婴缨萤莺瑛滢嘤","yo":"哟唷","yong":"用勇永拥泳涌咏庸雍踊蛹佣","you":"有又友由油游优尤右幼幽悠佑诱邮柚酉莠犹忧","yu":"鱼玉雨语育遇余宇羽芋喻愉誉豫予于与愈浴狱","yuan":"远原员园圆愿源缘元援怨渊袁媛苑垣鸢冤院猿","yue":"月乐越约跃悦阅曰岳粤钥","yun":"云运晕允孕韵匀耘芸蕴郧筠陨","za":"杂砸咋扎咂","zai":"在再载仔栽宰灾哉崽","zan":"咱赞暂攒簪","zang":"脏藏葬赃臧","zao":"早造枣糟燥澡躁灶皂凿遭噪","ze":"则责择泽咋啧","zei":"贼","zen":"怎谮","zeng":"增曾赠憎","zha":"炸扎眨渣闸栅榨楂诈乍","zhai":"宅摘窄债斋寨","zhan":"站战展占沾粘斩盏詹栈湛绽颤崭毡瞻蘸","zhang":"张章长掌帐涨丈障彰樟漳胀仗","zhao":"找照赵招朝兆召罩昭沼着爪","zhe":"这者着折哲浙遮蔗辙","zhen":"真珍镇针振阵震枕甄贞侦斟帧臻疹诊","zheng":"正整证政争郑征挣蒸症睁峥筝铮怔証","zhi":"知只之直至纸指志智治制置职植质值止址芝枝","zhong":"中种重钟众终忠肿仲盅衷冢","zhou":"周州洲粥皱宙轴舟咒骤绉肘昼帚","zhu":"猪主住注祝珠竹煮驻助柱筑诸朱株蛛烛蛀拄茱","zhua":"抓爪","zhuai":"拽","zhuan":"专转传砖赚撰篆","zhuang":"装庄壮撞妆桩状","zhui":"追坠缀锥赘","zhun":"准谆","zhuo":"桌捉着卓灼茁酌啄濯镯拙浊","zi":"子字自紫仔姿资滋籽姊梓咨孜","zong":"总宗综纵踪棕粽鬃","zou":"走奏揍邹骤","zu":"组足族祖租阻卒诅","zuan":"钻攥纂","zui":"最嘴醉罪","zun":"尊遵樽","zuo":"做作左坐座昨佐柞琢"};
-var S2T={"万":"萬","与":"與","丑":"醜丑","专":"專","业":"業","丛":"叢","东":"東","丝":"絲","丢":"丟","两":"兩","严":"嚴","丧":"喪","个":"個","丰":"豐","临":"臨","为":"為","丽":"麗","举":"舉","么":"幺麼麽","乌":"烏","乐":"樂","乔":"喬","乡":"鄉","书":"書","买":"買","乱":"亂","了":"瞭","争":"爭","于":"於","亏":"虧","云":"雲","亚":"亞","产":"產産","亩":"畝","亲":"親","亿":"億","仅":"僅","从":"從","仑":"侖","仓":"倉","仪":"儀","们":"們","价":"價","众":"眾衆","优":"優","伙":"夥","会":"會","伞":"傘","伟":"偉","传":"傳","伤":"傷","伦":"倫","伪":"偽僞","体":"體","余":"餘","佣":"傭","侠":"俠","侣":"侶","侦":"偵","侧":"側","侩":"儈","侬":"儂","俩":"倆","借":"藉","债":"債","倾":"傾","偿":"償","储":"儲","儿":"兒","克":"剋","兑":"兌","党":"黨","兰":"蘭","关":"關","兴":"興","养":"養","兽":"獸","内":"內","冈":"岡","册":"冊","写":"寫","军":"軍","农":"農","冬":"鼕","冯":"馮","冲":"衝沖","决":"決","况":"況","冻":"凍","净":"凈","准":"準准","凉":"涼","减":"減","凑":"湊","凛":"凜","几":"幾","凤":"鳳","凭":"憑","凯":"凱","出":"齣","凿":"鑿","划":"劃","刘":"劉","则":"則","刚":"剛","创":"創","删":"刪","别":"別彆","刮":"颳刮","制":"製制","刹":"剎","剑":"劍","剥":"剝","剧":"劇","劝":"勸","办":"辦","动":"動","劲":"勁","劳":"勞","勋":"勛","匀":"勻","区":"區","医":"醫","千":"韆","华":"華","协":"協","单":"單","卖":"賣","卜":"蔔","占":"佔占","卢":"盧","卤":"滷鹵","卧":"臥","卫":"衛","却":"卻","卷":"捲","厂":"廠","厅":"廳","历":"歷曆","厉":"厲","压":"壓","厌":"厭","厕":"厠廁","厦":"廈","厨":"廚","县":"縣","叁":"叄","参":"參","双":"雙","发":"發髮","变":"變","叙":"敘","叠":"疊","只":"隻","台":"臺台","叶":"葉","号":"號","叹":"嘆歎","吁":"籲","合":"閤","同":"衕","后":"後后","向":"嚮曏","吓":"嚇","吕":"呂","吗":"嗎","吨":"噸","听":"聽","启":"啓啟","吴":"吳","呐":"吶","呕":"嘔","呗":"唄","员":"員","呛":"嗆","呜":"嗚","咏":"詠","咙":"嚨","咛":"嚀","咸":"鹹咸","响":"響","哑":"啞","哒":"噠","哗":"嘩","哟":"喲","唤":"喚","啧":"嘖","啬":"嗇","啸":"嘯","喷":"噴","喽":"嘍","嘘":"噓","嘤":"嚶","噜":"嚕","回":"迴","团":"團糰","园":"園","困":"睏","囱":"囪","围":"圍","国":"國","图":"圖","圆":"圓","圣":"聖","场":"場","坏":"壞","块":"塊","坚":"堅","坛":"壇罈","坝":"壩","坟":"墳","坠":"墜","垄":"壟","垒":"壘","垦":"墾","垫":"墊","堕":"墮","墙":"墻牆","壮":"壯","声":"聲","壳":"殻殼","壶":"壺","处":"處","备":"備","复":"復複","够":"夠","头":"頭","夸":"誇夸","夹":"夾","夺":"奪","奋":"奮","奖":"獎","奥":"奧","妆":"妝","妇":"婦","妈":"媽","姗":"姍","姜":"薑姜","娆":"嬈","娇":"嬌","娘":"孃娘","娴":"嫻","婴":"嬰","婵":"嬋","婶":"嬸","嫔":"嬪","孙":"孫","学":"學","孪":"孿","宁":"寧","宝":"寶","实":"實","宠":"寵","审":"審","宪":"憲","宫":"宮","家":"傢","宽":"寬","宾":"賓","寝":"寢","对":"對","寻":"尋","导":"導","寿":"壽","将":"將","尔":"爾","尘":"塵","尝":"嚐嘗","尧":"堯","尴":"尷","尽":"儘盡","层":"層","屉":"屜","届":"屆","属":"屬","屡":"屢","岁":"歲","岖":"嶇","岗":"崗","岚":"嵐","岛":"島","岩":"巖","岭":"嶺","岳":"嶽","峡":"峽","峥":"崢","峦":"巒","峰":"峰峯","崭":"嶄","巩":"鞏","币":"幣","帅":"帥","师":"師","帐":"帳","帘":"簾帘","带":"帶","帧":"幀","帮":"幫","干":"幹乾干","并":"並","广":"廣","庄":"莊庄","庆":"慶","床":"牀床","库":"庫","应":"應","庙":"廟","庞":"龐","废":"廢","开":"開","弃":"棄","张":"張","弥":"彌","弯":"彎","弹":"彈","强":"強","归":"歸","当":"當","录":"錄","彦":"彥","彻":"徹","征":"徵征","径":"徑","忆":"憶","志":"誌志","忧":"憂","怀":"懷","态":"態","怂":"慫","怜":"憐","总":"總","恋":"戀","恒":"恆恒","恳":"懇","恶":"惡","恼":"惱","悦":"悅","悬":"懸","惊":"驚","惧":"懼","惨":"慘","惩":"懲","惫":"憊","惭":"慚","惮":"憚","惯":"慣","愈":"癒","愤":"憤","愿":"願愿","慑":"懾","懒":"懶","戏":"戲","战":"戰","户":"戶","才":"纔","扑":"撲","扩":"擴","扫":"掃","扬":"揚","扰":"擾","折":"摺","抛":"拋","抠":"摳","抡":"掄","抢":"搶","护":"護","报":"報","担":"擔","拟":"擬","拢":"攏","拥":"擁","拦":"攔","拧":"擰","拨":"撥","择":"擇","挂":"掛","挟":"挾","挠":"撓","挡":"擋","挣":"掙","挥":"揮","挽":"輓","捞":"撈","损":"損","换":"換","捣":"搗","据":"據","揽":"攬","搀":"攙","搁":"擱","搂":"摟","搅":"攪","携":"攜","摄":"攝","摆":"擺襬","摇":"搖","摊":"攤","撑":"撐","撵":"攆","擞":"擻","攒":"攢","敌":"敵","敛":"斂","数":"數","斋":"齋","斗":"鬥","斩":"斬","断":"斷","旋":"鏇","无":"無","旧":"舊","时":"時","旷":"曠","昼":"晝","显":"顯","晋":"晉","晒":"曬","晓":"曉","晕":"暈","暂":"暫","曲":"麯","术":"術","朱":"硃","朴":"樸","机":"機","杀":"殺","杂":"雜","权":"權","杆":"桿","条":"條","来":"來","杨":"楊","杰":"傑","松":"鬆松","板":"闆","极":"極","构":"構","枣":"棗","枪":"槍","枫":"楓","柜":"櫃","柠":"檸","栅":"柵","标":"標","栈":"棧","栋":"棟","栏":"欄","树":"樹","栖":"棲","样":"樣","栾":"欒","档":"檔","桥":"橋","桦":"樺","桨":"槳","桩":"樁","梦":"夢","检":"檢","椭":"橢","楼":"樓","槛":"檻","横":"橫","樱":"櫻","橱":"櫥","欢":"歡","欧":"歐","残":"殘","殡":"殯","殴":"毆","毁":"毀","毕":"畢","毙":"斃","毡":"氈","气":"氣","氢":"氫","汇":"匯彙","汉":"漢","汤":"湯","汹":"洶","沈":"瀋沈","沟":"溝","没":"沒","沦":"淪","沧":"滄","沪":"滬","泞":"濘","注":"註","泪":"淚","泼":"潑","泽":"澤","洁":"潔","洒":"灑","浅":"淺","浆":"漿","浇":"澆","浊":"濁","测":"測","济":"濟","浏":"瀏","浑":"渾","浓":"濃","涂":"塗涂","涛":"濤","涝":"澇","涟":"漣","涡":"渦","涤":"滌","润":"潤","涨":"漲","涩":"澀","淀":"澱","渊":"淵","渐":"漸","渗":"滲","温":"溫","湾":"灣","湿":"濕","溃":"潰","溅":"濺","滚":"滾","满":"滿","滢":"瀅","滤":"濾","滥":"濫","滨":"濱","滩":"灘","潜":"潛","澜":"瀾","灭":"滅","灯":"燈","灵":"靈","灶":"竈","灾":"災","灿":"燦","炉":"爐","点":"點","炼":"煉","烁":"爍","烂":"爛","烛":"燭","烟":"煙","烦":"煩","烧":"燒","烨":"燁","烫":"燙","热":"熱","焕":"煥","焖":"燜","爱":"愛","爷":"爺","牦":"犛","牵":"牽","状":"狀","犹":"猶","狈":"狽","狞":"獰","独":"獨","狭":"狹","狮":"獅","狱":"獄","猎":"獵","猪":"豬","猫":"貓","献":"獻","獭":"獺","玛":"瑪","环":"環","现":"現","珑":"瓏","琐":"瑣","琼":"瓊","瑶":"瑤","电":"電","画":"畫","畅":"暢","疗":"療","疟":"瘧","疮":"瘡","疯":"瘋","症":"癥","痒":"癢","痪":"瘓","瘪":"癟","瘫":"癱","瘾":"癮","癞":"癩","皱":"皺","盏":"盞","盐":"鹽","盖":"蓋","盗":"盜","盘":"盤","着":"著","睁":"睜","瞒":"瞞","矿":"礦","码":"碼","砖":"磚","砚":"硯","础":"礎","硕":"碩","确":"確","碍":"礙","礼":"禮","祷":"禱","祸":"禍","禀":"稟","禄":"祿","离":"離","秃":"禿","秆":"稈","秋":"鞦","种":"種","积":"積","称":"稱","税":"稅","稳":"穩","穷":"窮","窃":"竊","窑":"窯","窜":"竄","窝":"窩","窥":"窺","竞":"競","笋":"筍","笔":"筆","笼":"籠","筑":"築","筛":"篩","筝":"箏","筹":"籌","签":"簽籤","简":"簡","箩":"籮","箫":"簫","篓":"簍","篮":"籃","类":"類","粜":"糶","粤":"粵","粪":"糞","粮":"糧","系":"係繫","紧":"緊","累":"纍","纠":"糾","红":"紅","纤":"縴纖","约":"約","级":"級","纪":"紀","纯":"純","纱":"紗","纲":"綱","纳":"納","纵":"縱","纶":"綸","纷":"紛","纸":"紙","纹":"紋","纺":"紡","纽":"紐","线":"綫線","练":"練","组":"組","绅":"紳","细":"細","终":"終","绉":"縐","绊":"絆","绍":"紹","经":"經","绑":"綁","绒":"絨","结":"結","绕":"繞","绘":"繪","给":"給","绚":"絢","络":"絡","绝":"絕絶","统":"統","绢":"絹","绣":"綉繡","绥":"綏","绪":"緒","续":"續","绮":"綺","绰":"綽","绳":"繩","维":"維","绵":"綿","绶":"綬","绷":"綳繃","绸":"綢","综":"綜","绽":"綻","绿":"綠緑","缀":"綴","缅":"緬","缆":"纜","缈":"緲","缎":"緞","缓":"緩","缔":"締","缕":"縷","编":"編","缘":"緣","缝":"縫","缠":"纏","缤":"繽","缨":"纓","缩":"縮","缰":"繮韁","缴":"繳","网":"網","罗":"羅","罚":"罰","罢":"罷","翘":"翹","耸":"聳","耻":"恥","聂":"聶","聋":"聾","职":"職","联":"聯","聪":"聰","肃":"肅","肠":"腸","肮":"骯","肴":"餚","肾":"腎","肿":"腫","胀":"脹","胁":"脅","胆":"膽","胜":"勝","胡":"鬍胡","胧":"朧","胶":"膠","脉":"脈","脏":"臟髒","脑":"腦","脓":"膿","脚":"腳","脱":"脫","脸":"臉","腊":"臘","腻":"膩","腾":"騰","舍":"捨舍","舱":"艙","艳":"艷","艺":"藝","节":"節","芜":"蕪","芦":"蘆","芸":"蕓","苍":"蒼","苏":"囌蘇","苹":"蘋","范":"範","茎":"莖","荆":"荊","荐":"薦","荞":"蕎","荡":"盪蕩","荣":"榮","荤":"葷","荫":"蔭","药":"葯藥","莱":"萊","莲":"蓮","莴":"萵","获":"獲穫","莹":"瑩","莺":"鶯","萝":"蘿","萤":"螢","营":"營","萧":"蕭","萨":"薩","葱":"蔥","蒋":"蔣","蒙":"懞濛矇","蓝":"藍","蔑":"衊","蔷":"薔","蔼":"藹","蕴":"藴蘊","虏":"虜","虑":"慮虑","虚":"虛","虫":"蟲","虽":"雖","虾":"蝦","蚂":"螞","蚕":"蠶","蛊":"蠱","蛮":"蠻","蜗":"蝸","蜡":"蠟","蝉":"蟬","衅":"釁","补":"補","表":"錶","衬":"襯","袄":"襖","袅":"裊","袜":"襪","装":"裝","裤":"褲","见":"見","观":"觀","规":"規","觅":"覓","视":"視","览":"覽","觉":"覺","触":"觸","誉":"譽","订":"訂","认":"認","讨":"討","让":"讓","训":"訓","讯":"訊","记":"記","讲":"講","讳":"諱","讶":"訝","许":"許","论":"論","讼":"訟","讽":"諷","设":"設","访":"訪","诀":"訣","证":"證","评":"評","诅":"詛","诈":"詐","诉":"訴","诊":"診","词":"詞","试":"試","诗":"詩","诚":"誠","话":"話","诞":"誕","诠":"詮","诡":"詭","询":"詢","该":"該","详":"詳","诧":"詫","语":"語","误":"誤","诱":"誘","诲":"誨","说":"說説","诵":"誦","诶":"誒","请":"請","诸":"諸","诺":"諾","读":"讀","诽":"誹","课":"課","谁":"誰","调":"調","谅":"諒","谆":"諄","谈":"談","谊":"誼","谋":"謀","谍":"諜","谎":"謊","谐":"諧","谑":"謔","谓":"謂","谚":"諺","谜":"謎","谢":"謝","谣":"謠謡","谦":"謙","谨":"謹","谩":"謾","谬":"謬","谭":"譚","谮":"譖","谱":"譜","谶":"讖","谷":"穀","贝":"貝","贞":"貞","负":"負","贡":"貢","财":"財","责":"責","贤":"賢","败":"敗","货":"貨","质":"質","贩":"販","贪":"貪","贫":"貧","贬":"貶","购":"購","贯":"貫","贰":"貳","贱":"賤","贴":"貼","贵":"貴","贷":"貸","贸":"貿","费":"費","贺":"賀","贼":"賊","贾":"賈","赁":"賃","赃":"贓贜","资":"資","赊":"賒","赋":"賦","赌":"賭","赏":"賞","赐":"賜","赔":"賠","赖":"賴","赘":"贅","赚":"賺","赛":"賽","赞":"贊","赠":"贈","赢":"贏","赵":"趙","赶":"趕","趋":"趨","跃":"躍","践":"踐","踊":"踴","踌":"躊","踪":"蹤","蹿":"躥","躯":"軀","车":"車","轧":"軋","轨":"軌","轩":"軒","转":"轉","轮":"輪","软":"軟","轰":"轟","轴":"軸","轻":"輕","载":"載","轿":"轎","较":"較","辅":"輔","辆":"輛","辈":"輩","辉":"輝","辊":"輥","辍":"輟","输":"輸","辖":"轄","辙":"轍","辞":"辭","辟":"闢","辩":"辯","辫":"辮","边":"邊","辽":"遼","达":"達","迁":"遷","过":"過","迈":"邁","运":"運","还":"還","这":"這","进":"進","远":"遠","连":"連","迟":"遲","适":"適","选":"選","逊":"遜","递":"遞","逻":"邏","遗":"遺","遥":"遙","邓":"鄧","邮":"郵","邹":"鄒","邻":"鄰","郑":"鄭","郧":"鄖","酱":"醬","酿":"釀","采":"埰採","里":"裡里","针":"針","钉":"釘","钓":"釣","钙":"鈣","钛":"鈦","钝":"鈍","钞":"鈔","钟":"鐘鍾","钠":"鈉","钢":"鋼","钥":"鑰","钦":"欽","钧":"鈞","钩":"鈎鉤","钮":"鈕","钱":"錢","钳":"鉗","钴":"鈷","钻":"鑽","铁":"鐵","铃":"鈴","铅":"鉛","铐":"銬","铛":"鐺","铜":"銅","铝":"鋁","铠":"鎧","铭":"銘","铮":"錚","铲":"鏟","银":"銀","铺":"鋪","链":"鏈","铿":"鏗","销":"銷","锁":"鎖","锄":"鋤","锅":"鍋","锈":"銹鏽","锋":"鋒","锌":"鋅","锐":"銳鋭","错":"錯","锚":"錨","锣":"鑼","锤":"錘","锥":"錐","锦":"錦","锭":"錠","锯":"鋸","锹":"鍬","锻":"鍛","镀":"鍍","镁":"鎂","镇":"鎮","镍":"鎳","镐":"鎬","镖":"鏢","镜":"鏡","镣":"鐐","镭":"鐳","镯":"鐲","镰":"鐮","镶":"鑲","长":"長","门":"門","闪":"閃","闭":"閉","问":"問","闯":"闖","闰":"閏","闲":"閑閒","间":"間","闵":"閔","闷":"悶","闸":"閘","闹":"鬧","闺":"閨","闻":"聞","闽":"閩","阀":"閥","阁":"閣","阅":"閱閲","阎":"閻","阐":"闡","阑":"闌","阔":"闊","阙":"闕","队":"隊","阳":"陽","阴":"陰","阵":"陣","阶":"階","际":"際","陆":"陸","陈":"陳","陕":"陝","陨":"隕","险":"險","随":"隨","隐":"隱","难":"難","雾":"霧","霉":"黴","靓":"靚","静":"靜","面":"麵面","韦":"韋","韧":"韌","韩":"韓","韵":"韻","页":"頁","顶":"頂","顷":"頃","项":"項","顺":"順","须":"鬚須","顽":"頑","顾":"顧","顿":"頓","颁":"頒","颂":"頌","领":"領","颇":"頗","颊":"頰","频":"頻","颓":"頹頽","颖":"穎","颗":"顆","题":"題","颜":"顏顔","额":"額","颠":"顛","颤":"顫","风":"風","飘":"飄","飞":"飛","饭":"飯","饮":"飲","饱":"飽","饲":"飼","饵":"餌","饶":"饒","饼":"餅","饿":"餓","馁":"餒","馄":"餛","馆":"館","馈":"饋","馋":"饞","馒":"饅","马":"馬","驮":"馱","驯":"馴","驰":"馳","驱":"驅","驳":"駁","驴":"驢","驹":"駒","驻":"駐","驼":"駝","驾":"駕","骂":"罵駡","骄":"驕","骆":"駱","骑":"騎","骗":"騙","骚":"騷","骡":"騾","骤":"驟","鬓":"鬢","鱼":"魚","鲁":"魯","鲜":"鮮","鲤":"鯉","鲨":"鯊","鲲":"鯤","鳃":"鰓","鳄":"鰐鱷","鳖":"鱉","鳗":"鰻","鳞":"鱗","鸟":"鳥","鸡":"雞鷄","鸢":"鳶","鸣":"鳴","鸥":"鷗","鸦":"鴉","鸭":"鴨","鸯":"鴦","鸽":"鴿","鸿":"鴻","鹃":"鵑","鹅":"鵝","鹊":"鵲","鹌":"鵪","鹏":"鵬","鹑":"鶉","鹤":"鶴","鹰":"鷹","麦":"麥","黄":"黃","齐":"齊","齿":"齒","龄":"齡","龙":"龍","龚":"龔","龟":"龜","𰡻":"瑙"};
-/* ---- expanded dictionary: everyday + nickname characters the
-   base table missed （使/义/已/式/计/期/器/怡…), merged in
-   before the ü-aliases are built ---- */
-var PINYIN_EXTRA={
-"a":"腌","ai":"暧瑷嫒","an":"谙庵桉","ang":"盎","ao":"翱遨骜鳌",
-"ba":"疤跋捌","bai":"佰","ban":"钣","bang":"蚌镑","bao":"褒孢","bei":"钡",
-"ben":"贲","beng":"嘣","bi":"璧匕妣陛婢篦薜","bian":"砭","biao":"飙骠",
-"bie":"蹩","bin":"摈槟镔","bing":"摒","bo":"钵铂擘","bu":"钚逋",
-"ca":"礤","can":"璨粲","cang":"伧","cao":"螬","ce":"恻","cen":"涔","ceng":"噌",
-"cha":"姹汊杈衩","chai":"钗侪","chan":"谗潺蟾孱","chang":"嫦昶阊菖",
-"chao":"焯晁","che":"澈砗","chen":"宸琛嗔谌","cheng":"丞骋铖",
-"chi":"炽叱啻媸螭魑","chong":"忡铳舂","chou":"惆瘳","chu":"绌杵怵滁褚黜",
-"chuai":"踹","chuan":"钏舛遄","chuang":"怆","chui":"槌陲","chun":"莼",
-"chuo":"龊踔","ci":"疵鹚糍","cong":"琮枞骢","cou":"辏","cu":"猝徂殂蹙",
-"cuan":"汆爨","cui":"璀淬瘁啐","cun":"忖皴","cuo":"痤矬嵯脞蹉",
-"da":"沓妲怛鞑","dai":"岱玳绐迨骀","dan":"澹儋箪","dang":"宕砀菪",
-"dao":"叨忉氘","de":"锝","deng":"噔嶝磴镫","di":"荻狄嫡诋邸砥睇棣翟碲",
-"dian":"滇巅癫钿阽坫","diao":"铫鲷","die":"喋牒耋瓞堞蹀","ding":"酊铤腚碇",
-"diu":"铥","dong":"岽氡鸫硐","dou":"窦蔸篼","du":"笃牍渎椟犊黩髑",
-"duan":"煅椴簖","dui":"怼碓憝","dun":"遁沌盹趸镦","duo":"咄哚铎裰掇剁",
-"e":"婀莪锇阏谔萼颚垩苊轭","en":"蒽","er":"迩洱珥铒鸸",
-"fa":"珐垡砝","fan":"樊藩矾钒幡燔畈","fang":"邡钫鲂",
-"fei":"霏斐扉吠悱镄狒榧翡蜚篚","fen":"汾酚棼鼢鲼","feng":"沣砜葑唪",
-"fou":"缶","fu":"弗拂氟茯俘孵桴涪脯腑袱辐釜斧滏黼蝠蝮鳆",
-"ga":"尕钆噶","gai":"垓赅","gan":"绀擀矸苷澉","gang":"罡戆","gao":"皋槔睾锆诰",
-"ge":"镉铬蛤袼纥哿","gen":"艮","geng":"赓鲠","gong":"肱觥","gou":"诟遘媾缑笱",
-"gu":"牯痼锢鲴毂汩诂","gua":"胍诖","guai":"掴","guan":"莞掼盥鹳鳏",
-"guang":"桄犷","gui":"圭皈晷刿炅鲑庋簋","gun":"鲧绲","guo":"椁蝈帼馘虢",
-"ha":"铪","hai":"骇醢","han":"邗菡颔瀚","hang":"沆绗","hao":"颢灏",
-"he":"阂劾颌菏貉曷","hong":"泓闳黉讧","hu":"滹斛鹄怙扈祜笏鹕槲醐",
-"hua":"骅铧","huan":"桓缳寰鬟锾浣涣","huang":"遑篁潢璜癀",
-"hui":"晖珲徽麾诙荟哕彗缋","hun":"溷诨","huo":"钬锪镬耠",
-"ji":"继绩寂祭忌剂冀骥暨跻霁鲫稷瘠戟汲笈蒺计及己",
-"jia":"迦伽枷痂葭戛郏铗镓","jian":"谏涧楗腱锏缄戬","jiang":"绛糨礓",
-"jiao":"皎佼姣峤矫侥徼蛟鲛","jie":"桀诘拮鲒碣羯","jin":"衿缙烬堇槿",
-"jing":"旌菁腈儆迳痉獍","jiong":"扃","jiu":"臼咎柩鸠赳阄",
-"ju":"苴疽掬枸榘龃踽","juan":"涓镌隽","jue":"崛珏獗蹶","jun":"骏浚麇",
-"kai":"垲锴蒈忾","kan":"侃瞰阚龛","kang":"亢伉钪","kao":"尻栲",
-"ke":"钶颏嗑溘","ken":"垦","kong":"崆箜","ku":"骷堀绔","kua":"侉",
-"kuai":"脍蒯","kuan":"髋","kuang":"诳邝圹夼","kui":"喹夔揆睽馗篑",
-"kun":"锟髡醌",
-"la":"邋旯瘌","lai":"徕涞赉睐","lan":"阑","lang":"阆莨锒","lao":"佬栳铑痨醪",
-"le":"鳓","leng":"楞","li":"俐郦骊缡篱藜蜊鲡醴锂","lian":"涟",
-"liao":"僚","lie":"趔","lin":"凛","ling":"龄","liu":"瘤","long":"胧",
-"lou":"喽","lu":"虏","luan":"孪","lun":"抡","luo":"箩骆","lv":"铝",
-"ma":"蟆","mai":"霾","man":"鳗","mang":"氓","mao":"牦","mei":"酶镁",
-"meng":"檬","mi":"泌","mian":"冕","miao":"描","mie":"篾","min":"闽",
-"ming":"溟","mo":"摩","mou":"眸","mu":"拇",
-"na":"捺","nai":"乃","nan":"喃","nang":"嚷","nao":"孬","ne":"呐",
-"ni":"呢溺","nian":"撵","niang":"酿","niao":"袅","nie":"镍","nin":"您",
-"ning":"咛","niu":"拗","nong":"脓","nou":"耨","nu":"弩","nuan":"暖",
-"nue":"疟虐","nuo":"挪","nv":"女",
-"ou":"殴",
-"pa":"耙","pai":"湃","pan":"叛","pang":"滂","pao":"刨","pei":"赔",
-"pen":"喷","peng":"澎","pi":"劈","pian":"便","piao":"嫖","pie":"瞥",
-"pin":"嫔","ping":"凭","po":"魄","pou":"剖","pu":"菩",
-"qi":"期器祈契崎","qia":"洽","qian":"迁","qiang":"腔","qiao":"峭",
-"qie":"砌","qin":"侵","qing":"氢","qiong":"穹","qiu":"酋","qu":"岖",
-"quan":"痊","que":"瘸","qun":"裙",
-"ran":"染","rang":"攘","rao":"娆","re":"惹","ren":"妊","reng":"扔",
-"ri":"日","rong":"熔","rou":"糅","ru":"褥","ruan":"阮","rui":"芮",
-"run":"闰","ruo":"偌",
-"sa":"仨","sai":"噻","san":"叁","sang":"嗓","sao":"搔","se":"塞",
-"sen":"森","seng":"僧","sha":"霎","shai":"筛","shan":"膳","shang":"晌",
-"shao":"稍","she":"折","shei":"谁","shen":"呻","sheng":"省",
-"shi":"使式始识史士示势释饰侍逝嗜噬拭轼","shou":"收","shu":"术",
-"shua":"唰","shuai":"蟀","shuan":"涮","shuang":"孀","shui":"税",
-"shun":"吮","shuo":"烁","si":"嘶","song":"讼","sou":"嗖","su":"塑",
-"suan":"蒜","sui":"虽","sun":"榫","suo":"琐",
-"ta":"蹋","tai":"汰","tan":"毯","tang":"搪","tao":"掏","te":"忒",
-"teng":"滕","ti":"涕","tian":"腆","tiao":"粜","tie":"萜","ting":"艇",
-"tong":"捅","tou":"偷","tu":"突","tuan":"湍","tui":"颓","tun":"豚",
-"tuo":"驮",
-"wa":"袜","wai":"崴","wan":"豌","wang":"妄","wei":"委","wen":"瘟",
-"weng":"嗡","wo":"涡","wu":"务勿戊晤",
-"xi":"习悉晰锡嬉禧皙晞","xia":"狭","xian":"掀","xiang":"降",
-"xiao":"箫","xie":"胁","xin":"舋","xing":"猩","xiong":"汹","xiu":"宿",
-"xu":"嘘","xuan":"暄","xue":"削","xun":"逊",
-"ya":"蚜","yan":"研验宴嫣琰滟","yang":"秧","yao":"钥","ye":"咽",
-"yi":"义已怡议异译逸溢屹奕弈懿","yin":"蚓","ying":"嘤","yo":"唷",
-"yong":"佣","you":"忧","yu":"狱","yuan":"猿","yue":"钥","yun":"陨",
-"za":"咂","zai":"崽","zan":"簪","zang":"臧","zao":"噪","ze":"啧",
-"zei":"贼","zen":"谮","zeng":"憎","zha":"乍","zhai":"寨","zhan":"蘸",
-"zhang":"仗","zhao":"爪","zhe":"辙","zhen":"诊","zheng":"証",
-"zhi":"织执秩帜挚栀芷旨滞稚雉","zhong":"冢","zhou":"帚","zhu":"茱",
-"zhua":"爪","zhuai":"拽","zhuan":"篆","zhuang":"状","zhui":"赘",
-"zhun":"谆","zhuo":"浊","zi":"孜","zong":"鬃","zou":"骤","zu":"诅",
-"zuan":"纂","zui":"罪","zun":"樽","zuo":"琢",
-"kei":"克","zhei":"这","den":"扽","chua":"欻","rua":"挼","duang":"duang"
-};
-Object.keys(PINYIN_EXTRA).forEach(function(k){
-  var add=PINYIN_EXTRA[k], cur=PINYIN[k]||"";
-  Array.from(add).forEach(function(ch){
-    if(cur.indexOf(ch)<0)cur+=ch;
-  });
-  PINYIN[k]=cur;
-});
-var S2T_EXTRA={"义":"義","计":"計","务":"務","议":"議","织":"織","验":"驗","习":"習","识":"識","继":"繼","绩":"績","异":"異","译":"譯","炽":"熾","骋":"騁","钏":"釧","怆":"愴","笃":"篤","铎":"鐸","沣":"灃","辐":"輻","赅":"賅","绀":"紺","锆":"鋯","镉":"鎘","铬":"鉻","赓":"賡","诟":"詬","锢":"錮","掴":"摑","鹳":"鸛","鳏":"鰥","犷":"獷","鲑":"鮭","鲧":"鯀","椁":"槨","蝈":"蟈","帼":"幗","铪":"鉿","颔":"頷","颢":"顥","灏":"灝","阂":"閡","颌":"頜","闳":"閎","黉":"黌","讧":"訌","鹄":"鵠","鹕":"鶘","骅":"驊","铧":"鏵","缳":"繯","锾":"鍰","涣":"渙","晖":"暉","珲":"琿","诙":"詼","荟":"薈","哕":"噦","缋":"繢","诨":"諢","钬":"鈥","锪":"鍃","镬":"鑊","跻":"躋","霁":"霽","鲫":"鯽","郏":"郟","铗":"鋏","镓":"鎵","谏":"諫","涧":"澗","锏":"鐧","缄":"緘","绛":"絳","峤":"嶠","矫":"矯","侥":"僥","鲛":"鮫","诘":"詰","鲒":"鮚","缙":"縉","烬":"燼","迳":"逕","痉":"痙","鸠":"鳩","阄":"鬮","龃":"齟","镌":"鐫","隽":"雋","骏":"駿","软":"軟","闺":"閨","樱":"櫻","冻":"凍","枣":"棗","萝":"蘿","龙":"龍","莲":"蓮","柠":"檸","哒":"噠","证":"證","么":"麼","这":"這","个":"個","们":"們","为":"為","来":"來","时":"時","国":"國","说":"說","产":"產","种":"種","面":"麵","后":"後","里":"裡","发":"髮","干":"幹","并":"並","广":"廣","庆":"慶","应":"應","开":"開","张":"張","当":"當","录":"錄","彻":"徹","径":"徑","忆":"憶","忧":"憂","怀":"懷","态":"態","怜":"憐","总":"總","恋":"戀","恒":"恆","恳":"懇","恶":"惡","恼":"惱","悦":"悅","悬":"懸","惊":"驚","惧":"懼","惨":"慘","惩":"懲","惫":"憊","惭":"慚","惮":"憚","惯":"慣","愈":"癒","愤":"憤","愿":"願","慑":"懾","懒":"懶","戏":"戲","战":"戰","户":"戶","才":"纔","扑":"撲","扩":"擴","扫":"掃","扬":"揚","扰":"擾","折":"摺","抛":"拋","抠":"摳","抡":"掄","抢":"搶","护":"護","报":"報","担":"擔","拟":"擬","拢":"攏","拥":"擁","拦":"攔","拧":"擰","拨":"撥","择":"擇","挂":"掛","挟":"挾","挠":"撓","挡":"擋","挣":"掙","挥":"揮","挽":"輓","捞":"撈","损":"損","换":"換","捣":"搗","据":"據","揽":"攬","搀":"攙","搁":"擱","搂":"摟","搅":"攪","携":"攜","摄":"攝","摆":"擺","摇":"搖","摊":"攤","撑":"撐","撵":"攆","擞":"擻","攒":"攢","敌":"敵","敛":"斂","数":"數","斋":"齋","斗":"鬥","斩":"斬","断":"斷","无":"無","旧":"舊","旷":"曠","昼":"晝","显":"顯","晋":"晉","晒":"曬","晓":"曉","晕":"暈","暂":"暫"};
-Object.keys(S2T_EXTRA).forEach(function(k){
-  if(!S2T[k])S2T[k]=S2T_EXTRA[k];
-});
-/* word candidates: full pinyin, initials （简拼） and mixed
-   typing (baob / kea) all reach these; order is popularity */
-var KB_WORDS=("bao bao=宝宝|ma mi=妈咪|pang pang=胖胖|ke ai=可爱|"+
-"xiao ke ai=小可爱|meng meng=萌萌|tian tian=甜甜|tang tang=糖糖|"+
-"mi mi=蜜蜜|tao tao=桃桃|ying ying=樱樱|xue xue=雪雪|yun yun=云云|"+
-"meng meng=梦梦|xing xing=星星|yue yue=月月|hua hua=花花|bei bei=贝贝|"+
-"mao mi=猫咪|xiao mao mi=小猫咪|tu zi=兔子|xiao tu zi=小兔子|"+
-"xiong mao=熊猫|xiao xiong=小熊|tian xin=甜心|bao bei=宝贝|"+
-"xiao bao bei=小宝贝|xian nv=仙女|xiao xian nv=小仙女|gong zhu=公主|"+
-"xiao gong zhu=小公主|wang zi=王子|xiao wang zi=小王子|nv wang=女王|"+
-"qi shi=骑士|tian shi=天使|jing ling=精灵|yao jing=妖精|mo nv=魔女|"+
-"shao nv=少女|shao nian=少年|jie jie=姐姐|mei mei=妹妹|ge ge=哥哥|"+
-"di di=弟弟|ba ba=爸爸|ma ma=妈妈|ye ye=爷爷|nai nai=奶奶|"+
-"wai po=外婆|wai gong=外公|a yi=阿姨|shu shu=叔叔|lao shi=老师|"+
-"tong xue=同学|peng you=朋友|gui mi=闺蜜|si dang=死党|fen si=粉丝|"+
-"ying yuan=应援|ai dou=爱豆|ou xiang=偶像|ming xing=明星|ge shou=歌手|"+
-"wu zhe=舞者|yan yuan=演员|zhu chang=主唱|dui zhang=队长|mang nei=忙内|"+
-"men mian=门面|zhu wu=主舞|ruan meng=软萌|meng meng da=萌萌哒|"+
-"piao liang=漂亮|mei li=美丽|shuai qi=帅气|wen rou=温柔|tian mei=甜美|"+
-"qing chun=清纯|you ya=优雅|gao gui=高贵|hua li=华丽|shan liang=闪亮|"+
-"yao yan=耀眼|cui can=璀璨|meng huan=梦幻|lang man=浪漫|wen xin=温馨|"+
-"xing fu=幸福|kuai le=快乐|kai xin=开心|gao xing=高兴|yu kuai=愉快|"+
-"xing fen=兴奋|ji dong=激动|gan dong=感动|jing xi=惊喜|yi wai=意外|"+
-"xing yun=幸运|ji xiang=吉祥|ru yi=如意|ping an=平安|jian kang=健康|"+
-"shun li=顺利|cheng gong=成功|sheng li=胜利|guan jun=冠军|di yi=第一|"+
-"wang zhe=王者|da shi=大师|gao shou=高手|da shen=大神|da lao=大佬|"+
-"meng xin=萌新|xin shou=新手|wan jia=玩家|you xi=游戏|pai hang bang=排行榜|"+
-"bang dan=榜单|fen shu=分数|ji lu=记录|tiao zhan=挑战|chuang guan=闯关|"+
-"guan ka=关卡|mo shi=模式|jian dan=简单|kun nan=困难|rong yi=容易|"+
-"nu li=努力|jia you=加油|jian chi=坚持|yong gan=勇敢|cong ming=聪明|"+
-"ling li=伶俐|ji zhi=机智|you mo=幽默|feng qu=风趣|ke kao=可靠|"+
-"cheng shi=诚实|shan liang=善良|wen nuan=温暖|yang guang=阳光|"+
-"qing chun=青春|huo li=活力|yuan qi=元气|man man=满满|chong ya=冲鸭|"+
-"ao li gei=奥利给|gei li=给力|li hai=厉害|niu niu=牛牛|bang bang=棒棒|"+
-"you xiu=优秀|chu se=出色|jing cai=精彩|wan mei=完美|wu di=无敌|"+
-"chao ji=超级|te bie=特别|fei chang=非常|shi fen=十分|zui zui=最最|"+
-"wo men=我们|ni men=你们|ta men=他们|ta men=她们|zi ji=自己|da jia=大家|"+
-"bie ren=别人|jia ren=家人|hai zi=孩子|nv ren=女人|nan ren=男人|"+
-"nv sheng=女生|nan sheng=男生|nv hai=女孩|nan hai=男孩|gu niang=姑娘|"+
-"xiao huo=小伙|xue sheng=学生|yi sheng=医生|hu shi=护士|jing cha=警察|"+
-"si ji=司机|chu shi=厨师|guan zhong=观众|du zhe=读者|zuo zhe=作者|"+
-"hua jia=画家|zuo jia=作家|shi ren=诗人|xue xiao=学校|jiao shi=教室|"+
-"zou lang=走廊|lou ti=楼梯|tian tai=天台|zhu ren=主任|kao shi=考试|"+
-"zuo ye=作业|ke ben=课本|shu bao=书包|qian bi=铅笔|xiang pi=橡皮|"+
-"chi zi=尺子|zhuo zi=桌子|yi zi=椅子|hei ban=黑板|fen bi=粉笔|"+
-"chuang hu=窗户|men kou=门口|cao chang=操场|hua yuan=花园|pen quan=喷泉|"+
-"diao xiang=雕像|qi zhi=旗帜|xiao fu=校服|ling dai=领带|hu die jie=蝴蝶结|"+
-"fa ka=发卡|er huan=耳环|xiang lian=项链|shou lian=手链|jie zhi=戒指|"+
-"yan jing=眼镜|mo jing=墨镜|mao zi=帽子|wei jin=围巾|shou tao=手套|"+
-"wa zi=袜子|xie zi=鞋子|qun zi=裙子|chen shan=衬衫|wai tao=外套|"+
-"mao yi=毛衣|niu zai ku=牛仔裤|yun dong xie=运动鞋|gao gen xie=高跟鞋|"+
-"nai cha=奶茶|zhen zhu=珍珠|bu ding=布丁|guo dong=果冻|dan gao=蛋糕|"+
-"mian bao=面包|niu nai=牛奶|ka fei=咖啡|ke le=可乐|xue bi=雪碧|"+
-"fen da=芬达|cheng zhi=橙汁|ping guo=苹果|xiang jiao=香蕉|cao mei=草莓|"+
-"pu tao=葡萄|xi gua=西瓜|mang guo=芒果|bo luo=菠萝|tao zi=桃子|"+
-"li zi=梨子|ying tao=樱桃|lan mei=蓝莓|shu mei=树莓|hei mei=黑莓|"+
-"sang shen=桑葚|yang mei=杨梅|li zhi=荔枝|long yan=龙眼|liu lian=榴莲|"+
-"shan zhu=山竹|huo long guo=火龙果|mi hou tao=猕猴桃|niu you guo=牛油果|"+
-"ye zi=椰子|ning meng=柠檬|qing ning=青柠|bai xiang guo=百香果|"+
-"wu hua guo=无花果|shi liu=石榴|shi zi=柿子|zao zi=枣子|li zi=栗子|"+
-"he tao=核桃|hua sheng=花生|gua zi=瓜子|xing ren=杏仁|yao guo=腰果|"+
-"kai xin guo=开心果|song zi=松子|zhen zi=榛子|bang bang tang=棒棒糖|"+
-"mian hua tang=棉花糖|bing ji ling=冰淇淋|nai you=奶油|feng mi=蜂蜜|"+
-"qiao ke li=巧克力|mao mao=猫猫|gou gou=狗狗|xiao mao=小猫|xiao gou=小狗|"+
-"shi zi=狮子|lao hu=老虎|bao zi=豹子|lang gou=狼狗|hu li=狐狸|"+
-"hou zi=猴子|da xiang=大象|chang jing lu=长颈鹿|ban ma=斑马|he ma=河马|"+
-"xi niu=犀牛|dai shu=袋鼠|kao la=考拉|shu lan=树懒|ci wei=刺猬|"+
-"song shu=松鼠|cang shu=仓鼠|long mao=龙猫|xue diao=雪貂|shui ta=水獭|"+
-"hai ta=海獭|hai bao=海豹|hai shi=海狮|hai tun=海豚|jing yu=鲸鱼|"+
-"sha yu=鲨鱼|zhang yu=章鱼|shui mu=水母|hai xing=海星|bei ke=贝壳|"+
-"shan hu=珊瑚|hu die=蝴蝶|mi feng=蜜蜂|qing ting=蜻蜓|ying huo chong=萤火虫|"+
-"piao chong=瓢虫|jia chong=甲虫|ma yi=蚂蚁|zhi zhu=蜘蛛|wen zi=蚊子|"+
-"cang ying=苍蝇|zhang lang=蟑螂|lao shu=老鼠|bian fu=蝙蝠|mao tou ying=猫头鹰|"+
-"ying wu=鹦鹉|kong que=孔雀|tian e=天鹅|ya zi=鸭子|e e=鹅鹅|ge zi=鸽子|"+
-"ma que=麻雀|wu ya=乌鸦|xi que=喜鹊|yan zi=燕子|hai ou=海鸥|qi e=企鹅|"+
-"bei ji xiong=北极熊|zong xiong=棕熊|hei xiong=黑熊|hui xiong=灰熊|bai xiong=白熊|"+
-"tai yang=太阳|yue liang=月亮|yun duo=云朵|cai hong=彩虹|yu di=雨滴|"+
-"xue hua=雪花|bing jing=冰晶|shuang hua=霜花|lu zhu=露珠|wu qi=雾气|"+
-"shan dian=闪电|lei sheng=雷声|bao feng=暴风|bao yu=暴雨|bao xue=暴雪|"+
-"tai feng=台风|long juan feng=龙卷风|di zhen=地震|hai xiao=海啸|huo shan=火山|"+
-"sen lin=森林|cao yuan=草原|sha mo=沙漠|hai yang=海洋|hu po=湖泊|"+
-"he liu=河流|pu bu=瀑布|xi liu=溪流|quan shui=泉水|wen quan=温泉|"+
-"bing chuan=冰川|xue shan=雪山|gao yuan=高原|pen di=盆地|ping yuan=平原|"+
-"qiu ling=丘陵|shan gu=山谷|xia gu=峡谷|xuan ya=悬崖|dong xue=洞穴|"+
-"dao yu=岛屿|ban dao=半岛|hai xia=海峡|hai wan=海湾|gang kou=港口|"+
-"ma tou=码头|deng ta=灯塔|qiao liang=桥梁|sui dao=隧道|gong lu=公路|"+
-"tie lu=铁路|ji chang=机场|che zhan=车站|xi huan=喜欢|ai ni=爱你|"+
-"xiang ni=想你|nian ni=念你|meng ni=梦你|wen ni=吻你|bao bao=抱抱|"+
-"qin qin=亲亲|mo mo tou=摸摸头|nie nie lian=捏捏脸|chuo chuo lian=戳戳脸|"+
-"rou rou tou=揉揉头|pai pai jian=拍拍肩|wo wo shou=握握手|la la shou=拉拉手|"+
-"gou gou shou=勾勾手|bi xin xin=比心心|song hua hua=送花花|song tang tang=送糖糖|"+
-"sheng ri kuai le=生日快乐|xin nian kuai le=新年快乐|sheng dan kuai le=圣诞快乐|"+
-"qing ren jie=情人节|qi xi=七夕|zhong qiu=中秋|duan wu=端午|chun jie=春节|"+
-"yuan dan=元旦|guo qing=国庆|lao dong jie=劳动节|er tong jie=儿童节|"+
-"jiao shi jie=教师节|mu qin jie=母亲节|fu qin jie=父亲节|bi ye=毕业|"+
-"kao shi shun li=考试顺利|gong zuo shun li=工作顺利|sheng huo yu kuai=生活愉快|"+
-"shen ti jian kang=身体健康|wan shi ru yi=万事如意|xin xiang shi cheng=心想事成|"+
-"meng xiang cheng zhen=梦想成真|ma dao cheng gong=马到成功|yi fan feng shun=一帆风顺|"+
-"san yang kai tai=三羊开泰|si ji ping an=四季平安|wu fu lin men=五福临门|"+
-"liu liu da shun=六六大顺|qi xing gao zhao=七星高照|ba fang lai cai=八方来财|"+
-"jiu jiu tong xin=九九同心|shi quan shi mei=十全十美|bai shi ke le=百事可乐|"+
-"zhi dao=知道|ming bai=明白|dong le=懂了|hao de=好的|ke yi=可以|"+
-"mei wen ti=没问题|xie xie=谢谢|bu ke qi=不客气|dui bu qi=对不起|"+
-"mei guan xi=没关系|qing jin=请进|qing zuo=请坐|qing he cha=请喝茶|"+
-"qing chi fan=请吃饭|qing kan=请看|qing ting=请听|qing shuo=请说|"+
-"qing wen=请问|qing bang wo=请帮我|bang bang wo=帮帮我|jiu jiu wo=救救我|"+
-"deng deng wo=等等我|pei pei wo=陪陪我|gen wo lai=跟我来|gen wo zou=跟我走|"+
-"yi qi qu=一起去|yi qi wan=一起玩|yi qi chi=一起吃|yi qi he=一起喝|"+
-"yi qi shui=一起睡|yi qi xing=一起醒|yi qi xiao=一起笑|yi qi ku=一起哭|"+
-"yi qi nao=一起闹|yi qi feng=一起疯|yi qi sha=一起傻|yi qi meng=一起萌|"+
-"yi qi tian=一起甜|yi qi ai=一起爱|yi qi meng=一起梦|yi qi fei=一起飞|"+
-"yi qi pao=一起跑|yi qi tiao=一起跳|yi qi chang=一起唱|yi qi wu=一起舞|"+
-"zi han=子涵|zi han=梓涵|zi han=紫涵|zi xuan=子萱|zi xuan=梓萱|"+
-"zi xuan=紫萱|zi yi=子怡|zi yi=梓怡|zi yi=紫怡|zi xin=子欣|zi xin=梓欣|"+
-"zi xin=紫欣|zi yan=子妍|zi yan=梓妍|zi yan=紫妍|zi nuo=子诺|zi nuo=梓诺|"+
-"zi nuo=紫诺|zi mo=子墨|zi mo=梓墨|zi mo=紫墨|zi xuan=子轩|zi xuan=梓轩|"+
-"zi xuan=紫轩|zi rui=子睿|zi rui=梓睿|zi rui=紫睿|zi hao=子豪|zi hao=梓豪|"+
-"zi hao=紫豪|zi jie=子杰|zi jie=梓杰|zi jie=紫杰|zi ming=子明|zi ming=梓明|"+
-"zi ming=紫明|xin yi=欣怡|yi ran=怡然|yan xi=妍希|xi yan=希妍|"+
-"ruo xi=若曦|xi yue=曦月|yue xi=月曦|xing chen=星辰|chen xing=晨星|"+
-"chen xi=晨曦|xi chen=曦晨|xiao chen=晓晨|chen xiao=晨晓|xiao xue=晓雪|"+
-"xue xiao=雪晓|xiao yue=晓月|yue xiao=月晓|xiao xing=晓星|xing xiao=星晓|"+
-"xiao yun=晓云|yun xiao=云晓|xiao meng=晓梦|meng xiao=梦晓|xiao hua=晓花|"+
-"hua xiao=花晓|xiao tang=晓糖|tang xiao=糖晓|xiao mi=晓蜜|mi xiao=蜜晓|"+
-"xiao tao=晓桃|tao xiao=桃晓|xiao ying=晓樱|ying xiao=樱晓|"+
-"ai xin=爱心|xin dong=心动|xin yuan=心愿|hua duo=花朵|hua yuan=花园|"+
-"tang guo=糖果|mi tao=蜜桃|ying hua=樱花|ying tao=樱桃|cao mei=草莓|"+
-"mei guo=莓果|nai tang=奶糖|nai you=奶油|cha ye=茶叶|ka fei=咖啡|"+
-"qiao ke li=巧克力|ke li=克力|li liang=力量|si xiang=思想|xiang nian=想念|"+
-"lian ai=恋爱|ai lian=爱恋|mu yang=牧羊|xian mu=羡慕|ji du=嫉妒|"+
-"hen yuan=恨怨|nu qi=怒气|ai le=哀乐|xi bei=喜悲|kong jing=恐惊|"+
-"huang mang=慌忙|luan luan=乱乱|lei lei=累累|kun kun=困困|e e=饿饿|"+
-"ke ke=渴渴|leng leng=冷冷|re re=热热|nuan nuan=暖暖|liang liang=凉凉|"+
-"shuang shuang=爽爽|shu fu=舒服|teng tong=疼痛|yang yang=痒痒|ma ma=麻麻|"+
-"suan suan=酸酸|tian tian=甜甜|ku ku=苦苦|la la=辣辣|xian xian=咸咸|"+
-"xiang xiang=香香|chou chou=臭臭|mei mei=美美|chou chou=丑丑|shuai shuai=帅帅|"+
-"ku ku=酷酷|meng meng=萌萌|dai dai=呆呆|sha sha=傻傻|ben ben=笨笨|"+
-"cong cong=聪聪|ling ling=伶伶|li li=俐俐|guai guai=乖乖|qiao qiao=巧巧|"+
-"pi pi=皮皮|dao dan=捣蛋|gui gui=鬼鬼|jing jing=精精|ling ling=灵灵|"+
-"guai guai=怪怪|shou shou=兽兽|yao yao=妖妖|mo mo=魔魔|xian xian=仙仙|"+
-"shen shen=神神|fo fo=佛佛|pu sa=菩萨|tian shi=天使|e mo=恶魔|"+
-"wang zi=王子|gong zhu=公主|nv wang=女王|qi shi=骑士|yong shi=勇士|"+
-"ying xiong=英雄|hao jie=豪杰|xia ke=侠客|jian ke=剑客|dao ke=刀客"
-+"|an an=安安|bing bing=冰冰|bo bo=波波|chen chen=晨晨|cheng cheng=程程|"+"dan dan=丹丹|dian dian=点点|ding ding=丁丁|dong dong=东东|dou dou=豆豆|"+"duo duo=朵朵|fei fei=菲菲|fen fen=芬芬|feng feng=峰峰|fu fu=福福|"+"gang gang=刚刚|gao gao=高高|ge ge=格格|gong gong=公公|gu gu=谷谷|"+"gua gua=瓜瓜|guan guan=关关|guang guang=光光|gui gui=桂桂|gun gun=滚滚|"+"guo guo=果果|ha ha=哈哈|hai hai=海海|han han=涵涵|hang hang=航航|"+"hao hao=好好|he he=禾禾|hei hei=黑黑|hong hong=红红|hu hu=虎虎|"+"huai huai=怀怀|huan huan=欢欢|huang huang=黄黄|hui hui=辉辉|huo huo=火火|"+"ji ji=吉吉|jia jia=佳佳|jian jian=建建|jiang jiang=江江|jiao jiao=娇娇|"+"jie jie=洁洁|jin jin=金金|jing jing=京京|jiu jiu=久久|ju ju=菊菊|"+"juan juan=娟娟|jun jun=军军|ka ka=卡卡|kai kai=开开|kang kang=康康|"+"ke ke=可可|kong kong=空空|kou kou=口口|ku ku=哭哭|kua kua=夸夸|"+"kuai kuai=快快|kuan kuan=宽宽|kuang kuang=狂狂|kui kui=葵葵|kun kun=昆昆|"+"la la=拉拉|lai lai=来来|lan lan=蓝蓝|lang lang=浪浪|lao lao=老老|"+"le le=乐乐|lei lei=雷雷|leng leng=冷冷|li li=莉莉|lian lian=莲莲|"+"liang liang=亮亮|liao liao=聊聊|lie lie=烈烈|lin lin=林林|ling ling=灵灵|"+"liu liu=刘刘|long long=龙龙|lou lou=楼楼|lu lu=路路|luan luan=乱乱|"+"lun lun=轮轮|luo luo=罗罗|lv lv=绿绿|mai mai=麦麦|mang mang=芒芒|"+"me me=么么|men men=门门|mi mi=米米|mian mian=棉棉|miao miao=喵喵|"+"min min=敏敏|ming ming=明明|mo mo=墨墨|mu mu=木木|na na=娜娜|"+"nan nan=南南|nao nao=闹闹|ne ne=呢呢|nei nei=内内|nen nen=嫩嫩|"+"neng neng=能能|ni ni=妮妮|nian nian=年年|niang niang=娘娘|niao niao=鸟鸟|"+"nie nie=捏捏|ning ning=宁宁|niu niu=牛牛|nong nong=农农|nu nu=怒怒|"+"nuan nuan=暖暖|nuo nuo=诺诺|nv nv=女女|ou ou=欧欧|pa pa=爬爬|"+"pai pai=派派|pan pan=盼盼|pao pao=泡泡|pei pei=陪陪|pen pen=盆盆|"+"peng peng=鹏鹏|pian pian=片片|piao piao=飘飘|pie pie=撇撇|pin pin=品品|"+"ping ping=平平|po po=婆婆|pou pou=剖剖|pu pu=普普|qi qi=琪琪|"+"qia qia=恰恰|qian qian=千千|qiang qiang=强强|qie qie=切切|qin qin=琴琴|"+"qing qing=青青|qiong qiong=琼琼|qiu qiu=秋秋|qu qu=趣趣|quan quan=全全|"+"que que=缺缺|qun qun=群群|ran ran=然然|rang rang=让让|rao rao=绕绕|"+"re re=热热|ren ren=人人|reng reng=仍仍|ri ri=日日|rong rong=荣荣|"+"rou rou=肉肉|ru ru=如如|ruan ruan=软软|rui rui=瑞瑞|run run=润润|"+"ruo ruo=若若|sa sa=撒撒|sai sai=赛赛|san san=三三|sang sang=桑桑|"+"sao sao=扫扫|se se=色色|sen sen=森森|seng seng=僧僧|sha sha=沙沙|"+"shai shai=晒晒|shan shan=山山|shang shang=上上|shao shao=少少|she she=社社|"+"shei shei=谁谁|sheng sheng=生生|shi shi=诗诗|shou shou=手手|shu shu=书书|"+"shua shua=刷刷|shuai shuai=帅帅|shuan shuan=栓栓|shuang shuang=双双|"+"shui shui=水水|shun shun=顺顺|shuo shuo=说说|si si=思思|song song=送送|"+"sou sou=搜搜|su su=苏苏|suan suan=酸酸|sui sui=岁岁|sun sun=孙孙|"+"suo suo=所所|ta ta=她她|tai tai=太太|tan tan=谈谈|te te=特特|"+"teng teng=疼疼|ti ti=提提|tian tian=天天|tiao tiao=条条|tie tie=贴贴|"+"ting ting=听听|tong tong=同同|tou tou=头头|tu tu=土土|tuan tuan=团团|"+"tui tui=推推|tun tun=吞吞|tuo tuo=托托|wa wa=哇哇|wai wai=外外|"+"wan wan=万万|wang wang=王王|wei wei=为为|wen wen=文文|weng weng=翁翁|"+"wo wo=我我|wu wu=五五|xi xi=西西|xia xia=下下|xian xian=先先|"+"xiang xiang=想想|xiao xiao=小小|xin xin=心心|xiong xiong=熊熊|xiu xiu=秀秀|"+"xu xu=许许|xuan xuan=选选|xun xun=寻寻|ya ya=呀呀|yan yan=言言|"+"yang yang=羊羊|yao yao=要要|ye ye=也也|yi yi=一一|yin yin=音音|"+"ying ying=英英|yo yo=哟哟|yong yong=用用|you you=有有|yu yu=鱼鱼|"+"yuan yuan=远远|za za=杂杂|zai zai=在在|zan zan=咱咱|zang zang=脏脏|"+"zao zao=早早|ze ze=则则|zei zei=贼贼|zen zen=怎怎|zeng zeng=增增|"+"zha zha=炸炸|zhai zhai=宅宅|zhan zhan=站站|zhang zhang=张张|zhao zhao=找找|"+"zhe zhe=这这|zhen zhen=真真|zheng zheng=正正|zhi zhi=知知|zhong zhong=中中|"+"zhou zhou=周周|zhu zhu=猪猪|zhua zhua=抓抓|zhuai zhuai=拽拽|zhuan zhuan=专专|"+"zhuang zhuang=装装|zhui zhui=追追|zhun zhun=准准|zhuo zhuo=桌桌|zi zi=子子|"+"zong zong=总总|zou zou=走走|zu zu=组组|zuan zuan=钻钻|zui zui=最最|"+"zun zun=尊尊|zuo zuo=做做"
-).split("|").map(function(entry,idx){
-  var p=entry.split("=");
-  var syls=p[0].split(" ");
-  return {syls:syls,word:p[1],full:syls.join(""),
-    init:syls.map(function(s){return s[0];}).join(""),order:idx};
-});
-/* next-character / next-word suggestions after a pick */
-var KB_ASSOC={
-"宝":"贝 宝宝 宝贝 ♡","贝":"贝 ♡","妈":"咪 妈 妈妈 ♡","咪":"咪 ♡",
-"胖":"胖 ♡","可":"爱 靠 以 ♡","爱":"你 心 宝宝 爱 ♡",
-"小":"可爱 仙女 公主 猫咪 兔子 熊 宝贝 甜心 ♡","仙":"女 仙女 ♡",
-"女":"王 孩 生 ♡","公":"主 公主 路 ♡","主":"唱 舞 人 任 ♡",
-"王":"子 者 王 ♡","子":"涵 萱 怡 欣 妍 诺 墨 轩 睿 豪 杰 明 ♡",
-"猫":"咪 猫 头鹰 ♡","兔":"子 兔 ♡","熊":"猫 宝宝 熊 ♡","甜":"甜 心 蜜 ♡",
-"心":"心 动 愿 ♡","萌":"萌 哒 ♡","糖":"糖 果 ♡","蜜":"桃 糖 蜜 蜂 ♡",
-"桃":"桃 子 花 ♡","樱":"花 桃 樱 ♡","雪":"雪 花 球 山 ♡","云":"云 朵 ♡",
-"梦":"梦 幻 想 ♡","星":"星 月 辰 光 ♡","月":"亮 光 月 ♡","花":"花 朵 园 生 ♡",
-"草":"莓 草 原 ♡","莓":"莓 果 ♡","奶":"茶 糖 油 奶 ♡","茶":"茶 叶 ♡",
-"咖":"啡 ♡","巧":"克力 巧 ♡","克":"力 ♡","力":"量 ♡","喜":"欢 雀 ♡",
-"欢":"喜 乐 迎 ♡","学":"校 生 ♡","生":"日 活 ♡","游":"戏 ♡",
-"排":"行榜 名 ♡","行":"榜 ♡","榜":"单 ♡","第":"一 ♡","一":"起 ♡",
-"冠":"军 ♡","高":"手 兴 贵 ♡","大":"师 神 佬 家 宝贝 象 ♡","姐":"姐 妹 ♡",
-"妹":"妹 ♡","哥":"哥 ♡","弟":"弟 ♡","爸":"爸 ♡","爷":"爷 ♡",
-"老":"师 婆 公 虎 ♡","同":"学 ♡","朋":"友 ♡","闺":"蜜 ♡","粉":"丝 笔 ♡",
-"应":"援 ♡","偶":"像 ♡","明":"星 天 白 ♡","歌":"手 歌 ♡","舞":"者 舞 ♡",
-"演":"员 ♡","唱":"歌 ♡","队":"长 ♡","忙":"内 ♡","门":"面 ♡","软":"萌 ♡",
-"漂":"亮 ♡","美":"丽 美 ♡","帅":"气 ♡","温":"柔 暖 馨 泉 ♡","清":"纯 春 ♡",
-"优":"雅 秀 ♡","华":"丽 ♡","闪":"亮 电 ♡","耀":"眼 ♡","璀":"璨 ♡",
-"浪":"漫 ♡","幸":"福 运 ♡","快":"乐 ♡","开":"心 ♡","高":"手 兴 贵 ♡",
-"愉":"快 ♡","激":"动 ♡","感":"动 ♡","惊":"喜 ♡","意":"外 ♡","运":"动 ♡",
-"吉":"祥 ♡","如":"意 ♡","平":"安 原 ♡","健":"康 ♡","顺":"利 ♡",
-"成":"功 ♡","胜":"利 ♡","新":"手 年 ♡","玩":"家 ♡","家":"人 ♡",
-"分":"数 ♡","记":"录 ♡","挑":"战 ♡","闯":"关 ♡","关":"卡 系 ♡",
-"模":"式 ♡","简":"单 ♡","困":"难 困 ♡","容":"易 ♡","努":"力 ♡",
-"加":"油 ♡","坚":"持 ♡","勇":"敢 士 ♡","聪":"明 ♡","伶":"俐 ♡",
-"机":"智 场 ♡","幽":"默 ♡","风":"趣 ♡","可":"爱 靠 以 ♡","诚":"实 ♡",
-"善":"良 ♡","暖":"暖 ♡","阳":"光 ♡","青":"春 ♡","春":"天 节 ♡",
-"活":"力 ♡","元":"气 旦 ♡","满":"满 ♡","冲":"鸭 ♡","奥":"利给 ♡",
-"给":"力 ♡","厉":"害 ♡","牛":"牛 奶 ♡","棒":"棒 糖 ♡","出":"色 ♡",
-"精":"彩 灵 ♡","完":"美 ♡","无":"敌 ♡","超":"级 ♡","特":"别 ♡",
-"非":"常 ♡","十":"分 全 ♡","最":"最 ♡","我":"们 ♡","你":"们 好 ♡",
-"他":"们 ♡","她":"们 ♡","自":"己 ♡","孩":"子 ♡","男":"人 生 孩 ♡",
-"姑":"娘 ♡","医":"生 ♡","护":"士 ♡","警":"察 ♡","司":"机 ♡","厨":"师 ♡",
-"观":"众 ♡","读":"者 ♡","作":"者 业 家 ♡","画":"家 ♡","诗":"人 ♡",
-"教":"室 师 节 ♡","走":"廊 ♡","楼":"梯 ♡","天":"台 使 天 鹅 ♡",
-"考":"试 ♡","作":"者 业 家 ♡","课":"本 ♡","书":"包 ♡","铅":"笔 ♡",
-"橡":"皮 ♡","尺":"子 ♡","桌":"子 ♡","椅":"子 ♡","黑":"板 熊 ♡",
-"窗":"户 ♡","操":"场 ♡","花":"花 朵 园 生 ♡","喷":"泉 ♡","雕":"像 ♡",
-"旗":"帜 ♡","校":"服 园 ♡","领":"带 ♡","蝴":"蝶结 蝶 ♡","蝶":"结 蝶 ♡",
-"发":"卡 ♡","耳":"环 ♡","项":"链 ♡","手":"链 套 ♡","戒":"指 ♡",
-"眼":"镜 ♡","墨":"镜 ♡","帽":"子 ♡","围":"巾 ♡","袜":"子 ♡","鞋":"子 ♡",
-"裙":"子 ♡","衬":"衫 ♡","外":"婆 公 套 ♡","毛":"衣 ♡","牛":"牛 奶 仔裤 ♡",
-"运":"动 鞋 ♡","珍":"珠 ♡","布":"丁 ♡","果":"冻 果 ♡","蛋":"糕 ♡",
-"面":"包 ♡","可":"爱 乐 靠 以 ♡","雪":"雪 花 球 山 碧 ♡","芬":"达 ♡",
-"橙":"汁 ♡","苹":"果 ♡","香":"蕉 香 果 ♡","葡":"萄 ♡","西":"瓜 ♡",
-"瓜":"子 ♡","芒":"果 ♡","菠":"萝 ♡","梨":"子 ♡","樱":"花 桃 樱 ♡",
-"蓝":"莓 ♡","树":"莓 懒 ♡","桑":"葚 ♡","杨":"梅 ♡","荔":"枝 ♡",
-"龙":"眼 猫 卷风 ♡","榴":"莲 ♡","山":"竹 谷 ♡","火":"龙果 山 虫 ♡",
-"猕":"猴桃 ♡","猴":"桃 子 ♡","椰":"子 ♡","柠":"檬 ♡","青":"纯 春 柠 ♡",
-"百":"香果 事可乐 ♡","无":"敌 花果 ♡","石":"榴 ♡","柿":"子 ♡","枣":"子 ♡",
-"栗":"子 ♡","核":"桃 ♡","花":"花 朵 园 生 ♡","杏":"仁 ♡","腰":"果 ♡",
-"开":"心 果 ♡","松":"子 鼠 ♡","榛":"子 ♡","棒":"棒 糖 ♡","棉":"花糖 ♡",
-"冰":"淇淋 晶 川 ♡","淇":"淋 ♡","蜂":"蜜 蜂 ♡","巧":"克力 巧 ♡",
-"猫":"咪 猫 头鹰 ♡","狗":"狗 ♡","狮":"子 ♡","老":"师 婆 公 虎 ♡",
-"豹":"子 ♡","狼":"狗 ♡","狐":"狸 ♡","猴":"子 桃 ♡","大":"师 神 佬 家 宝贝 象 ♡",
-"长":"大 颈鹿 ♡","颈":"鹿 ♡","斑":"马 ♡","河":"马 流 ♡","犀":"牛 ♡",
-"袋":"鼠 ♡","考":"拉 试 ♡","树":"莓 懒 ♡","刺":"猬 ♡","松":"子 鼠 ♡",
-"仓":"鼠 ♡","龙":"眼 猫 卷风 ♡","水":"獭 母 ♡","海":"獭 豹 狮 豚 星 洋 啸 峡 湾 鸥 ♡",
-"鲸":"鱼 ♡","鲨":"鱼 ♡","章":"鱼 ♡","贝":"贝 壳 ♡","珊":"瑚 ♡",
-"蝴":"蝶结 蝶 ♡","蜜":"桃 糖 蜜 蜂 ♡","蜻":"蜓 ♡","萤":"火虫 ♡",
-"瓢":"虫 ♡","甲":"虫 ♡","蚂":"蚁 ♡","蜘":"蛛 ♡","蚊":"子 ♡","苍":"蝇 ♡",
-"蟑":"螂 ♡","老":"师 婆 公 鼠 虎 ♡","蝙":"蝠 ♡","猫":"咪 猫 头鹰 ♡",
-"鹦":"鹉 ♡","孔":"雀 ♡","天":"台 使 天 鹅 ♡","鸭":"子 ♡","鸽":"子 ♡",
-"麻":"雀 麻 ♡","乌":"鸦 ♡","喜":"欢 雀 悲 ♡","燕":"子 ♡","企":"鹅 ♡",
-"北":"极熊 ♡","棕":"熊 ♡","黑":"莓 板 熊 ♡","灰":"熊 ♡","白":"熊 事可乐 ♡",
-"太":"阳 ♡","月":"亮 光 月 ♡","云":"云 朵 ♡","彩":"虹 ♡","雨":"滴 ♡",
-"雪":"雪 花 球 山 碧 ♡","冰":"淇淋 晶 川 ♡","霜":"花 ♡","露":"珠 ♡",
-"雾":"气 ♡","闪":"亮 电 ♡","雷":"声 ♡","暴":"风 雨 雪 ♡","台":"风 ♡",
-"龙":"眼 猫 卷风 ♡","地":"震 ♡","海":"獭 豹 狮 豚 星 洋 啸 峡 湾 鸥 ♡",
-"火":"龙果 山 虫 ♡","森":"林 ♡","草":"莓 草 原 ♡","沙":"漠 ♡",
-"海":"獭 豹 狮 豚 星 洋 啸 峡 湾 鸥 ♡","湖":"泊 ♡","河":"马 流 ♡",
-"瀑":"布 ♡","溪":"流 ♡","泉":"水 ♡","温":"柔 暖 馨 泉 ♡","冰":"淇淋 晶 川 ♡",
-"雪":"雪 花 球 山 碧 ♡","高":"手 兴 贵 原 ♡","盆":"地 ♡","平":"安 原 ♡",
-"丘":"陵 ♡","山":"竹 谷 ♡","峡":"谷 ♡","悬":"崖 ♡","洞":"穴 ♡",
-"岛":"屿 ♡","半":"岛 ♡","海":"獭 豹 狮 豚 星 洋 啸 峡 湾 鸥 ♡",
-"港":"口 ♡","码":"头 ♡","灯":"塔 ♡","桥":"梁 ♡","隧":"道 ♡",
-"公":"主 公主 路 ♡","铁":"路 ♡","机":"智 场 ♡","车":"站 ♡",
-"想":"你 念 ♡","念":"你 ♡","梦":"梦 幻 想 你 ♡","吻":"你 ♡","抱":"抱 ♡",
-"亲":"亲 节 ♡","摸":"摸头 ♡","捏":"捏脸 ♡","戳":"戳脸 ♡","揉":"揉头 ♡",
-"拍":"拍肩 ♡","握":"握手 ♡","拉":"手 ♡","勾":"勾手 ♡","比":"心心 ♡",
-"送":"花花 糖糖 ♡","生":"日 活 ♡","日":"快乐 ♡","新":"手 年 ♡",
-"年":"快乐 ♡","圣":"诞快乐 ♡","情":"人节 ♡","七":"夕 星高照 ♡",
-"中":"秋 ♡","端":"午 ♡","春":"天 节 ♡","元":"气 旦 ♡","国":"庆 ♡",
-"劳":"动节 ♡","儿":"童节 ♡","教":"室 师 节 ♡","母":"亲节 ♡","父":"亲节 ♡",
-"毕":"业 ♡","考":"拉 试 ♡","工":"作顺利 ♡","生":"日 活 ♡","愉":"快 ♡",
-"身":"体健康 ♡","健":"康 ♡","万":"事如意 ♡","如":"意 ♡","心":"心 动 愿 想事成 ♡",
-"梦":"梦 幻 想 你 想成真 ♡","马":"马 到成功 ♡","一":"起 帆风顺 ♡",
-"三":"羊开泰 ♡","四":"季平安 ♡","五":"福临门 ♡","六":"六大顺 ♡",
-"七":"夕 星高照 ♡","八":"方来财 ♡","九":"九同心 ♡","十":"分 全十美 ♡",
-"百":"香果 事可乐 ♡","知":"道 ♡","明":"星 天 白 ♡","懂":"了 ♡",
-"好":"的 ♡","可":"爱 乐 靠 以 ♡","没":"问题 关系 ♡","谢":"谢 ♡",
-"不":"客气 起 ♡","对":"不起 ♡","没":"问题 关系 ♡","请":"进 坐 喝茶 吃饭 看 听 说 问 帮我 ♡",
-"帮":"我 帮我 ♡","救":"救我 ♡","等":"等我 ♡","陪":"陪我 ♡","跟":"鞋 我来 我走 ♡",
-"一":"起 帆风顺 ♡","起":"去 玩 吃 喝 睡 醒 笑 哭 闹 疯 傻 萌 甜 爱 梦 飞 跑 跳 唱 舞 ♡",
-"子":"涵 萱 怡 欣 妍 诺 墨 轩 睿 豪 杰 明 ♡","梓":"涵 萱 怡 欣 妍 诺 墨 轩 睿 豪 杰 明 ♡",
-"紫":"涵 萱 怡 欣 妍 诺 墨 轩 睿 豪 杰 明 ♡","欣":"怡 ♡","妍":"希 ♡",
-"若":"曦 ♡","曦":"月 晨 ♡","星":"星 月 辰 光 ♡","晨":"星 曦 晓 ♡",
-"晓":"晨 雪 月 星 云 梦 花 糖 蜜 桃 樱 ♡","爱":"你 心 宝宝 爱 心 ♡",
-"心":"心 动 愿 想事成 ♡","花":"花 朵 园 生 ♡","糖":"糖 果 ♡",
-"蜜":"桃 糖 蜜 蜂 ♡","桃":"桃 子 花 ♡","樱":"花 桃 樱 ♡","草":"莓 草 原 ♡",
-"奶":"茶 糖 油 奶 ♡","咖":"啡 ♡","巧":"克力 巧 ♡","思":"想 ♡",
-"想":"你 念 ♡","恋":"爱 ♡","羡":"慕 ♡","嫉":"妒 ♡","恨":"怨 ♡",
-"怒":"气 ♡","哀":"乐 ♡","喜":"欢 雀 悲 ♡","恐":"惊 ♡","慌":"忙 ♡",
-"乱":"乱 ♡","累":"累 ♡","困":"难 困 ♡","饿":"饿 ♡","渴":"渴 ♡",
-"冷":"冷 ♡","热":"热 ♡","暖":"暖 ♡","凉":"凉 ♡","爽":"爽 ♡",
-"舒":"服 ♡","疼":"痛 ♡","痒":"痒 ♡","麻":"雀 麻 ♡","酸":"酸 ♡",
-"甜":"甜 心 蜜 ♡","苦":"苦 ♡","辣":"辣 ♡","咸":"咸 ♡","香":"蕉 香 果 ♡",
-"臭":"臭 ♡","美":"丽 美 ♡","丑":"丑 ♡","帅":"气 ♡","酷":"酷 ♡",
-"萌":"萌 哒 ♡","呆":"呆 ♡","傻":"傻 ♡","笨":"笨 ♡","聪":"明 ♡",
-"伶":"俐 ♡","乖":"乖 ♡","巧":"克力 巧 ♡","皮":"皮 ♡","捣":"蛋 ♡",
-"鬼":"鬼 ♡","精":"彩 灵 ♡","怪":"怪 ♡","兽":"兽 ♡","妖":"精 ♡",
-"魔":"女 ♡","仙":"女 仙女 ♡","神":"神 ♡","佛":"佛 ♡","菩":"萨 ♡",
-"天":"台 使 天 鹅 ♡","恶":"魔 ♡","王":"子 者 王 ♡","公":"主 公主 路 ♡",
-"女":"王 孩 生 ♡","骑":"士 ♡","勇":"敢 士 ♡","英":"雄 ♡","豪":"杰 ♡",
-"侠":"客 ♡","剑":"客 ♡","刀":"客 ♡"
-};
-var KB_HOT=["宝宝","妈咪","胖胖","可爱","小可爱","萌萌","甜甜","糖糖",
-"蜜蜜","桃桃","樱樱","雪雪","云云","梦梦","星星","月月","花花","贝贝",
-"猫咪","兔子","熊猫","甜心","宝贝","仙女","公主","王子","♡","☆","✿","♥"];
-var KB_SYMBOLS=["♡","☆","✿","♥","·","-","_","!","?","~","*","+"];
-/* nickname/name characters first within a syllable, then
-   everyday frequency, then dictionary order */
-var KB_BOOST="宝宝贝妈咪胖爸八可爱小仙女公主王子猫兔熊甜心萌糖蜜桃樱雪云梦星月花诗画歌舞乐欢喜笑美妹梅草莓奶茶卡咖巧克力布丁果冻蛋糕珍珠棉花棒棒糖冰淇淋奶油蜂蜜柠檬葡萄西瓜芒果菠萝荔枝龙眼榴莲山竹椰子柿子枣栗核桃花生瓜子杏仁腰果松子榛子子涵梓欣怡妍娜琳玲慧敏静雅婷晨曦诺言语诗画歌舞乐欢喜笑抱亲吻思念恋慕羡姐妹哥哥弟弟爸爸妈妈爷爷奶奶外婆外公阿姨叔叔老师同学朋友闺蜜死党粉丝应援爱豆偶像明星歌手舞者演员主唱队长忙内门面主舞软萌清纯优雅高贵华丽闪亮耀眼璀璨梦幻浪漫温馨幸福快乐开心高兴愉快兴奋激动感动惊喜幸运吉祥如意平安健康顺利成功胜利冠军王者大师高手大神大佬萌新新手玩家游戏排行榜榜单分数记录挑战闯关关卡模式简单困难容易努力加油坚持勇敢聪明伶俐机智幽默风趣可靠诚实善良温暖阳光青春活力元气满满厉害优秀出色精彩完美无敌超级张王李赵刘陈杨黄周吴徐孙胡朱高林何郭马罗梁宋郑谢韩唐冯于董萧程曹袁邓许傅沈曾彭吕苏卢蒋蔡贾丁魏薛叶阎余潘杜戴夏钟汪田任姜范方石姚谭廖邹熊金陆郝孔白崔康毛邱秦江史顾侯邵孟龙万段雷钱汤尹黎易常武莫贺赖龚文天地人和风雨雷电冰霜露雾虹霞光影声色香味";
-var KB_PRIORITY="的一是在不了有和人这中大为上个国我以要他时来用们生到作地于出就分对成会可主发年动同工也能下过子说产种面而方后多定行学法所民得经十三之进着等部度家电力里如水化高自二理起小物现实加量都两体制机当使点从业本去把性好应开它合还因由其些然前外天政四日那社义事平形相全表间样与关各重新线内数正心反你明看原又么利比或但质气第向道命此变条只没结解问意建月公无系军很情者最立代想已通并提直题党程展五果料象员革位入常文总次品式活设及管特件长求老头基资边流路级少图山统接知较将组见计别她手角期根论运农指几九区强放决西被干做必战先回则任取据处队南给色光门即保治北造百规热领七海口东导器压志世金增争济阶油思术极交受联什认六共权收证改清己美再采转更单风切打白教速花带安场身车例真务具万每目至达走积示议声报斗完类八离华名确才科张信马节话米整空元况今集温传土许步群广石记需段研界拉林律叫且究观越织装影算低持音众书布复容儿须际商非验连断深难近矿千周委素技备半办青省列习响约支般史感劳便团往酸历市克何除消构府称太准精值号率族维划选标写存候毛亲快效斯院查江型眼王按格养易置派层片始却专状育厂京识适属圆包火住调满县局照参红细引听该铁价严龙飞妈爸姐妹哥哥弟弟爷奶叔阿姨老师学生朋友同学孩子宝宝女人男人女生男生女孩男孩姑娘王子公主女王骑士天使精灵少女少年爱喜欢想念梦心笑哭抱亲吻甜蜜幸福快乐开心漂亮美丽帅气温柔可爱萌软香臭美丑胖瘦高矮长短大小多少上下左右前后里外中间旁边附近远近高低深浅宽窄厚薄轻重快慢早晚迟早先后始终开始结束完成成功失败胜利冠军第一王者大师高手大神大佬萌新新手玩家游戏排行榜榜单分数记录挑战闯关关卡模式简单困难容易努力加油坚持勇敢聪明伶俐机智幽默风趣可靠诚实善良温暖阳光青春活力元气满满厉害优秀出色精彩完美无敌超级特别非常十分极其最更还也都就才又再很太真好子涵梓欣怡妍娜琳玲慧敏静雅婷晨曦诺言语诗画歌舞乐欢喜笑思想念恋慕羡慕嫉妒恨怨怒哀乐喜悲恐惊慌忙乱累困饿渴冷热暖凉爽舒服疼痛痒麻酸甜苦辣咸香臭美丑帅酷萌呆傻笨聪明伶俐乖巧皮捣蛋鬼精灵怪兽妖魔仙神佛菩萨天使恶魔王子公主女王骑士勇士英雄豪杰侠客剑客刀客";
-function kbRankMap(str){
-  var map={};
-  Array.from(str).forEach(function(ch,i){
-    if(map[ch]===undefined)map[ch]=i;
-  });
-  return map;
-}
-var KB_BOOST_RANK=kbRankMap(KB_BOOST);
-var KB_PRIORITY_RANK=kbRankMap(KB_PRIORITY);
-function kbCharRank(ch,dictIdx){
-  var rank=5000+dictIdx;
-  var p=KB_PRIORITY_RANK[ch];
-  if(p!==undefined&&p<rank)rank=p;
-  var b=KB_BOOST_RANK[ch];
-  if(b!==undefined&&b+15<rank)rank=b+15;
-  return rank;
-}
-/* ü syllables also reachable with u (nu -> 女, lue -> 略) */
-var PINYIN_ALIAS={};
-Object.keys(PINYIN).forEach(function(k){
-  if(k.indexOf("v")<0)return;
-  var a=k.replace("ve","ue").replace("v","u");
-  if(a!==k)PINYIN_ALIAS[a]=(PINYIN_ALIAS[a]||"")+PINYIN[k];
-});
-function sylChars(syl){
-  var base=PINYIN[syl]||"", alias=PINYIN_ALIAS[syl]||"", out=base;
-  for(var i=0;i<alias.length;i++)
-    if(out.indexOf(alias[i])<0)out+=alias[i];
-  return out;
-}
-function isSyl(syl){ return !!(PINYIN[syl]||PINYIN_ALIAS[syl]); }
-var kbOpen=false, kbMode="cn", kbScript="simp", kbCaps=false;
-var kbComp="", kbPage=0, kbCands=[], kbExpanded=false, kbCandKind="";
-function kbNameChars(){ return Array.from($("rankName").value); }
-function kbSetName(chars){
-  var input=$("rankName");
-  input.value=chars.slice(0,24).join("");
-  input.scrollLeft=input.scrollWidth;
-}
-function kbAppend(text){
-  var chars=kbNameChars();
-  Array.from(text).forEach(function(c){
-    if(chars.length<24)chars.push(c);
-  });
-  if(chars.length>=24)$("rankFormMsg").textContent="名字最多 24 个字哦 ♡";
-  kbSetName(chars);
-}
-/* fuzzy sound: 平翘舌 zh/z ch/c sh/s, n/l, f/h, and
-   前后鼻音 an/ang en/eng in/ing ian/iang uan/uang ong/on */
-function kbFuzzyNorm(syl){
-  return syl.replace(/^zh/,"z").replace(/^ch/,"c").replace(/^sh/,"s")
-    .replace(/^l/,"n").replace(/^h/,"f")
-    .replace(/uang$/,"uan").replace(/iang$/,"ian")
-    .replace(/ang$/,"an").replace(/eng$/,"en").replace(/ing$/,"in")
-    .replace(/ong$/,"on").replace(/v/g,"u");
-}
-var KB_FUZZY_SYLS={};
-Object.keys(PINYIN).concat(Object.keys(PINYIN_ALIAS)).forEach(function(k){
-  var n=kbFuzzyNorm(k);
-  (KB_FUZZY_SYLS[n]=KB_FUZZY_SYLS[n]||[]).push(k);
-});
-function kbFuzzyVariants(syl){
-  var list=KB_FUZZY_SYLS[kbFuzzyNorm(syl)]||[];
-  return list.filter(function(k){ return k!==syl; });
-}
-var kbSegCache={};
-function kbCanSegment(rest){
-  if(!rest)return true;
-  if(kbSegCache[rest]!==undefined)return kbSegCache[rest];
-  var ok=false;
-  for(var len=Math.min(6,rest.length);len>=1&&!ok;len--){
-    var syl=rest.slice(0,len);
-    if((isSyl(syl)||kbFuzzyVariants(syl).length)&&
-       kbCanSegment(rest.slice(len)))ok=true;
-  }
-  /* a trailing partial syllable is fine (still typing it) */
-  if(!ok)ok=Object.keys(PINYIN).some(function(k){
-    return k.length>rest.length&&k.indexOf(rest)===0;
-  });
-  if(Object.keys(kbSegCache).length>600)kbSegCache={};
-  kbSegCache[rest]=ok;
-  return ok;
-}
-function kbRestOk(rest){
-  if(!rest)return true;
-  if(kbCanSegment(rest))return true;
-  if(rest.length<2)return false;
-  return KB_WORDS.some(function(w){
-    return w.init===rest||w.init.indexOf(rest)===0||
-      w.full.indexOf(rest)===0||rest.indexOf(w.init)===0;
-  });
-}
-function kbSortedChars(syl){
-  return Array.from(sylChars(syl)).map(function(ch,i){
-    return {ch:ch,rank:kbCharRank(ch,i),i:i};
-  }).sort(function(a,b){ return a.rank-b.rank||a.i-b.i; })
-    .map(function(x){ return x.ch; });
-}
-function kbTrad(text){
-  if(kbScript!=="trad")return text;
-  return Array.from(text).map(function(ch){
-    var t=S2T[ch];
-    return t?Array.from(t)[0]:ch;
-  }).join("");
-}
-/* match one word against the composing pinyin: full syllables,
-   initials （简拼 bb/mm/pp/ka), mixed (baob/kea), fuzzy sounds
-   (panpan -> 胖胖), or a still-unfinished word (bao -> 宝宝) */
-function kbMatchWord(word,comp){
-  var best=null;
-  function consider(consume,tier,fullSyls,initSyls){
-    if(consume<=0)return;
-    /* a fuzzy syllable plus an initial (tang -> 糖果 via
-       tan+g) is not a real completion: demote it */
-    if(tier===2&&initSyls>0)tier=4;
-    var cand={consume:consume,tier:tier,fullSyls:fullSyls};
-    if(!best||cand.tier<best.tier||
-       (cand.tier===best.tier&&cand.consume>best.consume))best=cand;
-  }
-  function rec(wi,pos,kind,fullSyls,initSyls){
-    if(pos===comp.length){
-      if(wi===word.syls.length)consider(pos,kind,fullSyls,initSyls);
-      else consider(pos,3+kind,fullSyls,initSyls); /* unfinished */
-      return;
-    }
-    if(wi===word.syls.length){
-      /* a word in the middle of continuous pinyin: every
-         syllable typed in full (exact/fuzzy), or pure 简拼
-         followed by more 简拼 / a word's pinyin */
-      var rest2=comp.slice(pos);
-      if(initSyls===0){
-        if(kbRestOk(rest2))consider(pos,kind,fullSyls,initSyls);
-      }else if(fullSyls===0&&pos===word.syls.length&&
-               rest2.length>=2&&KB_WORDS.some(function(w){
-                 return w.init===rest2||
-                   w.init.indexOf(rest2)===0||
-                   w.full.indexOf(rest2)===0||
-                   (w.init.length>=2&&rest2.indexOf(w.init)===0&&
-                    !kbCanSegment(rest2));
-               })){
-        consider(pos,kind,fullSyls,initSyls);
-      }
-      return;
-    }
-    var syl=word.syls[wi], rest=comp.slice(pos);
-    if(rest.indexOf(syl)===0)
-      rec(wi+1,pos+syl.length,kind,fullSyls+1,initSyls);
-    for(var len=2;len<=6&&len<=rest.length;len++){
-      var chunk=rest.slice(0,len);
-      if(chunk!==syl&&isSyl(chunk)&&
-         kbFuzzyNorm(chunk)===kbFuzzyNorm(syl))
-        rec(wi+1,pos+len,Math.max(kind,2),fullSyls+1,initSyls);
-    }
-    if(comp[pos]===syl[0])
-      rec(wi+1,pos+1,Math.max(kind,1),fullSyls,initSyls+1);
-    if(syl.indexOf(rest)===0&&(comp.length>=2||pos>0))
-      consider(comp.length,3+kind,fullSyls,initSyls);
-  }
-  rec(0,0,0,0,0);
-  return best;
-}
-function kbComputeCands(){
-  kbCands=[]; kbCandKind="";
-  if(kbMode!=="cn")return;
-  var seen={};
-  function push(text,consume,score,kind){
-    if(!text||kbCands.length>=220)return;
-    var out=kbTrad(text);
-    var key=out;
-    if(seen[key]!==undefined){
-      var old=kbCands[seen[key]];
-      if(score<old.score||(score===old.score&&consume>old.consume)){
-        old.consume=consume; old.score=score; old.kind=kind;
-      }
-      return;
-    }
-    seen[key]=kbCands.length;
-    kbCands.push({ch:out,consume:consume,score:score,kind:kind||"char"});
-  }
-  if(!kbComp){
-    /* 联想： suggestions from the last characters typed;
-       an empty name gets the hot nickname words instead */
-    var name=kbNameChars();
-    var sugg=[];
-    if(name.length){
-      var tail2=name.slice(-2).join(""), tail1=name[name.length-1];
-      [KB_ASSOC[tail2],KB_ASSOC[tail1]].forEach(function(s){
-        if(s)s.split(" ").forEach(function(w){
-          if(w&&sugg.indexOf(w)<0)sugg.push(w);
-        });
-      });
-    }
-    if(sugg.length){
-      kbCandKind="联想";
-      sugg.forEach(function(w,i){ push(w,0,i*10,"assoc"); });
-    }else if(!name.length){
-      kbCandKind="常用";
-      KB_HOT.forEach(function(w,i){ push(w,0,i*10,"hot"); });
-    }else{
-      kbCandKind="符号";
-      KB_SYMBOLS.forEach(function(w,i){ push(w,0,i*10,"symbol"); });
-    }
-    kbCands.sort(function(a,b){ return a.score-b.score; });
-    return;
-  }
-  kbCandKind="";
-  var comp=kbComp;
-  /* whole-word candidates first when the pinyin completes a
-     word (exact, 简拼， mixed or fuzzy); an unfinished word
-     sits right after the first single character */
-  if(comp.length>=2){
-    var first=comp[0], wordCands=[];
-    KB_WORDS.forEach(function(word){
-      var head=word.syls[0][0];
-      if(head!==first&&kbFuzzyNorm(head)!==kbFuzzyNorm(first))return;
-      var m=kbMatchWord(word,comp);
-      if(!m)return;
-      var score;
-      if(m.tier<=2){
-        score=m.tier*100+word.order*0.01;
-        if(m.consume<comp.length)score+=40;
-        /* xin is 心 first; 犀牛 (xi+n) waits behind the
-           exact-syllable characters */
-        if(m.tier===1&&isSyl(comp)&&KB_HOT.indexOf(word.word)<0)
-          score=1035+word.order*0.01;
-        if(m.tier<=2&&(comp==="zh"||comp==="ch"||comp==="sh"))
-          score=1090+word.order*0.01;
-      }else if(m.fullSyls>0){
-        score=1015+(m.tier-3)*15+word.order*0.01;
-        if(word.syls.length===2&&word.syls[0]===word.syls[1])
-          score-=5; /* 叠词昵称靠前： bao -> 宝宝/抱抱 */
-      }else if(word.init.indexOf(comp)===0){
-        score=(comp==="zh"||comp==="ch"||comp==="sh"?1090:300)
-          +word.order*0.01;
-      }else{
-        score=1215+word.order*0.01;
-      }
-      wordCands.push({word:word,m:m,score:score});
-    });
-    wordCands.sort(function(a,b){ return a.score-b.score; });
-    var unfinished=0;
-    wordCands.forEach(function(item){
-      if(item.m.tier>=3&&++unfinished>4)return;
-      push(item.word.word,item.m.consume,item.score,"word");
-    });
-  }
-  /* single characters: exact syllable splits, longest first,
-     common / nickname characters ahead of rare ones */
-  var exactWhole=false;
-  for(var len=Math.min(6,comp.length);len>=1;len--){
-    var syl=comp.slice(0,len), rest=comp.slice(len);
-    if(!kbCanSegment(rest))continue;
-    if(isSyl(syl)){
-      if(len===comp.length)exactWhole=true;
-      kbSortedChars(syl).forEach(function(ch,i){
-        var score=len===comp.length?1000+i*10
-          :2000+(6-len)*100+i*10;
-        push(ch,len,score,"char");
-      });
-    }
-    /* fuzzy-sound syllables, boosted characters interleaved
-       near the front so 胖/张 show without paging */
-    kbFuzzyVariants(syl).forEach(function(variant){
-      kbSortedChars(variant).slice(0,14).forEach(function(ch,i){
-        var boosted=KB_BOOST_RANK[ch]!==undefined;
-        var score=len===comp.length
-          ?(boosted?1025+i*5:1600+i*10)
-          :2600+(6-len)*100+i*10;
-        push(ch,len,score,"fuzzy");
-      });
-    });
-  }
-  /* still typing a syllable: characters from syllables it
-     could become, ranked across all of them （打 b 就见宝/爸/白） */
-  var prefixKeys=Object.keys(PINYIN).concat(Object.keys(PINYIN_ALIAS))
-    .filter(function(k){
-      return k.length>comp.length&&k.indexOf(comp)===0;
-    });
-  if(prefixKeys.length&&comp.length<=6){
-    var pool=[];
-    prefixKeys.forEach(function(k){
-      kbSortedChars(k).slice(0,6).forEach(function(ch){
-        pool.push({ch:ch,rank:kbCharRank(ch,99)});
-      });
-    });
-    pool.sort(function(a,b){ return a.rank-b.rank; });
-    var added=0, poolSeen={};
-    pool.forEach(function(item){
-      if(poolSeen[item.ch]||added>=48)return;
-      poolSeen[item.ch]=1; added++;
-      var boosted=KB_BOOST_RANK[item.ch]!==undefined;
-      var score=exactWhole
-        ?(boosted?1085+added*10:1800+added*10)
-        :1000+added*10;
-      push(item.ch,comp.length,score,"prefix");
-    });
-  }
-  kbCands.sort(function(a,b){
-    return a.score-b.score||b.consume-a.consume;
-  });
-  kbCands=kbCands.slice(0,160);
-}
-function kbPick(cand){
-  if(!cand)return;
-  /* continuous input: the name accumulates, only the consumed
-     pinyin leaves the composition, the keyboard stays open and
-     the next candidates （剩余拼音 or 联想） appear at once */
-  kbAppend(cand.ch);
-  if(cand.consume>0)kbComp=kbComp.slice(cand.consume);
-  kbPage=0; kbExpanded=false;
-  haptic(10);
-  renderKb();
-}
-function kbCommitAll(){
-  /* 确认 / 数字 / 切英文： commit every remaining syllable or
-     word, never just the first character */
-  var guard=0;
-  while(kbMode==="cn"&&kbComp&&guard++<32){
-    kbComputeCands();
-    var first=kbCands[0];
-    if(!first||first.consume<=0){ kbComp=""; break; }
-    kbAppend(first.ch);
-    kbComp=kbComp.slice(first.consume);
-  }
-  kbPage=0; kbExpanded=false;
-}
-function kbDelete(){
-  if(kbComp){ kbComp=kbComp.slice(0,-1); kbPage=0; }
-  else{
-    var chars=kbNameChars();
-    chars.pop();
-    kbSetName(chars);
-    kbPage=0;
-  }
-  renderKb();
-}
-function kbLetter(letter){
-  if(kbMode==="en"){
-    kbAppend(kbCaps?letter.toUpperCase():letter);
-  }else if(kbComp.length<24){
-    kbComp+=letter; kbPage=0;
-  }
-  haptic(5);
-  renderKb();
-}
-function kbDigit(d){
-  kbCommitAll();
-  kbAppend(d);
-  haptic(5);
-  renderKb();
-}
-function kbSpace(){
-  kbComputeCands();
-  if(kbMode==="cn"&&kbComp&&kbCands.length&&kbCands[0].consume>0){
-    kbPick(kbCands[0]); return;
-  }
-  kbComp="";
-  var chars=kbNameChars();
-  if(chars.length&&chars[chars.length-1]!==" ")kbAppend(" ");
-  renderKb();
-}
-function kbConfirm(){
-  /* finish typing only: commit any composing pinyin, fold the
-     keyboard away, leave the name in the input box. 上榜 is the
-     player's own next tap — never auto-submit from here. */
-  kbCommitAll();
-  kbPage=0;
-  closeMiniKb();
-  var input=$("rankName");
-  input.scrollLeft=input.scrollWidth;
-  var has=input.value.trim().length>0;
-  $("rankFormMsg").textContent=has
-    ?"名字填好啦，点「上榜」提交 ♡"
-    :"先填个名字，再点「上榜」哦 ♡";
-  $("rankSubmitBtn").classList.toggle("ready",has);
-  haptic(10);
-}
-var kbEls={};
-function kbPressFx(el){
-  el.classList.add("pressed");
-  setTimeout(function(){ el.classList.remove("pressed"); },130);
-}
-function kbMakeKey(label,cls,fn,aria){
-  var b=document.createElement("button");
-  b.type="button"; b.className="kb-key "+(cls||"");
-  b.textContent=label; b.tabIndex=-1;
-  if(aria)b.setAttribute("aria-label",aria);
-  b.addEventListener("pointerdown",function(ev){
-    ev.preventDefault(); kbPressFx(b); fn();
-  });
-  return b;
-}
-function kbCandButton(cand,isFirst){
-  var b=document.createElement("button");
-  var len=Array.from(cand.ch).length;
-  b.type="button";
-  b.className="kb-cand"+(len>1?" word":"")+(len>2?" long":"")+
-    (isFirst?" first":"");
-  b.tabIndex=-1;
-  b.textContent=cand.ch;
-  b.setAttribute("aria-label","选 "+cand.ch);
-  b.addEventListener("pointerdown",function(ev){
-    ev.preventDefault(); kbPressFx(b); kbPick(cand);
-  });
-  return b;
-}
-/* pack candidates into pages by real pixel width so the row
-   is actually full: chip widths below match the .kb-cand CSS
-   (36px single, ~48px two-char word, gap 4px included) */
-function kbPages(){
-  var kb=$("miniKb");
-  var width=kb&&kb.clientWidth?kb.clientWidth:600;
-  /* keyboard padding + three 32px page buttons + gaps;
-     the 常用/联想/符号 label takes about 27px more */
-  var capacity=width-140-(kbCandKind?27:0);
-  capacity=Math.max(150,capacity);
-  var pages=[], page=[], used=0;
-  kbCands.forEach(function(cand){
-    var len=Array.from(cand.ch).length;
-    var w=len<=1?40:len===2?52:len===3?65:80;
-    if(page.length&&used+w>capacity+4){
-      pages.push(page); page=[]; used=0;
-    }
-    page.push(cand); used+=w;
-  });
-  if(page.length||!pages.length)pages.push(page);
-  return pages;
-}
-function buildMiniKb(){
-  var kb=$("miniKb");
-  kb.innerHTML="";
-  kbEls.preview=document.createElement("div");
-  kbEls.preview.className="kb-preview";
-  kbEls.preview.setAttribute("aria-label","已输入的名字");
-  kbEls.prevName=document.createElement("span");
-  kbEls.prevName.className="kb-prev-name";
-  kbEls.prevComp=document.createElement("span");
-  kbEls.prevComp.className="kb-prev-comp";
-  var cursor=document.createElement("span");
-  cursor.className="kb-prev-cursor";
-  cursor.textContent="|";
-  kbEls.clear=document.createElement("button");
-  kbEls.clear.type="button"; kbEls.clear.className="kb-clear";
-  kbEls.clear.textContent="清空"; kbEls.clear.tabIndex=-1;
-  kbEls.clear.setAttribute("aria-label","清空名字重新打");
-  kbEls.clear.addEventListener("pointerdown",function(ev){
-    ev.preventDefault(); kbPressFx(kbEls.clear);
-    kbSetName([]); kbComp=""; kbPage=0; kbExpanded=false;
-    $("rankFormMsg").textContent="";
-    renderKb();
-  });
-  kbEls.preview.appendChild(kbEls.prevName);
-  kbEls.preview.appendChild(kbEls.prevComp);
-  kbEls.preview.appendChild(cursor);
-  kbEls.preview.appendChild(kbEls.clear);
-  /* expanded candidate grid floats above the keyboard so the
-     keys never move under the player's fingers */
-  kbEls.expanded=document.createElement("div");
-  kbEls.expanded.className="kb-expanded";
-  kbEls.expanded.hidden=true;
-  kbEls.expanded.setAttribute("aria-label","全部候选字");
-  var bar=document.createElement("div");
-  bar.className="kb-candbar";
-  kbEls.label=document.createElement("span");
-  kbEls.label.className="kb-label";
-  kbEls.cands=document.createElement("div");
-  kbEls.cands.className="kb-cands";
-  kbEls.prev=document.createElement("button");
-  kbEls.prev.type="button"; kbEls.prev.className="kb-page";
-  kbEls.prev.textContent="‹"; kbEls.prev.tabIndex=-1;
-  kbEls.prev.setAttribute("aria-label","上一页候选字");
-  kbEls.prev.addEventListener("pointerdown",function(ev){
-    ev.preventDefault(); kbPressFx(kbEls.prev);
-    if(kbPage>0){ kbPage--; renderKb(); }
-  });
-  kbEls.next=document.createElement("button");
-  kbEls.next.type="button"; kbEls.next.className="kb-page";
-  kbEls.next.textContent="›"; kbEls.next.tabIndex=-1;
-  kbEls.next.setAttribute("aria-label","下一页候选字");
-  kbEls.next.addEventListener("pointerdown",function(ev){
-    ev.preventDefault(); kbPressFx(kbEls.next);
-    if(kbPage<kbPages().length-1){ kbPage++; renderKb(); }
-  });
-  kbEls.expand=document.createElement("button");
-  kbEls.expand.type="button"; kbEls.expand.className="kb-page kb-expand";
-  kbEls.expand.textContent="⌄"; kbEls.expand.tabIndex=-1;
-  kbEls.expand.setAttribute("aria-label","展开全部候选字");
-  kbEls.expand.addEventListener("pointerdown",function(ev){
-    ev.preventDefault(); kbPressFx(kbEls.expand);
-    kbExpanded=!kbExpanded; renderKb();
-  });
-  bar.appendChild(kbEls.label);
-  bar.appendChild(kbEls.cands);
-  bar.appendChild(kbEls.prev);
-  bar.appendChild(kbEls.next);
-  bar.appendChild(kbEls.expand);
-  kb.appendChild(kbEls.expanded);
-  kb.appendChild(kbEls.preview);
-  kb.appendChild(bar);
-  kbEls.letters=[];
-  function row(keys,cls){
-    var r=document.createElement("div");
-    r.className="kb-row"+(cls?" "+cls:"");
-    keys.forEach(function(k){ r.appendChild(k); });
-    kb.appendChild(r);
-    return r;
-  }
-  row("1234567890".split("").map(function(d){
-    return kbMakeKey(d,"",function(){ kbDigit(d); });
-  }),"digits");
-  row("qwertyuiop".split("").map(function(c){
-    var b=kbMakeKey(c,"",function(){ kbLetter(c); });
-    kbEls.letters.push({el:b,ch:c});
-    return b;
-  }));
-  row("asdfghjkl".split("").map(function(c){
-    var b=kbMakeKey(c,"",function(){ kbLetter(c); });
-    kbEls.letters.push({el:b,ch:c});
-    return b;
-  }),"mid");
-  kbEls.caps=kbMakeKey("⇧","wide act",function(){
-    kbCaps=!kbCaps; renderKb();
-  },"大写开关");
-  var del=kbMakeKey("⌫","wide act",function(){},"删除");
-  var delTimer=null,delRepeat=null;
-  del.addEventListener("pointerdown",function(){
-    kbDelete();
-    delTimer=setTimeout(function(){
-      delRepeat=setInterval(kbDelete,60);
-    },380);
-  });
-  ["pointerup","pointerleave","pointercancel"].forEach(function(t){
-    del.addEventListener(t,function(){
-      if(delTimer)clearTimeout(delTimer);
-      if(delRepeat)clearInterval(delRepeat);
-      delTimer=delRepeat=null;
-    });
-  });
-  row([kbEls.caps].concat("zxcvbnm".split("").map(function(c){
-    var b=kbMakeKey(c,"",function(){ kbLetter(c); });
-    kbEls.letters.push({el:b,ch:c});
-    return b;
-  })).concat([del]));
-  kbEls.mode=kbMakeKey("中文","wide act",function(){
-    kbCommitAll();
-    kbMode=kbMode==="cn"?"en":"cn";
-    kbPage=0; kbExpanded=false; renderKb();
-  },"切换中英文");
-  kbEls.script=kbMakeKey("简体","wide act",function(){
-    kbScript=kbScript==="simp"?"trad":"simp";
-    kbPage=0; renderKb();
-  },"切换简体繁体候选字");
-  kbEls.space=kbMakeKey("空格","space",kbSpace);
-  row([
-    kbEls.mode,
-    kbEls.script,
-    kbEls.space,
-    kbMakeKey("收起","wide act",function(){ closeMiniKb(); },"收起小键盘"),
-    kbMakeKey("确认 ✓","confirm",kbConfirm,"确认名字，填回输入框")
-  ]);
-  kb.addEventListener("contextmenu",function(ev){ ev.preventDefault(); });
-}
-function renderKb(){
-  if(!kbEls.preview)return;
-  kbComputeCands();
-  var pages=kbPages();
-  if(kbPage>=pages.length)kbPage=pages.length-1;
-  if(kbPage<0)kbPage=0;
-  /* preview strip: name so far (tail kept visible when long)
-     plus the pinyin still being composed, always on show */
-  var nameChars=Array.from($("rankName").value);
-  var shown=nameChars.length>20
-    ?"…"+nameChars.slice(-20).join(""):nameChars.join("");
-  kbEls.prevName.textContent=shown||(kbComp?"":"填名字…");
-  kbEls.prevName.classList.toggle("empty",!shown&&!kbComp);
-  kbEls.prevComp.textContent=kbComp;
-  kbEls.clear.style.display=nameChars.length||kbComp?"":"none";
-  kbEls.label.textContent=kbCandKind||"";
-  kbEls.label.style.display=kbCandKind?"":"none";
-  kbEls.cands.innerHTML="";
-  (pages[kbPage]||[]).forEach(function(cand){
-    kbEls.cands.appendChild(
-      kbCandButton(cand,!!kbComp&&cand===kbCands[0]));
-  });
-  if(kbMode==="en"){
-    var hint=document.createElement("span");
-    hint.className="kb-comp hint";
-    hint.textContent="英文直接打";
-    kbEls.cands.appendChild(hint);
-  }else if(kbComp&&!kbCands.length){
-    var none=document.createElement("span");
-    none.className="kb-comp hint";
-    none.textContent="没找到这个音，删掉重打试试";
-    kbEls.cands.appendChild(none);
-  }
-  kbEls.prev.disabled=kbPage<=0;
-  kbEls.next.disabled=kbPage>=pages.length-1;
-  kbEls.expand.disabled=kbCands.length<=(pages[0]||[]).length;
-  kbEls.expand.textContent=kbExpanded?"⌃":"⌄";
-  kbEls.expand.setAttribute("aria-label",
-    kbExpanded?"收起候选字":"展开全部候选字");
-  kbEls.expanded.hidden=!kbExpanded||!kbCands.length;
-  kbEls.expanded.innerHTML="";
-  if(kbExpanded){
-    kbCands.slice(0,120).forEach(function(cand){
-      kbEls.expanded.appendChild(
-        kbCandButton(cand,!!kbComp&&cand===kbCands[0]));
-    });
-  }
-  kbEls.mode.textContent=kbMode==="cn"?"中文":"英文";
-  kbEls.mode.classList.toggle("on",kbMode==="cn");
-  kbEls.script.textContent=kbScript==="simp"?"简体":"繁体";
-  kbEls.script.classList.toggle("on",kbScript==="trad");
-  kbEls.script.classList.toggle("dim",kbMode!=="cn");
-  kbEls.caps.classList.toggle("on",kbCaps);
-  kbEls.caps.classList.toggle("dim",kbMode==="cn"&&!kbCaps);
-  kbEls.space.textContent=kbMode==="cn"&&kbComp?"空格选字":"空格";
-  kbEls.letters.forEach(function(item){
-    item.el.textContent=kbCaps?item.ch.toUpperCase():item.ch;
-  });
-}
-function openMiniKb(){
-  if(!$("miniKb"))return;
-  if(!kbEls.preview)buildMiniKb();
-  $("rankSubmitBtn").classList.remove("ready");
-  kbOpen=true; kbExpanded=false;
-  $("miniKb").hidden=false;
-  document.body.classList.add("typing-rank");
-  renderKb();
-}
-function closeMiniKb(){
-  kbOpen=false; kbComp=""; kbPage=0; kbExpanded=false;
-  var kb=$("miniKb");
-  if(kb)kb.hidden=true;
-  document.body.classList.remove("typing-rank");
-}
-/* tap the name field: mini keyboard up, system keyboard never */
-$("rankName").addEventListener("pointerdown",function(ev){
-  ev.preventDefault();
-  audio();
-  openMiniKb();
-});
-$("rankName").addEventListener("click",function(ev){
-  ev.preventDefault();
-});
-/* tapping the dimmed result backdrop folds the keyboard away */
-$("result").addEventListener("pointerdown",function(ev){
-  if(ev.target===this&&kbOpen)closeMiniKb();
-});
-/* a real keyboard (desktop) drives the same mini keyboard */
-document.addEventListener("keydown",function(ev){
-  if(!kbOpen)return;
-  var k=ev.key;
-  if(k==="Escape"){ ev.preventDefault(); closeMiniKb(); }
-  else if(k==="Backspace"){ ev.preventDefault(); kbDelete(); }
-  else if(k==="Enter"){ ev.preventDefault(); kbConfirm(); }
-  else if(k===" "){ ev.preventDefault(); kbSpace(); }
-  else if(/^[a-zA-Z]$/.test(k)){ ev.preventDefault(); kbLetter(k.toLowerCase()); }
-  else if(/^[0-9]$/.test(k)){ ev.preventDefault(); kbDigit(k); }
-  else if(k==="PageDown"||k==="ArrowRight"){
-    ev.preventDefault();
-    if(kbPage<kbPages().length-1){ kbPage++; renderKb(); }
-  }
-  else if(k==="PageUp"||k==="ArrowLeft"){
-    ev.preventDefault();
-    if(kbPage>0){ kbPage--; renderKb(); }
-  }
-  else if(k==="Tab"){ ev.preventDefault(); kbExpanded=!kbExpanded; renderKb(); }
-});
 pressable($("rankSkipBtn"),function(){
   rankSubmitted=true;
-  closeMiniKb();
+  rankRenamePending=false; rankRenameOldName=""; nicknameNotice="";
+  $("rankSubmitBtn").classList.remove("ready");
   $("rankForm").style.display="none";
 });
 
