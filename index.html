@@ -2136,6 +2136,256 @@
     min-height:clamp(33px,calc(var(--vvh)*.13),46px);
     font-size:clamp(13px,calc(var(--vvh)*.05),16px);
     padding:5px 18px;white-space:nowrap}
+  /* ===== lightweight pass: everything one size smaller =====
+     Reference-style centre cards: result / leaderboard about
+     45% of the screen width with the game showing on both
+     sides, height follows the content instead of filling the
+     screen, and the HUD hides while either card is open so
+     nothing bulky shows above it. Homepage and in-game HUD /
+     buttons / hints shrink a circle too; baby art stays whole
+     (object-fit:contain, feet on one line) and tap targets
+     stay comfortable. */
+  body.result-open .hud,body.rank-open .hud,
+  body.result-open .movepad,body.rank-open .movepad,
+  body.result-open .stairbtns,body.rank-open .stairbtns{
+    visibility:hidden!important}
+  #result{background:rgba(91,42,74,.18);padding:8px}
+  html.vp-landscape #rankOverlay,
+  html.vp-landscape #rankDupOverlay{background:rgba(91,42,74,.2)}
+
+  /* --- result card: small centre card, content height --- */
+  html.vp-landscape body .result-card{
+    width:min(392px,calc(var(--vvw)*.45));max-width:none;
+    height:auto;max-height:calc(var(--vvh) - 16px);overflow-y:auto;
+    display:block;border-width:2.5px;border-radius:18px;
+    padding:10px 14px 9px;
+    box-shadow:0 12px 32px rgba(91,42,74,.3)}
+  html.vp-landscape body .result-card h2{font-size:16.5px;line-height:1.3}
+  html.vp-landscape body .result-card .stats{
+    font-size:12px;line-height:1.5;margin-top:2px}
+  html.vp-landscape body .result-card .stats .pink{font-size:15px}
+  html.vp-landscape body #babyCounts{margin-top:4px;gap:5px;flex-wrap:nowrap}
+  html.vp-landscape body .baby-count{width:32px;flex:0 1 auto}
+  html.vp-landscape body .baby-count .bc-ava{
+    width:23px;height:23px;border-width:1.5px}
+  html.vp-landscape body .baby-count .bc-n{font-size:10.5px;line-height:1.25}
+  html.vp-landscape body #rankForm{
+    margin-top:6px;padding:6px 9px;border-width:2px;border-radius:13px}
+  html.vp-landscape body .rank-form-title{
+    font-size:12px;line-height:1.35;margin-bottom:4px}
+  html.vp-landscape body .rank-form-row{gap:6px}
+  html.vp-landscape body .rank-name-display{
+    min-height:34px;padding:2px 9px;font-size:12px;border-width:2px}
+  html.vp-landscape body .rank-name-display b{font-size:13px}
+  html.vp-landscape body .rank-submit,
+  html.vp-landscape body .rank-skip{
+    min-height:34px;padding:2px 13px;font-size:13px}
+  html.vp-landscape body .rank-skip{padding:2px 11px}
+  html.vp-landscape body .rank-form-msg{
+    font-size:11px;line-height:1.4;margin-top:4px}
+  html.vp-landscape body .result-btns{margin-top:7px;gap:7px;flex-wrap:nowrap}
+  html.vp-landscape body .result-btns .bigbtn,
+  html.vp-landscape body .result-btns .ghostbtn{
+    min-height:37px;font-size:14px;padding:4px 19px;white-space:nowrap}
+  html.vp-landscape body .result-btns .bigbtn{
+    box-shadow:0 3px 0 #d6336c,0 7px 16px rgba(255,77,132,.35)}
+  html.vp-landscape body .result-btns .ghostbtn{
+    border-width:2px;padding:4px 16px}
+
+  /* --- leaderboard: same small centre card --- */
+  html.vp-landscape body .rank-card{
+    width:min(400px,calc(var(--vvw)*.45));max-width:none;
+    height:min(calc(var(--vvh) - 16px),520px);
+    max-height:calc(var(--vvh) - 16px);
+    border-width:2.5px;border-radius:18px;
+    box-shadow:0 12px 32px rgba(91,42,74,.3)}
+  .rank-head{padding:8px 12px 2px;gap:7px}
+  .rank-head h2{font-size:16px;line-height:1.3}
+  .rank-refresh{min-height:29px;padding:2px 11px;font-size:11.5px;
+    border-width:2px}
+  .rank-close{width:29px;height:29px;font-size:13px}
+  .rank-status{padding:0 13px 3px;min-height:15px;font-size:10.5px;
+    line-height:1.35}
+  .rank-list{padding:1px 8px 5px}
+  .rank-row{padding:3px 8px;margin-bottom:4px;border-radius:11px;
+    column-gap:6px;row-gap:0;box-shadow:0 2px 6px rgba(91,42,74,.09)}
+  .rank-no{width:21px;font-size:12.5px;line-height:1.25}
+  .rank-ava{flex-basis:27px;width:27px;height:27px;border-width:2px}
+  .rank-name{font-size:12.5px;line-height:1.3}
+  .rank-score{display:flex;align-items:baseline;gap:5px;padding-top:0;
+    align-self:end;line-height:1.25}
+  .rank-score b{display:inline;font-size:13px;line-height:1.25}
+  .rank-score span{display:inline;font-size:9.5px;line-height:1.25}
+  .rank-counts{gap:5px;padding-top:0}
+  .rank-count{font-size:10px;line-height:1.25}
+  .rank-count .rc-ava{width:15px;height:15px;border-width:1px}
+  .rank-empty{padding:20px 14px;font-size:13px;line-height:1.65}
+  .rank-foot{padding:3px 12px
+      calc(5px + max(env(safe-area-inset-bottom,0px),
+        var(--bottom-padding,0px)));
+    font-size:9.5px;line-height:1.3}
+  html.vp-landscape body .rank-dup-card{
+    width:min(340px,calc(var(--vvw)*.42));max-width:none;
+    max-height:calc(var(--vvh) - 16px);overflow-y:auto;
+    border-width:2.5px;border-radius:18px;padding:12px 15px 10px}
+  .rank-dup-card h3{font-size:16px;line-height:1.3;margin-bottom:5px}
+  .rank-dup-card p{font-size:12.5px;line-height:1.6}
+  .rank-dup-btns{margin-top:9px;gap:7px;flex-wrap:nowrap}
+  .rank-dup-btns .rank-submit,.rank-dup-btns .rank-skip{
+    min-height:37px;font-size:13.5px;padding:4px 17px;white-space:nowrap}
+  /* leaderboard from the portrait homepage: narrower, shorter */
+  body:not(.in-game) .rank-card{
+    width:min(398px,calc(var(--vvw) - 36px));max-width:none;
+    height:min(calc(var(--vvh)*.8),600px);
+    max-height:calc(var(--vvh) - 24px);
+    border-width:2.5px;border-radius:18px}
+  body:not(.in-game) .rank-dup-card{
+    width:min(340px,calc(var(--vvw) - 44px));max-width:none;
+    border-width:2.5px;border-radius:18px;padding:14px 16px 12px}
+  body.mode-portrait .result-card{
+    width:min(352px,calc(var(--vvw) - 36px));max-width:none;
+    padding:13px 15px 11px;border-radius:19px}
+  body.mode-portrait .result-card h2{font-size:18px}
+  body.mode-portrait .result-card .stats{font-size:13px;line-height:1.55}
+  body.mode-portrait .result-card .stats .pink{font-size:16px}
+  body.mode-portrait .result-btns .bigbtn,
+  body.mode-portrait .ghostbtn{
+    min-height:42px;font-size:15px;padding:6px 20px}
+
+  /* --- homepage: one circle smaller, airier --- */
+  body:not(.in-game) .wrap{max-width:500px;
+    padding:8px 18px calc(8px + max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)))!important}
+  body:not(.in-game) #selectScreen{gap:5px}
+  body:not(.in-game) #selectScreen h1.logo{
+    font-size:min(26px,7.2vw,calc(var(--vvh)*.036))!important;line-height:1.2}
+  body:not(.in-game) #selectScreen .sub{
+    font-size:min(11.5px,calc(var(--vvh)*.016));padding:1px 13px}
+  body:not(.in-game) .select-left{gap:5px}
+  body:not(.in-game) #selectScreen .pick-title{
+    font-size:min(13px,calc(var(--vvh)*.018))}
+  body:not(.in-game) #selectScreen .grid{
+    height:clamp(142px,calc(var(--vvh)*.238),218px);
+    max-width:402px;gap:7px}
+  body:not(.in-game) #selectScreen .card{
+    padding:4px 2px 4px;border-radius:15px;border-width:2.5px;
+    box-shadow:0 3px 10px rgba(91,42,74,.12)}
+  body:not(.in-game) #selectScreen .card .nm{
+    height:15px;line-height:15px;font-size:11px;margin-top:1px}
+  body:not(.in-game) .select-right{gap:5px;
+    margin-top:clamp(8px,calc(var(--vvh)*.015),13px)}
+  body:not(.in-game) #selectScreen .optrow{gap:7px}
+  body:not(.in-game) #selectScreen .pick-label{
+    flex-basis:28px;font-size:12px}
+  body:not(.in-game) #selectScreen .modepick{gap:7px}
+  body:not(.in-game) #selectScreen .modebtn{
+    min-height:clamp(38px,calc(var(--vvh)*.057),44px);
+    font-size:clamp(12.5px,calc(var(--vvh)*.0185),14px);
+    padding:3px 6px;border-width:2.5px;line-height:1.22;
+    box-shadow:0 3px 10px rgba(91,42,74,.12)}
+  body:not(.in-game) #selectScreen .modebtn small{
+    font-size:clamp(9px,calc(var(--vvh)*.013),10px)}
+  body:not(.in-game) #selectScreen .levelpick{gap:5px}
+  body:not(.in-game) #selectScreen .levelbtn{
+    min-height:clamp(36px,calc(var(--vvh)*.054),42px);
+    font-size:clamp(11.5px,calc(var(--vvh)*.0165),12.5px);
+    padding:2px 2px;border-width:2.5px;line-height:1.22;
+    box-shadow:0 3px 10px rgba(91,42,74,.12)}
+  body:not(.in-game) #selectScreen .levelbtn small{
+    font-size:clamp(8.5px,calc(var(--vvh)*.0125),9.5px)}
+  body:not(.in-game) #selectScreen .levelinfo{margin-left:35px;
+    font-size:clamp(10.5px,calc(var(--vvh)*.0155),11.5px);
+    line-height:1.42;padding:4px 10px;border-radius:12px}
+  #challengeName{height:clamp(40px,calc(var(--vvh)*.057),45px);
+    border-width:2px;padding:6px 14px}
+  .nickname-note{font-size:11.5px;padding:4px 9px;border-width:1.5px}
+  body:not(.in-game) #selectScreen .startrow{gap:5px}
+  body:not(.in-game) #selectScreen #startBtn{
+    min-height:clamp(43px,calc(var(--vvh)*.063),49px);
+    font-size:clamp(15px,calc(var(--vvh)*.022),16.5px);padding:6px 14px;
+    box-shadow:0 4px 0 #d6336c,0 9px 20px rgba(255,77,132,.35)}
+  body:not(.in-game) #selectScreen .rank-home-btn{
+    width:min(238px,72%);
+    min-height:clamp(34px,calc(var(--vvh)*.05),38px);
+    font-size:clamp(12px,calc(var(--vvh)*.017),13px);
+    padding:4px 14px;border-width:2px}
+  body:not(.in-game) #selectScreen .howto{
+    font-size:clamp(9.5px,calc(var(--vvh)*.0135),10.5px);line-height:1.45}
+  body:not(.in-game) #selectScreen .credit{
+    font-size:clamp(9.5px,calc(var(--vvh)*.013),10px);line-height:1.5}
+
+  /* --- in game: slim HUD, small hints, still easy to tap --- */
+  html.vp-landscape body.mode-landscape #gameScreen{
+    padding:5px max(8px,env(safe-area-inset-right,0px))
+      max(5px,env(safe-area-inset-bottom,0px))
+      max(8px,env(safe-area-inset-left,0px))}
+  html.vp-landscape body .hud{gap:4px;margin-bottom:4px}
+  html.vp-landscape body .love,html.vp-landscape body .pill{
+    min-height:31px;box-shadow:0 2px 7px rgba(91,42,74,.12)}
+  html.vp-landscape body .love{padding:2px 10px 2px 8px;gap:5px}
+  html.vp-landscape body .love .lab{font-size:10.5px}
+  html.vp-landscape body #hearts span{font-size:11px}
+  html.vp-landscape body .hud .clock{
+    min-width:90px;height:37px;padding:0 11px 4px;gap:4px;
+    border-width:2px;box-shadow:0 3px 10px rgba(232,67,127,.22)}
+  html.vp-landscape body .hud .clock .clock-ico{font-size:14px}
+  html.vp-landscape body .hud .clock .num{font-size:21px}
+  html.vp-landscape body .hud .clock .clock-unit{
+    font-size:11.5px;margin-top:5px}
+  html.vp-landscape body .hud .clock .clock-bar{
+    left:11px;right:11px;bottom:3px;height:4px}
+  html.vp-landscape body .pill{font-size:12px;padding:2px 10px}
+  html.vp-landscape body .scorepill{gap:6px;padding:2px 11px}
+  html.vp-landscape body #scoreText{font-size:13px}
+  html.vp-landscape body .score-sub{font-size:9.5px}
+  html.vp-landscape body .dirwatch{padding:2px 9px;gap:4px}
+  html.vp-landscape body .dirwatch .dw-lab{font-size:11px}
+  html.vp-landscape body .dirwatch .dw-bar{width:34px;height:7px}
+  html.vp-landscape body .dirwatch .dw-sec{
+    font-size:10.5px;min-width:23px}
+  html.vp-landscape body #menuBtn{
+    width:34px;height:34px;font-size:13px;
+    box-shadow:0 2px 7px rgba(91,42,74,.12)}
+  html.vp-landscape body #hudMenu{
+    border-width:2px;border-radius:14px;padding:6px 9px;min-width:168px}
+  html.vp-landscape body .menurow{font-size:12.5px;padding:4px 2px}
+  html.vp-landscape body .menubtn{
+    min-width:50px;min-height:34px;font-size:12.5px;padding:3px 10px}
+  html.vp-landscape body #arena{border-radius:16px;
+    box-shadow:0 8px 22px rgba(91,42,74,.22),
+      inset 0 0 0 2px rgba(255,255,255,.8)}
+  html.vp-landscape body .floorlabel{
+    font-size:11px;top:6px;left:6px;padding:2px 9px;border-width:1.5px}
+  html.vp-landscape body #toast{
+    top:6px;font-size:11.5px;padding:4px 12px}
+  html.vp-landscape body .warn{top:36px;font-size:11.5px;padding:3px 11px}
+  html.vp-landscape body .banner{font-size:clamp(20px,4vw,30px)}
+  body.parading .banner{top:40px;font-size:clamp(15px,2.6vw,20px)}
+  html.vp-landscape body .bigword{font-size:clamp(24px,5vw,36px)}
+  html.vp-landscape body #comboWord{top:88px;font-size:13px}
+  html.vp-landscape body .popup{font-size:14.5px}
+  html.vp-landscape body .popup.capture-pts,
+  html.vp-landscape body .popup.parade-pts{font-size:18px}
+  html.vp-landscape body .flypts{font-size:23px}
+  html.vp-landscape body .tag{top:-26px;font-size:10px;padding:1px 7px}
+  html.vp-landscape body .alertmark{top:-50px;font-size:24px}
+  html.vp-landscape body .meter{width:56px;height:13px;top:-19px;
+    border-width:2px}
+  html.vp-landscape body .star-badge{
+    top:-27px;font-size:10.5px;padding:1px 8px}
+  html.vp-landscape body #paradeBar{
+    top:3px;padding:2px 10px 3px;border-width:1.5px;column-gap:7px}
+  html.vp-landscape body #skipBtn{
+    font-size:12.5px;padding:5px 13px;min-height:36px}
+  html.vp-landscape body .movepad{bottom:8px;padding:0 10px}
+  html.vp-landscape body .movebtn{
+    width:55px;height:55px;font-size:21px}
+  html.vp-landscape body .stairbtns{gap:7px}
+  html.vp-landscape body .stairbtns.left,
+  html.vp-landscape body .stairbtns.right{bottom:71px}
+  html.vp-landscape body .stairbtn{
+    min-height:41px;min-width:86px;font-size:13px;padding:6px 12px;
+    border-width:2.5px;box-shadow:0 4px 11px rgba(255,77,132,.35)}
 </style>
 </head>
 <body>
@@ -3140,6 +3390,7 @@ function startGame(){
   document.body.classList.add("in-game");
   $("gameScreen").style.display="flex";
   $("result").style.display="none";
+  document.body.classList.remove("result-open","rank-open");
   phase="play"; parade=null;
   document.body.classList.remove("parading");
   $("paradeBar").style.display="none";
@@ -3263,9 +3514,10 @@ function goHome(){
   setZapSound(false); closeHudMenu();
   if(musicTimer){ clearInterval(musicTimer); musicTimer=null; }
   if(window.__setWantGame)window.__setWantGame(false);
-  document.body.classList.remove("parading");
+  document.body.classList.remove("parading","result-open","rank-open");
   $("paradeBar").style.display="none";
   $("skipBtn").style.display="none";
+  $("result").style.display="none";
   document.body.classList.remove("in-game");
   $("gameScreen").style.display="none";
   /* "" restores the stylesheet layout (portrait homepage) */
@@ -5508,6 +5760,7 @@ function stepParade(dt){
 }
 function finishParade(){
   if(phase!=="parade"||!parade)return;
+  document.body.classList.add("result-open"); /* HUD hides behind the small card */
   var P=parade;
   phase="result"; playing=false;
   score=P.finalScore; P.shown=P.finalScore;
@@ -5539,13 +5792,11 @@ function finishParade(){
     }
     $("resultTitle").textContent=(chRecord?"🎉 新纪录！":"")+P.ending.title;
     $("resultStats").innerHTML=
-      (P.reason==="love"?"挑战模式 · 90秒挑战，LOVE提前耗尽结算<br>"
-                         :"挑战模式 · 90秒时间到，结算上榜<br>")+
-      player.baby.name+" 带走了 <span class='pink'>"+P.mine.length+"</span> 个宝宝"+
-      "（情敌抢走 "+P.theirs+" 个）· 一共电到 "+totalCaptured+" 次<br>"+
-      "总分 <span class='pink'>"+fmt(P.finalScore)+"</span>"+
-      (chRecord?" · 破了自己的最高纪录！"
-               :" · 最高纪录 "+fmt(challengeBest.score));
+      (P.reason==="love"?"挑战 · LOVE耗尽":"挑战 · 时间到")+
+      " · "+player.baby.name+" 带走 <span class='pink'>"+P.mine.length+"</span> 个<br>"+
+      "情敌 "+P.theirs+" · 电到 "+totalCaptured+" 次 · 总分 <span class='pink'>"+
+      fmt(P.finalScore)+"</span>"+
+      (chRecord?" · 新纪录！":" · 最高 "+fmt(challengeBest.score));
     if(chRecord){ sfxFever(); haptic([40,50,40,50,90],true); }
     $("result").style.display="flex";
     showRankForm(P);
@@ -5556,11 +5807,11 @@ function finishParade(){
   if(isRecord)bestScore=score;
   $("resultTitle").textContent=P.ending.title;
   $("resultStats").innerHTML=
-    cfg.level.name+" · "+cfg.diff.label+"模式 · 目标 "+fmt(cfg.goal)+" 分 · "+
-    (P.cleared?"<b style='color:#2b8a3e'>通关啦！🎉</b>":"还差 "+fmt(cfg.goal-P.finalScore)+" 分")+"<br>"+
-    player.baby.name+" 带走了 <span class='pink'>"+P.mine.length+"</span> 个宝宝"+
-    "（情敌抢走 "+P.theirs+" 个）· 一共电到 "+totalCaptured+" 次<br>"+
-    "剩余LOVE奖励 +"+fmt(P.loveBonus)+" · 总分 <span class='pink'>"+fmt(P.finalScore)+"</span>"+
+    cfg.level.name+" · "+cfg.diff.label+" · 目标 "+fmt(cfg.goal)+" · "+
+    (P.cleared?"<b style='color:#2b8a3e'>通关啦！🎉</b>":"还差 "+fmt(cfg.goal-P.finalScore)+" 分")+
+    " · 带走 <span class='pink'>"+P.mine.length+"</span> 个<br>"+
+    "情敌 "+P.theirs+" · 电到 "+totalCaptured+" 次 · LOVE奖励 +"+fmt(P.loveBonus)+
+    " · 总分 <span class='pink'>"+fmt(P.finalScore)+"</span>"+
     (isRecord?" · 新纪录！":" · 最高 "+fmt(bestScore));
   $("result").style.display="flex";
   updateHUD(true); draw();
@@ -5949,6 +6200,7 @@ function openRank(focusMe,prefetched){
   rankFocusMe=!!focusMe;
   rankKnownIds=null; rankFreshIds={}; rankLastSig=""; rankShown=false;
   $("rankOverlay").classList.add("open");
+  document.body.classList.add("rank-open");
   if(Array.isArray(prefetched)){
     var display=cloudDisplay(prefetched);
     rankLastSig=rankSig(display);
@@ -5972,6 +6224,7 @@ function openRank(focusMe,prefetched){
 function closeRank(){
   stopRankLive();
   $("rankOverlay").classList.remove("open");
+  document.body.classList.remove("rank-open");
 }
 /* click-only: opening on pointerdown would let the same tap's release
    land on the overlay backdrop and close it again instantly */
@@ -6042,8 +6295,8 @@ function showRankForm(P){
     }).length;
     var rank=ahead+1;
     if(rank<=RANK_MAX){
-      $("rankFormTitle").textContent="🏆 恭喜「"+myName+"」上榜啦！目前第 "+
-        rank+" 名，点「上榜」提交吧";
+      $("rankFormTitle").textContent="🏆 恭喜「"+myName+"」上榜啦！第 "+
+        rank+" 名，点上榜提交";
     }else{
       $("rankFormMsg").textContent="这局大概第 "+rank+
         " 名，还没进前 "+RANK_MAX+" 名，再冲一冲就能上榜啦 💗";
