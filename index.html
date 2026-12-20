@@ -3103,33 +3103,51 @@
     font-size:clamp(16px,calc(var(--vis-h,var(--vvh))*.045),19px);
     padding:6px 14px}
 
-  /* ===== homepage sfx toggle =====
-     Small pill in the bottom-right corner, level with the
-     credit lines — the title spans nearly the whole width
-     upright, so a top corner would cover 戏. Sideways and on
-     wide screens the title is centred with room to spare and
-     the pill goes back to the top-right. Mirrors the game
-     menu's 音效 switch; the choice is remembered. */
+  /* ===== sfx toggle: same little round tool button as the
+     flight-chess / whack-a-mole homes — white circle, blue
+     ring, speaker glyph, pink slash when off. On the home
+     screen it sits in a top bar above the title (the
+     BOYNEXTDOOR eyebrow stays centred on that line), so it
+     never covers the title or the babies; in game the same
+     button rides in the HUD next to the menu button, so the
+     sound can be cut mid-play without opening anything.
+     Both mirror one switch; the choice is remembered. */
   #selectScreen{position:relative}
-  #homeSfxBtn{position:absolute;bottom:0;right:0;z-index:6;
-    appearance:none;cursor:pointer;font-family:inherit;
-    font-size:12.5px;font-weight:900;color:#2b7ba3;
-    background:rgba(255,255,255,.92);border:2px solid #bfe9fb;
-    border-radius:999px;padding:5px 11px;min-height:34px;
-    box-shadow:0 3px 0 rgba(43,123,163,.22),0 6px 14px rgba(120,90,130,.14);
-    touch-action:pan-y;white-space:nowrap}
-  #homeSfxBtn:active{transform:translateY(2px);
-    box-shadow:0 1px 0 rgba(43,123,163,.22)}
-  #homeSfxBtn.off{color:#a08a76;border-color:#e3d5c8;
-    background:rgba(255,255,255,.75);opacity:.85}
+  .home-topbar{display:grid;grid-template-columns:1fr auto 1fr;
+    align-items:center}
+  .home-topbar .bnd-eyebrow{grid-column:2}
+  .sfx-tool{appearance:none;cursor:pointer;font-family:inherit;
+    width:38px;height:38px;min-height:38px;padding:0;flex:0 0 auto;
+    border-radius:50%;background:rgba(255,255,255,.94);
+    border:3px solid #7ec8e3;color:#0d7fb8;position:relative;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 3px 0 rgba(61,155,196,.55),0 6px 14px rgba(61,155,196,.3);
+    transition:transform .12s,opacity .12s;touch-action:manipulation}
+  .sfx-tool svg{width:21px;height:21px;display:block}
+  .sfx-tool:active{transform:scale(.9)}
+  .sfx-tool.off{color:#9db8c6;opacity:.75;filter:grayscale(.6)}
+  .sfx-tool.off::after{content:"";position:absolute;left:5px;right:5px;
+    top:50%;height:3.5px;border-radius:99px;background:#f26d8d;
+    transform:rotate(-38deg);box-shadow:0 0 0 1.5px #fff}
+  #homeSfxBtn{grid-column:3;justify-self:end;z-index:6}
+  /* short landscape home: hero is one centred line with the
+     eyebrow hidden, so the button floats in the top-right
+     corner of the screen instead of joining that line */
+  html.short-stage .home-topbar{position:absolute;top:0;right:0;z-index:6;
+    pointer-events:none}
+  html.short-stage #homeSfxBtn{pointer-events:auto}
   /* typing: the strip above the keyboard is for mode / nickname
      / start only */
-  html.kb-open #homeSfxBtn{display:none}
+  html.kb-open .home-topbar{display:none}
   body.in-game #homeSfxBtn{display:none}
-  html.vp-landscape #homeSfxBtn{top:0;bottom:auto}
-  @media (min-width:900px){
-    #homeSfxBtn{top:0;bottom:auto}
-  }
+  /* in game: same circle in the HUD, pinned right with the
+     menu button and sized to match it */
+  .hud #sfxBtn{width:42px;height:42px;min-height:42px;
+    align-self:center;margin-left:auto}
+  html.vp-landscape body .hud #sfxBtn{width:34px;height:34px;
+    min-height:34px;border-width:2.5px}
+  html.vp-landscape body .hud #sfxBtn svg{width:19px;height:19px}
+  html.vp-landscape body #menuBtn{margin-left:0}
 
 </style>
 </head>
@@ -3149,9 +3167,8 @@
 <div class="wrap">
 
   <section id="selectScreen">
-    <button id="homeSfxBtn" type="button" aria-label="音效开关" aria-pressed="true">🔊 音效</button>
     <div class="home-hero">
-      <p class="bnd-eyebrow"><span class="eyebrow-house"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 L97 46 L83 46 L83 96 L59 96 L59 67 L41 67 L41 96 L17 96 L17 46 L3 46 Z" fill="#1ca9e1"/></svg></span>BOYNEXTDOOR<span class="eyebrow-heart">♡</span></p>
+      <div class="home-topbar"><p class="bnd-eyebrow"><span class="eyebrow-house"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 L97 46 L83 46 L83 96 L59 96 L59 67 L41 67 L41 96 L17 96 L17 46 L3 46 Z" fill="#1ca9e1"/></svg></span>BOYNEXTDOOR<span class="eyebrow-heart">♡</span></p><button class="sfx-tool" id="homeSfxBtn" type="button" aria-label="音效开关" aria-pressed="true" title="音效"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></button></div>
       <div class="hero-title-row"><span class="stick left" aria-hidden="true"><svg viewBox="0 0 60 92" aria-hidden="true"><path d="M30 3 L56 27 L48 27 L48 58 L37 58 L37 42 Q37 35 30 35 Q23 35 23 42 L23 58 L12 58 L12 27 L4 27 Z" fill="#35bdef" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/><rect x="25" y="60" width="10" height="26" rx="5" fill="#bfe9fb" stroke="#ffffff" stroke-width="3"/><circle cx="30" cy="70" r="2.6" fill="#ff8fb5"/></svg></span><h1 class="logo"><span class="blue">BBNEXDO</span> <span class="pinkword">电眼游戏</span></h1><span class="stick right" aria-hidden="true"><svg viewBox="0 0 60 92" aria-hidden="true"><path d="M30 3 L56 27 L48 27 L48 58 L37 58 L37 42 Q37 35 30 35 Q23 35 23 42 L23 58 L12 58 L12 27 L4 27 Z" fill="#35bdef" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/><rect x="25" y="60" width="10" height="26" rx="5" fill="#bfe9fb" stroke="#ffffff" stroke-width="3"/><circle cx="30" cy="70" r="2.6" fill="#ff8fb5"/></svg></span></div>
       <p class="sub">跑遍全校放电，带走宝宝们 ⚡</p>
     </div>
@@ -3223,10 +3240,10 @@
       <span class="pill scorepill" id="scorePill"><span id="scoreText">⭐ 0</span><span class="score-sub"><span id="levelText">第1关·简单</span> · 💗我<span class="mine" id="mineNum">0</span>·敌<span class="theirs" id="theirsNum">0</span></span></span>
       <span class="pill maskchip" id="maskPill" title="面具：能挡方主任一次">🎭</span>
       <span class="pill dirwatch" id="dirWatch" title="方主任警戒：同一层累计放电10秒，方主任5秒倒计时后冲过来；松手不清零，换层才清零"><span class="dw-lab">方主任警戒</span><span class="dw-bar"><span class="dw-fill" id="dirWatchFill"></span></span><span class="dw-sec" id="dirWatchSec">0s</span></span>
+      <button class="iconbtn sfx-tool" id="sfxBtn" type="button" aria-label="音效开关" aria-pressed="true" title="音效"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></button>
       <button class="iconbtn" id="menuBtn" type="button" aria-label="设置菜单" aria-expanded="false">☰</button>
       <div id="hudMenu" role="group" aria-label="设置">
         <div class="menurow"><span>背景音乐</span><button class="menubtn off" id="musicBtn" type="button" aria-label="背景音乐开关">♪</button></div>
-        <div class="menurow"><span>音效</span><button class="menubtn" id="sfxBtn" type="button" aria-label="音效开关" aria-pressed="true">🔊</button></div>
         <div class="menurow"><span>震动触感</span><button class="menubtn" id="vibeBtn" type="button" aria-label="震动开关">📳</button></div>
       </div>
     </div>
@@ -3698,12 +3715,10 @@ function updateSfxUI(){
   var game=$("sfxBtn"), home=$("homeSfxBtn");
   if(game){
     game.classList.toggle("off",!sfxOn);
-    game.textContent=sfxOn?"🔊":"🔇";
     game.setAttribute("aria-pressed",sfxOn?"true":"false");
   }
   if(home){
     home.classList.toggle("off",!sfxOn);
-    home.textContent=sfxOn?"🔊 音效":"🔇 音效";
     home.setAttribute("aria-pressed",sfxOn?"true":"false");
   }
 }
