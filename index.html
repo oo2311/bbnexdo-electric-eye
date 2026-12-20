@@ -6,6 +6,9 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>BBNEXDO电眼游戏</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Sans+SC:wght@500;700;900&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
 <script>
 /* Orientation: homepage is portrait, the game is landscape.
    The select screen (babies / mode / difficulty / level / rank)
@@ -683,9 +686,16 @@
   #skipBtn:active{transform:scale(.94)}
   .vehicle{position:absolute;left:0;top:0;z-index:48;pointer-events:none;will-change:transform}
   .vehicle svg{display:block;width:100%;height:100%;filter:drop-shadow(0 8px 10px rgba(91,42,74,.3))}
-  .parade-rope{position:absolute;left:0;top:0;height:6px;border-radius:999px;z-index:47;
-    background:linear-gradient(180deg,#e0a266,#b07a4e);transform-origin:0 50%;
-    box-shadow:0 2px 5px rgba(91,42,74,.35);pointer-events:none}
+  /* satin ribbons from the cart to the pullers' / pusher's hands:
+     drawn BEHIND the babies (z 37 < charmed 38) so a ribbon slips
+     behind the front baby instead of spearing through her */
+  .parade-rope{position:absolute;left:0;top:0;z-index:37;pointer-events:none;will-change:transform}
+  .parade-rope svg{display:block;width:100%;height:100%;overflow:visible}
+  /* in the parade the folded +N sits small and soft right at the
+     tail baby's back, part of the line instead of a loud badge */
+  body.parading .chain-badge{font-size:11px;padding:1px 7px;border-width:2px;
+    background:linear-gradient(180deg,#ff8fb5,#ff5d8f)!important;
+    box-shadow:0 3px 8px rgba(91,42,74,.28)}
   body.parading .ent.is-player .ring{display:none}
   .ent.counted .ring{display:block;border-color:#ffb020;box-shadow:0 0 18px rgba(255,176,32,.95)}
   .ent.counted .bob{animation:countedHop .26s ease-in-out infinite alternate}
@@ -2487,6 +2497,364 @@
     padding-bottom:calc(18px +
       max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   html.vp-landscape body:not(.in-game) #selectScreen{touch-action:pan-y}
+
+  /* ===== portrait homepage: one size up, babies fill their cards =====
+     The "one circle smaller" pass left the six babies tiny inside
+     wide, short cards with big blank bands above and below them.
+     Upright, everything steps up a notch (title / cards / mode /
+     nickname / info / buttons) and the card grid grows with the
+     visible height, capped by card width so even the widest baby
+     (CATBBI) stays height-limited: all six render the same height,
+     full body, feet on one line. Leftover height centres the grid
+     instead of opening blank bands, and mode + nickname + start +
+     leaderboard still fit one screen. Landscape is untouched. */
+  html.vp-portrait body:not(.in-game) .wrap{max-width:540px;
+    padding:10px 14px calc(10px +
+      max(env(safe-area-inset-bottom,0px),
+      var(--bottom-padding,0px)))!important}
+  html.vp-portrait body:not(.in-game) #selectScreen{
+    gap:clamp(4px,calc(var(--vvh)*.007),7px)}
+  html.vp-portrait body:not(.in-game) #selectScreen h1.logo{
+    font-size:min(32px,8.6vw,calc(var(--vvh)*.045))!important}
+  html.vp-portrait body:not(.in-game) #selectScreen .sub{
+    font-size:min(13.5px,calc(var(--vvh)*.019));padding:3px 16px}
+  html.vp-portrait body:not(.in-game) .select-left{
+    gap:clamp(4px,calc(var(--vvh)*.007),7px)}
+  html.vp-portrait body:not(.in-game) #selectScreen .pick-title{
+    font-size:min(15.5px,calc(var(--vvh)*.022))}
+  html.vp-portrait body:not(.in-game) #selectScreen .grid{
+    height:min(calc(var(--vvh)*.335),
+      calc((min(100vw,540px) - 44px)*.687 + 38px));
+    max-width:470px;gap:8px}
+  html.vp-portrait body:not(.in-game) #selectScreen .card{
+    padding:5px 2px 4px;border-radius:17px}
+  html.vp-portrait body:not(.in-game) #selectScreen .card .nm{
+    height:16px;line-height:16px;font-size:12.5px;margin-top:2px}
+  html.vp-portrait body:not(.in-game) .select-right{gap:5px;
+    margin-top:clamp(5px,calc(var(--vvh)*.009),9px)}
+  html.vp-portrait body:not(.in-game) #selectScreen .pick-label{
+    flex-basis:30px;font-size:13px}
+  html.vp-portrait body:not(.in-game) #selectScreen .modebtn{
+    min-height:clamp(44px,calc(var(--vvh)*.068),52px);
+    font-size:clamp(14px,calc(var(--vvh)*.0215),16px);
+    padding:4px 6px}
+  html.vp-portrait body:not(.in-game) #selectScreen .modebtn small{
+    font-size:clamp(10px,calc(var(--vvh)*.015),11px)}
+  html.vp-portrait body:not(.in-game) #selectScreen .levelbtn{
+    min-height:clamp(40px,calc(var(--vvh)*.06),48px);
+    font-size:clamp(13px,calc(var(--vvh)*.02),14.5px)}
+  html.vp-portrait body:not(.in-game) #selectScreen .levelbtn small{
+    font-size:clamp(9.5px,calc(var(--vvh)*.014),10.5px)}
+  html.vp-portrait body:not(.in-game) #selectScreen .levelinfo{
+    margin-left:37px;
+    font-size:clamp(11.5px,calc(var(--vvh)*.0175),13px);
+    line-height:1.45;padding:6px 11px}
+  html.vp-portrait body:not(.in-game) #challengeName{
+    height:clamp(46px,calc(var(--vvh)*.068),52px);
+    font-size:16.5px;padding:7px 16px}
+  html.vp-portrait body:not(.in-game) .nickname-note{
+    font-size:12.5px;padding:5px 10px}
+  html.vp-portrait body:not(.in-game) #selectScreen .startrow{gap:6px}
+  html.vp-portrait body:not(.in-game) #selectScreen #startBtn{
+    min-height:clamp(50px,calc(var(--vvh)*.075),58px);
+    font-size:clamp(17px,calc(var(--vvh)*.025),19px);
+    padding:8px 14px}
+  html.vp-portrait body:not(.in-game) #selectScreen .rank-home-btn{
+    width:min(270px,76%);
+    min-height:clamp(40px,calc(var(--vvh)*.06),46px);
+    font-size:clamp(13.5px,calc(var(--vvh)*.0195),15px);
+    padding:6px 16px}
+  html.vp-portrait body:not(.in-game) #selectScreen .howto{
+    font-size:clamp(10.5px,calc(var(--vvh)*.0155),12px)}
+  html.vp-portrait body:not(.in-game) #selectScreen .credit{
+    font-size:clamp(10.5px,calc(var(--vvh)*.015),11.5px);
+    line-height:1.55}
+
+  /* ===== home + school redo: whack-a-mole / ludo grade =====
+     Big display title, babies first, BND lightstick blue + house
+     door as small accents, rounded layered buttons. Corridor:
+     cream-pink-blue walls, tidy frames, wainscot + pale wood
+     floor, one small board, babies stay the loudest thing. */
+  body{font-family:"Baloo 2","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    background:
+      radial-gradient(circle,rgba(255,159,182,.16) 3px,transparent 3.6px) 0 0/34px 34px,
+      radial-gradient(circle,rgba(53,189,239,.16) 3px,transparent 3.6px) 17px 17px/34px 34px,
+      linear-gradient(180deg,#cdeffb 0%,#ffeef5 46%,#fff7e0 100%)}
+  body::before{opacity:.14}
+
+  /* ---- hero ---- */
+  .home-hero{text-align:center}
+  .bnd-eyebrow{margin:0;display:flex;align-items:center;justify-content:center;gap:7px;
+    font-weight:800;font-size:12px;letter-spacing:.34em;text-indent:.34em;color:#2b7ba3}
+  .eyebrow-house{display:inline-flex;width:16px;height:16px;filter:drop-shadow(0 2px 0 rgba(255,255,255,.9))}
+  .eyebrow-house svg{width:100%;height:100%}
+  .eyebrow-heart{color:#f26d8d;letter-spacing:0;text-indent:0;font-size:13px}
+  .hero-title-row{display:flex;align-items:center;justify-content:center;gap:8px;transform:rotate(-1.1deg)}
+  .hero-title-row .stick{flex:none;width:27px;height:42px;
+    filter:drop-shadow(0 0 7px rgba(53,189,239,.75)) drop-shadow(0 3px 0 rgba(255,255,255,.9))}
+  .hero-title-row .stick.left{transform:rotate(-13deg)}
+  .hero-title-row .stick.right{transform:rotate(13deg)}
+  .hero-title-row .stick svg{width:100%;height:100%;display:block}
+  h1.logo{font-family:"Baloo 2","PingFang SC",sans-serif;font-weight:800;letter-spacing:.01em;
+    color:#f26d8d;white-space:nowrap;
+    text-shadow:2.5px 0 0 #fff,-2.5px 0 0 #fff,0 2.5px 0 #fff,0 -2.5px 0 #fff,
+      0 6px 14px rgba(190,120,150,.38)}
+  h1.logo .blue{color:#1ca9e1}
+  h1.logo .pinkword{font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;font-weight:400}
+  #selectScreen .sub{display:block;background:none;border:none;box-shadow:none;
+    color:#9a7d68;font-weight:700}
+
+  /* ---- section title (mole style: icon + words + hint right) ---- */
+  .sec-title{display:flex;align-items:center;gap:7px;margin:0 2px;
+    font-size:15.5px;font-weight:900;color:#5b4636;white-space:nowrap}
+  .sec-title .sec-ico{width:19px;height:19px;flex:none}
+  .sec-title .hint{margin-left:auto;font-size:11.5px;font-weight:800;color:#2b7ba3;
+    background:rgba(255,255,255,.85);border:2px solid #bfe9fb;border-radius:999px;
+    padding:2px 9px;white-space:nowrap}
+
+  /* ---- baby cards ---- */
+  #selectScreen .card{position:relative;border:3px solid #fff;border-radius:22px;
+    background-image:radial-gradient(circle,rgba(255,255,255,.65) 2.2px,transparent 2.9px);
+    background-size:16px 16px;
+    box-shadow:0 0 0 2px rgba(53,189,239,.22),0 5px 0 rgba(13,110,160,.16),
+      0 10px 20px rgba(120,90,130,.16)}
+  #selectScreen .card:nth-child(3n+1){background-color:#e8f7ff}
+  #selectScreen .card:nth-child(3n+2){background-color:#fff7e0}
+  #selectScreen .card:nth-child(3n){background-color:#ffeef5}
+  #selectScreen .card img{filter:drop-shadow(0 3px 0 rgba(255,255,255,.95))
+    drop-shadow(0 6px 6px rgba(120,90,130,.22))}
+  #selectScreen .card .nm{font-family:"Baloo 2","PingFang SC",sans-serif;
+    font-weight:800;color:#5b4636;letter-spacing:.02em}
+  #selectScreen .card::after{content:"✓";position:absolute;top:-8px;right:-5px;
+    width:26px;height:26px;border-radius:50%;background:#f26d8d;color:#fff;
+    font-size:15px;font-weight:900;line-height:26px;text-align:center;
+    border:2.5px solid #fff;box-shadow:0 3px 8px rgba(242,109,141,.5);
+    transform:scale(0);transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+  #selectScreen .card.sel{border-color:#f26d8d;
+    box-shadow:0 0 0 2.5px #f26d8d,0 6px 0 rgba(201,79,110,.28),
+      0 14px 26px rgba(242,109,141,.32)}
+  #selectScreen .card.sel::after{transform:scale(1)}
+
+  /* ---- options: no left label column, cards speak for themselves ---- */
+  body:not(.in-game) #selectScreen .pick-label{display:none!important}
+  body:not(.in-game) #selectScreen .optrow{gap:0}
+  #selectScreen .modepick.gamemode{gap:11px}
+  #selectScreen .gamemode .modebtn{position:relative;text-align:left;
+    border-radius:22px;border:3px solid transparent;padding:10px 13px;
+    display:flex;flex-direction:column;gap:2px;justify-content:center;
+    box-shadow:0 5px 0 rgba(120,90,130,.14),0 10px 20px rgba(120,90,130,.14)}
+  #gameModeLevels{background:linear-gradient(160deg,#e1f3fb,#ffffff)}
+  #gameModeChallenge{background:linear-gradient(160deg,#ffe3ec,#ffffff)}
+  #selectScreen .gamemode .mname{font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;
+    font-weight:400;font-size:21px;line-height:1.12}
+  #gameModeLevels .mname{color:#2b7ba3}
+  #gameModeChallenge .mname{color:#e8437f}
+  #selectScreen .gamemode .modebtn small{font-size:11.5px;line-height:1.5;
+    color:#9a7d68;font-weight:700;opacity:1;white-space:normal}
+  #selectScreen .gamemode .mbadge{position:absolute;top:9px;right:11px;font-size:18px}
+  #selectScreen .gamemode .modebtn.sel{transform:translateY(-3px) scale(1.02)}
+  #gameModeLevels.sel{border-color:#3d9bc4;background:linear-gradient(160deg,#cdeffb,#ffffff);
+    box-shadow:0 7px 0 rgba(43,123,163,.30),0 14px 26px rgba(61,155,196,.32)}
+  #gameModeChallenge.sel{border-color:#f26d8d;background:linear-gradient(160deg,#ffd9e8,#ffffff);
+    box-shadow:0 7px 0 rgba(201,79,110,.30),0 14px 26px rgba(242,109,141,.34)}
+  #selectScreen .diffpick .modebtn,#selectScreen .levelbtn{border-radius:999px;
+    border:2.5px solid #fff;background:linear-gradient(180deg,#fff,#fff5f9);
+    color:#8a6d58;box-shadow:0 4px 0 rgba(120,90,130,.14),0 8px 16px rgba(120,90,130,.12)}
+  #selectScreen .diffpick .modebtn.sel{border-color:#3d9bc4;background:#e1f3fb;color:#2b7ba3;
+    box-shadow:0 5px 0 rgba(43,123,163,.28),0 10px 20px rgba(61,155,196,.28)}
+  #selectScreen .diffpick .modebtn.hard.sel{border-color:#f26d8d;background:#ffe3ec;color:#e8437f;
+    box-shadow:0 5px 0 rgba(201,79,110,.28),0 10px 20px rgba(242,109,141,.3)}
+  #selectScreen .levelbtn.sel{border-color:#f26d8d;background:#ffe3ec;color:#e8437f;
+    box-shadow:0 5px 0 rgba(201,79,110,.28),0 10px 20px rgba(242,109,141,.3)}
+  #selectScreen .levelinfo{background:rgba(255,255,255,.88);border:2px dashed #ffb3cd;
+    border-radius:16px;color:#5b4636;box-shadow:0 6px 16px rgba(120,90,130,.12)}
+  #challengeName{border:2.5px solid #bfe9fb;color:#17324a;
+    box-shadow:0 4px 0 rgba(43,123,163,.16),0 8px 16px rgba(120,90,130,.12)}
+  #challengeName::placeholder{color:#a8bfce}
+  #challengeName:focus{border-color:#35bdef;box-shadow:0 0 0 3px rgba(53,189,239,.25)}
+  #nicknameSection.needs-name #challengeName{border-color:#f26d8d;background:#fff7fa}
+  .nickname-note{color:#2b7ba3;background:#e8f7ff;border-color:#bfe9fb}
+  #nicknameMsg,#nicknameDupNote{margin-left:2px}
+  #nicknameDupBtns,#rankRenameSubmitBtn{width:100%;margin-left:0}
+
+  /* ---- start + leaderboard: mole tiers ---- */
+  #selectScreen #startBtn{font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;font-weight:400;
+    letter-spacing:2px;border:3px solid rgba(255,255,255,.9);
+    background:linear-gradient(180deg,#ffb3c6,#f26d8d);
+    box-shadow:0 6px 0 #c94f6e,0 14px 28px rgba(242,109,141,.38)}
+  #selectScreen #startBtn:active{box-shadow:0 2px 0 #c94f6e}
+  #selectScreen .rank-home-btn{font-family:"ZCOOL KuaiLe","PingFang SC",sans-serif;font-weight:400;
+    letter-spacing:1px;color:#fff;border:3px solid rgba(255,255,255,.9);
+    background:linear-gradient(180deg,#a5dcf2,#3d9bc4);
+    box-shadow:0 5px 0 #2b7ba3,0 12px 24px rgba(61,155,196,.34)}
+  #selectScreen .rank-home-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #2b7ba3}
+  #selectScreen .howto{color:#a08a76}
+  #selectScreen .credit{color:#c49ab2}
+
+  /* ---- portrait one-screen sizing ---- */
+  html.vp-portrait body:not(.in-game) #selectScreen{gap:6px}
+  html.vp-portrait body:not(.in-game) .home-hero{padding-top:2px}
+  html.vp-portrait body:not(.in-game) #selectScreen h1.logo{
+    font-size:min(32px,8.3vw,calc(var(--vvh)*.045))!important;line-height:1.15}
+  html.vp-portrait body:not(.in-game) .hero-title-row{gap:5px;padding:0 4px}
+  html.vp-portrait body:not(.in-game) .hero-title-row .stick{width:22px;height:34px}
+  html.vp-portrait body:not(.in-game) #selectScreen .sub{
+    font-size:min(13.5px,calc(var(--vvh)*.019));padding:0;margin-top:3px}
+  html.vp-portrait body:not(.in-game) .select-left{gap:7px}
+  html.vp-portrait body:not(.in-game) #selectScreen .grid{
+    height:min(calc(var(--vvh)*.322),calc((min(100vw,540px) - 44px)*.687 + 38px));
+    max-width:470px;gap:9px}
+  html.vp-portrait body:not(.in-game) #selectScreen .card{border-radius:21px;padding:5px 2px 4px}
+  html.vp-portrait body:not(.in-game) #selectScreen .card .nm{font-size:12.5px}
+  html.vp-portrait body:not(.in-game) .select-right{gap:7px;margin-top:8px}
+  html.vp-portrait body:not(.in-game) #selectScreen .gamemode .modebtn{
+    min-height:clamp(62px,calc(var(--vvh)*.082),72px);font-size:15px;border-radius:22px}
+  html.vp-portrait body:not(.in-game) #selectScreen .diffpick .modebtn{
+    min-height:clamp(40px,calc(var(--vvh)*.056),46px);
+    font-size:clamp(13.5px,calc(var(--vvh)*.02),15px)}
+  html.vp-portrait body:not(.in-game) #selectScreen .levelbtn{
+    min-height:clamp(40px,calc(var(--vvh)*.056),46px)}
+  html.vp-portrait body:not(.in-game) #selectScreen .levelinfo{
+    margin-left:0;font-size:clamp(11.5px,calc(var(--vvh)*.0175),12.5px);
+    padding:6px 12px;line-height:1.5}
+  html.vp-portrait body:not(.in-game) #challengeName{
+    height:clamp(46px,calc(var(--vvh)*.066),52px)}
+  html.vp-portrait body:not(.in-game) #selectScreen .startrow{gap:8px}
+  html.vp-portrait body:not(.in-game) #selectScreen #startBtn{
+    min-height:clamp(52px,calc(var(--vvh)*.072),60px);
+    font-size:clamp(20px,calc(var(--vvh)*.028),23px)}
+  html.vp-portrait body:not(.in-game) #selectScreen .rank-home-btn{
+    width:100%;min-height:clamp(44px,calc(var(--vvh)*.062),50px);
+    font-size:clamp(16px,calc(var(--vvh)*.023),18px)}
+
+  /* landscape home keeps the hero compact */
+  html.short-stage .home-hero{grid-column:1/-1;display:flex;align-items:center;
+    justify-content:center;gap:14px}
+  html.short-stage .bnd-eyebrow{display:none}
+  html.short-stage .hero-title-row .stick{width:19px;height:30px}
+  html.short-stage #selectScreen .sub{margin:0}
+  html.short-stage .sec-title{display:none}
+
+  /* wide screens: use the room like the mole home does */
+  @media (min-width:900px){
+    body:not(.in-game) .wrap{max-width:700px}
+    body:not(.in-game) #selectScreen .grid{max-width:600px}
+    body:not(.in-game) #selectScreen h1.logo{font-size:44px!important}
+  }
+
+  /* ===== school corridor redo ===== */
+  #arena{background:#fff6ea}
+  .ceiling{background:linear-gradient(180deg,#ffffff,#fdf3f7);
+    border-bottom:3px solid #bfe9fb;box-shadow:0 6px 14px rgba(120,90,130,.10)}
+  .lamp{background:linear-gradient(180deg,#ffffff,#dff3ff);border:2.5px solid #fff;
+    box-shadow:0 0 22px 8px rgba(53,189,239,.38)}
+  .lamp::before{background:rgba(43,123,163,.45)}
+  .f1 .wall{background:linear-gradient(180deg,#fffaf2 0%,#eef8ff 62%,#e2f2fd 100%)}
+  .f2 .wall{background:linear-gradient(180deg,#fffaf2 0%,#fff2f7 62%,#ffe6f0 100%)}
+  .f3 .wall{background:linear-gradient(180deg,#fffaf2 0%,#fff7ea 62%,#ffefd6 100%)}
+  .wall::before{opacity:.10}
+  /* wainscot: pale panel band + white chair rail */
+  .wall::after{height:23%;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 3px,transparent 3px 118px),
+      linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 30%),
+      linear-gradient(180deg,#cdeffb,#a5dcf2);
+    border-top:5px solid #ffffff;
+    box-shadow:0 -2px 0 rgba(53,189,239,.35),inset 0 -8px 14px rgba(43,123,163,.14)}
+  .f2 .wall::after{background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 3px,transparent 3px 118px),
+      linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 30%),
+      linear-gradient(180deg,#ffd9e8,#ffb3cd);
+    box-shadow:0 -2px 0 rgba(242,109,141,.30),inset 0 -8px 14px rgba(201,79,110,.14)}
+  .f3 .wall::after{background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 3px,transparent 3px 118px),
+      linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 30%),
+      linear-gradient(180deg,#ffe9c9,#ffd9a8);
+    box-shadow:0 -2px 0 rgba(232,169,12,.28),inset 0 -8px 14px rgba(190,130,40,.14)}
+  /* tidy windows: white frame, cross mullion, sill */
+  .win{border-radius:16px;border:6px solid #ffffff;
+    background:
+      linear-gradient(115deg,rgba(255,255,255,.55) 0 18%,transparent 32%),
+      linear-gradient(180deg,#a5dcf2 0%,#dff3ff 58%,#eafff2 100%);
+    box-shadow:0 8px 18px rgba(90,140,190,.20),inset 0 0 0 2px rgba(53,189,239,.35),
+      0 5px 0 rgba(255,255,255,.9)}
+  .win::before{content:"";left:0;right:0;top:50%;width:auto;height:5px;
+    background:rgba(255,255,255,.96);border-radius:0;opacity:1;box-shadow:none;
+    transform:translateY(-50%)}
+  .win::after{width:5px;background:rgba(255,255,255,.96);box-shadow:none}
+  /* BND blue house doors */
+  .door{border:5px solid #ffffff;border-radius:18px 18px 6px 6px;
+    background:
+      linear-gradient(90deg,rgba(255,255,255,.30),transparent 34%,rgba(13,90,130,.18) 90%),
+      linear-gradient(180deg,#4fc3f0,#1ca9e1 58%,#1493c9);
+    box-shadow:0 10px 20px rgba(13,110,160,.28),inset 0 0 0 3px rgba(255,255,255,.45),
+      inset 0 -14px 20px rgba(13,90,130,.22)}
+  .door::before{border:3.5px solid rgba(255,255,255,.95);
+    background:linear-gradient(180deg,#eaf8ff,#bfe9fb)}
+  .door::after{background:radial-gradient(circle at 35% 32%,#fff3bf,#ffd93d 62%,#e8a90c)}
+  .door-house{position:absolute;left:50%;top:52%;width:34%;aspect-ratio:1;
+    transform:translateX(-50%);opacity:.95;pointer-events:none;
+    filter:drop-shadow(0 2px 3px rgba(13,90,130,.35))}
+  .door-house svg{width:100%;height:100%;display:block}
+  .roomsign{background:#ffffff;border:2.5px solid #a5dcf2;color:#2b7ba3;
+    box-shadow:0 4px 10px rgba(90,140,190,.22)}
+  .roomsign::before,.roomsign::after{background:rgba(43,123,163,.45)}
+  /* one small board, muted */
+  .board{border:7px solid #d9b48c;border-radius:12px;
+    background:radial-gradient(circle at 18% 22%,rgba(255,255,255,.13) 0 30px,transparent 48px),
+      linear-gradient(180deg,#35755c,#285c47);
+    box-shadow:0 10px 20px rgba(70,45,25,.24),inset 0 0 0 3px rgba(255,255,255,.16),
+      inset 0 -12px 0 rgba(0,0,0,.12)}
+  /* poster + clock: quiet BND / school accents */
+  .poster{position:absolute;top:15%;width:88px;height:min(31%,148px);z-index:1;
+    background:#ffffff;border:4px solid #ffffff;border-radius:10px;
+    box-shadow:0 8px 18px rgba(90,140,190,.22),inset 0 0 0 2px #dff3ff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+  .poster-house{width:44px;height:44px;display:block}
+  .poster-house svg{width:100%;height:100%}
+  .poster-word{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:8.5px;
+    letter-spacing:.14em;color:#2b7ba3}
+  .wallclock{position:absolute;top:14%;width:54px;height:54px;z-index:1;
+    background:#ffffff;border:5px solid #a5dcf2;border-radius:50%;
+    box-shadow:0 8px 18px rgba(90,140,190,.22)}
+  .wallclock::before{content:"";position:absolute;left:50%;top:50%;width:4px;height:15px;
+    background:#2b7ba3;border-radius:2px;transform-origin:50% 0;
+    transform:translateX(-50%) rotate(305deg)}
+  .wallclock::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:19px;
+    background:#f26d8d;border-radius:2px;transform-origin:50% 0;
+    transform:translateX(-50%) rotate(55deg)}
+  /* pale wood floor + skirting line */
+  .floorstrip{border-top:6px solid #ffffff;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,0) 26%),
+      repeating-linear-gradient(180deg,transparent 0 15px,rgba(170,115,60,.16) 15px 17px),
+      repeating-linear-gradient(90deg,transparent 0 92px,rgba(170,115,60,.14) 92px 94px),
+      linear-gradient(180deg,#f6ddba,#eec493);
+    box-shadow:inset 0 -14px 22px rgba(170,115,60,.20)}
+  .stairsign{background:linear-gradient(180deg,#4fc3f0,#1ca9e1);
+    box-shadow:0 6px 16px rgba(28,169,225,.45)}
+  /* rooftop: soft sky, pale skyline, tiled floor */
+  .roof .wall{background:linear-gradient(180deg,#7ec8f2 0%,#bfe9fb 52%,#eaf8ff 82%,#fff3d9 100%)}
+  .roof .wall::after{display:none}
+  .sun{width:64px;height:64px;background:radial-gradient(circle at 42% 40%,#fffbe0,#ffe9a8 60%,#ffd93d);
+    box-shadow:0 0 34px 16px rgba(255,233,168,.55)}
+  .skyline{opacity:.5;background:
+      repeating-linear-gradient(180deg,rgba(255,255,255,.8) 0 10px,transparent 10px 26px),
+      linear-gradient(180deg,#cdeffb,#a5dcf2)}
+  .fence{border-top:6px solid #ffffff;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.95) 0 6px,transparent 6px 46px)}
+  .roof .floorstrip{border-top:6px solid #ffffff;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0) 28%),
+      repeating-linear-gradient(180deg,transparent 0 15px,rgba(90,140,190,.18) 15px 17px),
+      repeating-linear-gradient(90deg,transparent 0 92px,rgba(90,140,190,.16) 92px 94px),
+      linear-gradient(180deg,#d9ecf8,#b9d6ea)}
+  .board{height:min(32%,196px)}
+  .win{height:min(34%,248px)}
+  /* director nameplate stays readable facing left */
+  .dir-plate-text{transform-box:fill-box;transform-origin:center}
+  .ent.face-left .dir-plate-text{transform:scaleX(-1)}
+
 </style>
 </head>
 <body>
@@ -2505,18 +2873,21 @@
 <div class="wrap">
 
   <section id="selectScreen">
-    <h1 class="logo"><span class="blue">BBNEXDO</span> 电眼游戏</h1>
-    <p class="sub">跑遍全校放电，带走宝宝们 ⚡</p>
+    <div class="home-hero">
+      <p class="bnd-eyebrow"><span class="eyebrow-house"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 L97 46 L83 46 L83 96 L59 96 L59 67 L41 67 L41 96 L17 96 L17 46 L3 46 Z" fill="#1ca9e1"/></svg></span>BOYNEXTDOOR<span class="eyebrow-heart">♡</span></p>
+      <div class="hero-title-row"><span class="stick left" aria-hidden="true"><svg viewBox="0 0 60 92" aria-hidden="true"><path d="M30 3 L56 27 L48 27 L48 58 L37 58 L37 42 Q37 35 30 35 Q23 35 23 42 L23 58 L12 58 L12 27 L4 27 Z" fill="#35bdef" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/><rect x="25" y="60" width="10" height="26" rx="5" fill="#bfe9fb" stroke="#ffffff" stroke-width="3"/><circle cx="30" cy="70" r="2.6" fill="#ff8fb5"/></svg></span><h1 class="logo"><span class="blue">BBNEXDO</span> <span class="pinkword">电眼游戏</span></h1><span class="stick right" aria-hidden="true"><svg viewBox="0 0 60 92" aria-hidden="true"><path d="M30 3 L56 27 L48 27 L48 58 L37 58 L37 42 Q37 35 30 35 Q23 35 23 42 L23 58 L12 58 L12 27 L4 27 Z" fill="#35bdef" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/><rect x="25" y="60" width="10" height="26" rx="5" fill="#bfe9fb" stroke="#ffffff" stroke-width="3"/><circle cx="30" cy="70" r="2.6" fill="#ff8fb5"/></svg></span></div>
+      <p class="sub">跑遍全校放电，带走宝宝们 ⚡</p>
+    </div>
     <div class="select-left">
-    <p class="pick-title">选一个宝宝去学校放电吧</p>
+    <div class="sec-title"><svg class="sec-ico" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34C8 25 4 17 8 10c3-5 10-5 12 1 2-6 9-6 12-1 4 7 0 15-12 24z" fill="#ff9fb6"/></svg>选一个宝宝去学校放电吧<span class="hint" id="pickHint">选 1 个</span></div>
     <div class="grid" id="pickGrid"></div>
     </div>
     <div class="select-right">
     <div class="optrow">
     <p class="pick-label">模式</p>
     <div class="modepick gamemode" role="group" aria-label="模式选择" style="margin-top:0">
-      <button class="modebtn sel" id="gameModeLevels" type="button" aria-pressed="true">🏫 闯关模式<small>逐关冲目标分</small></button>
-      <button class="modebtn" id="gameModeChallenge" type="button" aria-pressed="false">🔥 挑战模式<small>90秒，拼最高分</small></button>
+      <button class="modebtn sel" id="gameModeLevels" type="button" aria-pressed="true"><span class="mbadge">🏫</span><span class="mname">闯关模式</span><small>四关逐关冲目标分<br>90秒跑遍全校</small></button>
+      <button class="modebtn" id="gameModeChallenge" type="button" aria-pressed="false"><span class="mbadge">🔥</span><span class="mname">挑战模式</span><small>90秒倒计时拼最高分<br>上云端排行榜</small></button>
     </div>
     </div>
     <div id="nicknameSection" style="display:none">
@@ -2541,7 +2912,7 @@
     <div id="diffSection" class="optrow">
       <p class="pick-label">难度</p>
       <div class="modepick diffpick" role="group" aria-label="难度选择" style="margin-top:0">
-        <button class="modebtn sel" id="diffEasy" type="button" aria-pressed="true">🌸 简单<small>情敌弱 · 主任慢</small></button>
+        <button class="modebtn sel" id="diffEasy" type="button" aria-pressed="true">🌸 简单<small>情敌弱 · 方主任慢</small></button>
         <button class="modebtn hard" id="diffHard" type="button" aria-pressed="false">🔥 困难<small>目标高 · 情敌强</small></button>
       </div>
     </div>
@@ -2555,7 +2926,7 @@
       <button class="rank-home-btn" id="rankHomeBtn" type="button">🏆 挑战排行榜</button>
     </div>
     </div>
-    <p class="howto"><b>长按宝宝</b>放电（滑开停）♡ <b>左右键</b>移动 ♡ 同层10秒主任来</p>
+    <p class="howto"><b>长按宝宝</b>放电（滑开停）♡ <b>左右键</b>移动 ♡ 同层10秒方主任来</p>
     <p class="credit">♡ Threads @imoo2311 ♡<br>♡ GitHub @oo2311 ♡</p>
   </section>
 
@@ -2572,8 +2943,8 @@
         <span class="clock-bar" aria-hidden="true"><i id="clockBar"></i></span>
       </div>
       <span class="pill scorepill" id="scorePill"><span id="scoreText">⭐ 0</span><span class="score-sub"><span id="levelText">第1关·简单</span> · 💗我<span class="mine" id="mineNum">0</span>·敌<span class="theirs" id="theirsNum">0</span></span></span>
-      <span class="pill maskchip" id="maskPill" title="面具：能挡主任一次">🎭</span>
-      <span class="pill dirwatch" id="dirWatch" title="主任警戒：同一层累计放电10秒，主任5秒倒计时后冲过来；松手不清零，换层才清零"><span class="dw-lab">主任警戒</span><span class="dw-bar"><span class="dw-fill" id="dirWatchFill"></span></span><span class="dw-sec" id="dirWatchSec">0s</span></span>
+      <span class="pill maskchip" id="maskPill" title="面具：能挡方主任一次">🎭</span>
+      <span class="pill dirwatch" id="dirWatch" title="方主任警戒：同一层累计放电10秒，方主任5秒倒计时后冲过来；松手不清零，换层才清零"><span class="dw-lab">方主任警戒</span><span class="dw-bar"><span class="dw-fill" id="dirWatchFill"></span></span><span class="dw-sec" id="dirWatchSec">0s</span></span>
       <button class="iconbtn" id="menuBtn" type="button" aria-label="设置菜单" aria-expanded="false">☰</button>
       <div id="hudMenu" role="group" aria-label="设置">
         <div class="menurow"><span>背景音乐</span><button class="menubtn off" id="musicBtn" type="button" aria-label="背景音乐开关">♪</button></div>
@@ -2586,9 +2957,9 @@
       <div id="world"><div id="bg"></div></div>
       <canvas id="fx"></canvas>
       <div class="floorlabel" id="floorLabel">1F 走廊</div>
-      <div class="warn" id="warn">主任来了，别碰到她！</div>
+      <div class="warn" id="warn">方主任来了，别碰到他！</div>
       <div id="toast"></div>
-      <div id="dirAlarm" aria-hidden="true"><span class="da-clock">⏰</span><span class="da-num">5</span><span class="da-text">主任即将到来！</span></div>
+      <div id="dirAlarm" aria-hidden="true"><span class="da-clock">⏰</span><span class="da-num">5</span><span class="da-text">方主任即将到来！</span></div>
       <div class="banner" id="banner"></div>
       <div id="pinkFlash"></div>
       <div class="bigword" id="bigWord"></div>
@@ -2691,7 +3062,7 @@ var LEVELS=[
   {name:"第2关",goalEasy:35000,goalHard:55000,rivalsEasy:2,rivalsHard:2,
    rivalMul:1.00,dirMul:1.00,needMul:1.00,desc:"情敌认真起来了，记得抢闪光宝宝"},
   {name:"第3关",goalEasy:45000,goalHard:65000,rivalsEasy:2,rivalsHard:3,
-   rivalMul:1.08,dirMul:1.08,needMul:1.08,desc:"情敌到处抢，主任巡逻更快"},
+   rivalMul:1.08,dirMul:1.08,needMul:1.08,desc:"情敌到处抢，方主任巡逻更快"},
   {name:"第4关",goalEasy:60000,goalHard:75000,rivalsEasy:2,rivalsHard:3,
    rivalMul:1.15,dirMul:1.15,needMul:1.15,desc:"决战！不抢闪光宝宝很难通关"}
 ];
@@ -2848,38 +3219,58 @@ function girlSVG(hair,dress,bow){
   '<ellipse cx="40" cy="131" rx="9" ry="5.4" fill="#5b2a4a"/><ellipse cx="60" cy="131" rx="9" ry="5.4" fill="#5b2a4a"/>'+
   '<circle cx="40" cy="128" r="2.6" fill="'+bow+'"/><circle cx="60" cy="128" r="2.6" fill="'+bow+'"/></svg>';
 }
+/* 方主任: a cute cartoon bald, chubby director — shiny bald head,
+   round face, big belly in a suit, round glasses, whistle on a red
+   lanyard, nameplate on his chest. Drawn, never a photo. */
 function directorSVG(){
-  return '<svg viewBox="0 0 100 140" aria-hidden="true">'+
-  '<circle cx="50" cy="13" r="11.5" fill="#6b6b7a"/>'+
-  '<ellipse cx="45" cy="9" rx="5" ry="3" fill="#ffffff" opacity=".35" transform="rotate(-20 45 9)"/>'+
-  '<circle cx="61" cy="17" r="3.4" fill="#ffd93d" stroke="#fff" stroke-width="1.2"/>'+
-  '<ellipse cx="50" cy="45" rx="28" ry="31" fill="#55555f"/>'+
-  '<circle cx="50" cy="49" r="22.5" fill="#ffdec4"/>'+
-  '<path d="M28 45 Q31 23 50 23 Q69 23 72 45 Q61 32 50 34 Q39 32 28 45Z" fill="#55555f"/>'+
-  '<path d="M33 41 L46 45 M67 41 L54 45" stroke="#3a3a44" stroke-width="3" stroke-linecap="round"/>'+
-  '<circle cx="41" cy="51" r="8.4" fill="rgba(200,235,255,.28)" stroke="#333" stroke-width="2.7"/>'+
-  '<circle cx="59" cy="51" r="8.4" fill="rgba(200,235,255,.28)" stroke="#333" stroke-width="2.7"/>'+
-  '<path d="M49.4 51 L50.6 51 M32.6 49 L27 46 M67.4 49 L73 46" stroke="#333" stroke-width="2.4"/>'+
-  '<circle cx="41" cy="52" r="2.5" fill="#222"/><circle cx="59" cy="52" r="2.5" fill="#222"/>'+
-  '<path d="M36 46 L43 55 M54 46 L61 55" stroke="#ffffff" stroke-width="2" opacity=".65"/>'+
-  '<ellipse cx="33" cy="60" rx="4.8" ry="3" fill="#ffc4b3"/><ellipse cx="67" cy="60" rx="4.8" ry="3" fill="#ffc4b3"/>'+
-  '<path d="M44 65 Q50 61.5 56 65" stroke="#a03a3a" stroke-width="2.7" fill="none" stroke-linecap="round"/>'+
-  '<circle cx="27" cy="58" r="2.6" fill="#ffd93d"/><circle cx="73" cy="58" r="2.6" fill="#ffd93d"/>'+
-  '<path d="M35 76 L20 97" stroke="#3d4a6b" stroke-width="10.5" stroke-linecap="round"/>'+
-  '<path d="M65 76 L80 93" stroke="#3d4a6b" stroke-width="10.5" stroke-linecap="round"/>'+
-  '<circle cx="19" cy="99" r="5" fill="#ffdec4"/><circle cx="81" cy="94" r="5" fill="#ffdec4"/>'+
-  '<path d="M81 94 L95 64" stroke="#a9744f" stroke-width="4.4" stroke-linecap="round"/>'+
-  '<path d="M95 57 L97.6 62.4 L103 63 L99 66.8 L100.2 72 L95 69.4 L89.8 72 L91 66.8 L87 63 L92.4 62.4Z" fill="#ffd93d" stroke="#fff" stroke-width="1.2" transform="translate(-5 -2)"/>'+
-  '<path d="M33 72 L67 72 L70 104 L30 104 Z" fill="#3d4a6b"/>'+
-  '<path d="M43 72 L50 85 L57 72 L57 98 L43 98 Z" fill="#ffffff"/>'+
-  '<path d="M43 72 L50 85 L45 98 L38 80Z M57 72 L50 85 L55 98 L62 80Z" fill="#2e3a56"/>'+
-  '<path d="M50 79 L45.5 89 L50 103 L54.5 89Z" fill="#c22e3e"/>'+
-  '<circle cx="38" cy="94" r="2.2" fill="#ffd93d"/><circle cx="62" cy="94" r="2.2" fill="#ffd93d"/>'+
-  '<path d="M30 104 L70 104 L74 116 Q50 121 26 116Z" fill="#2e3a56"/>'+
-  '<path d="M40 106 L38 116 M50 107 L50 118 M60 106 L62 116" stroke="#ffffff" stroke-width="2" opacity=".3"/>'+
-  '<path d="M42 116 L42 128" stroke="#ffdec4" stroke-width="8.5" stroke-linecap="round"/>'+
-  '<path d="M58 116 L58 128" stroke="#ffdec4" stroke-width="8.5" stroke-linecap="round"/>'+
-  '<path d="M34 134 L46 134 L44 128 L37 128Z M54 134 L66 134 L63 128 L56 128Z" fill="#22222c"/></svg>';
+  return '<svg viewBox="0 0 116 140" aria-hidden="true">'+
+  /* short legs + wide shoes, feet on the ground */
+  '<path d="M42 116 L41 130 M74 116 L75 130" stroke="#2e3a56" stroke-width="13" stroke-linecap="round"/>'+
+  '<ellipse cx="38" cy="134" rx="13" ry="5.5" fill="#22222c"/><ellipse cx="78" cy="134" rx="13" ry="5.5" fill="#22222c"/>'+
+  '<ellipse cx="34" cy="132" rx="5" ry="2" fill="#ffffff" opacity=".35"/><ellipse cx="74" cy="132" rx="5" ry="2" fill="#ffffff" opacity=".35"/>'+
+  /* arms akimbo: sleeves out to the sides, hands on his hips */
+  '<path d="M26 82 Q8 92 14 108" stroke="#3d4a6b" stroke-width="13" fill="none" stroke-linecap="round"/>'+
+  '<path d="M90 82 Q108 92 102 108" stroke="#3d4a6b" stroke-width="13" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="16" cy="110" r="6.5" fill="#ffd9b8"/><circle cx="100" cy="110" r="6.5" fill="#ffd9b8"/>'+
+  /* big round belly in a navy suit */
+  '<path d="M58 66 C34 66 20 84 20 102 C20 120 36 128 58 128 C80 128 96 120 96 102 C96 84 82 66 58 66Z" fill="#3d4a6b"/>'+
+  '<path d="M58 66 C46 66 38 76 37 92 C36 108 44 124 58 128 C72 124 80 108 79 92 C78 76 70 66 58 66Z" fill="#ffffff"/>'+
+  '<path d="M40 68 L58 88 L44 126 L30 118 C24 100 28 78 40 68Z" fill="#2e3a56"/>'+
+  '<path d="M76 68 L58 88 L72 126 L86 118 C92 100 88 78 76 68Z" fill="#2e3a56"/>'+
+  /* straining suit buttons + belt under the belly */
+  '<circle cx="45" cy="104" r="2.6" fill="#ffd93d"/><circle cx="71" cy="104" r="2.6" fill="#ffd93d"/>'+
+  '<path d="M34 122 Q58 130 82 122 L82 128 Q58 135 34 128Z" fill="#22222c"/>'+
+  '<rect x="52" y="123" width="12" height="7" rx="2" fill="none" stroke="#ffd93d" stroke-width="2.4"/>'+
+  /* short red tie riding over the belly */
+  '<path d="M58 72 L53 80 L58 102 L63 80Z" fill="#c22e3e"/>'+
+  '<circle cx="58" cy="72" r="4" fill="#a31f30"/>'+
+  /* chest nameplate: 方主任 */
+  '<g transform="rotate(-4 30 88)"><rect x="16" y="82" width="29" height="13" rx="3" fill="#ffffff" stroke="#ffd93d" stroke-width="1.8"/>'+
+  '<text class="dir-plate-text" x="30.5" y="92" font-size="9" font-weight="900" fill="#c22e3e" text-anchor="middle" font-family="inherit">方主任</text></g>'+
+  /* whistle on a red lanyard, resting on the belly */
+  '<path d="M44 68 L56 96 M72 68 L60 96" stroke="#e03131" stroke-width="2.6" fill="none"/>'+
+  '<path d="M50 96 L68 96 L68 103 Q68 109 61 109 L57 109 Q50 109 50 102Z" fill="#dfe6ee" stroke="#8a97a8" stroke-width="1.8"/>'+
+  '<circle cx="59" cy="102" r="3" fill="#8a97a8"/><rect x="63" y="92" width="7" height="5" rx="1.6" fill="#e03131"/>'+
+  /* ears with grey side tufts */
+  '<circle cx="25" cy="46" r="7" fill="#ffd9b8"/><circle cx="91" cy="46" r="7" fill="#ffd9b8"/>'+
+  '<path d="M20 34 Q14 44 20 54 Q26 46 25 36Z" fill="#9a9aa8"/><path d="M96 34 Q102 44 96 54 Q90 46 91 36Z" fill="#9a9aa8"/>'+
+  /* shiny bald round head */
+  '<circle cx="58" cy="42" r="31" fill="#ffd9b8"/>'+
+  '<ellipse cx="44" cy="22" rx="13" ry="7" fill="#ffffff" opacity=".75" transform="rotate(-22 44 22)"/>'+
+  '<circle cx="36" cy="16" r="3" fill="#ffffff" opacity=".9"/>'+
+  '<path d="M38 66 Q58 76 78 66 Q70 74 58 74 Q46 74 38 66Z" fill="#f4c49c"/>'+
+  /* stern-but-cute brows over round glasses */
+  '<path d="M34 36 L50 41 M82 36 L66 41" stroke="#5a5a66" stroke-width="4" stroke-linecap="round"/>'+
+  '<circle cx="44" cy="47" r="11" fill="rgba(200,235,255,.30)" stroke="#33333d" stroke-width="3"/>'+
+  '<circle cx="72" cy="47" r="11" fill="rgba(200,235,255,.30)" stroke="#33333d" stroke-width="3"/>'+
+  '<path d="M55 46 L61 46 M33 44 L26 42 M83 44 L90 42" stroke="#33333d" stroke-width="2.8"/>'+
+  '<circle cx="46" cy="48" r="2.8" fill="#222"/><circle cx="74" cy="48" r="2.8" fill="#222"/>'+
+  '<path d="M38 41 L45 52 M66 41 L73 52" stroke="#ffffff" stroke-width="2.2" opacity=".7"/>'+
+  '<ellipse cx="58" cy="56" rx="4.6" ry="3.6" fill="#f4b183"/>'+
+  '<ellipse cx="34" cy="58" rx="6" ry="3.8" fill="#ffb59e"/><ellipse cx="82" cy="58" rx="6" ry="3.8" fill="#ffb59e"/>'+
+  /* grey moustache + small shouting mouth */
+  '<path d="M58 61 Q48 56 41 61 Q47 67 58 64 Q69 67 75 61 Q68 56 58 61Z" fill="#9a9aa8"/>'+
+  '<ellipse cx="58" cy="68" rx="4.4" ry="3.4" fill="#a03a3a"/></svg>';
 }
 
 /* ================= audio (music default OFF) ================= */
@@ -3071,6 +3462,7 @@ BABIES.forEach(function(b){
     var cards=grid.querySelectorAll(".card");
     for(var i=0;i<cards.length;i++)cards[i].classList.remove("sel");
     btn.classList.add("sel");
+    var ph=$("pickHint"); if(ph)ph.textContent="已选 "+b.name;
     updateSelectUI();
   });
   grid.appendChild(btn);
@@ -3166,7 +3558,7 @@ function updateSelectUI(){
   });
   if(ch){
     $("levelInfo").innerHTML="挑战模式：<b>90秒倒计时</b>，时间到/LOVE耗尽结算上榜<br>"+
-      "90秒内越打越难：情敌主任越来越强，宝宝也越来越难电 · "+
+      "90秒内越打越难：情敌和方主任越来越强，宝宝也越来越难电 · "+
       (challengeBest.score>0
         ?"最高纪录 <b>"+fmt(challengeBest.score)+" 分</b>（带走 "+challengeBest.babies+" 个宝宝）"
         :"还没有纪录，来打第一局上排行榜吧！");
@@ -3408,10 +3800,12 @@ function buildBg(floor){
       html+='<div class="win" style="left:'+x+'px"></div>';
     });
     doorX.forEach(function(x,i){
-      html+='<div class="door" style="left:'+x+'px"></div>'+
+      html+='<div class="door" style="left:'+x+'px"><span class="door-house"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 L97 46 L83 46 L83 96 L59 96 L59 67 L41 67 L41 96 L17 96 L17 46 L3 46 Z" fill="rgba(255,255,255,.92)"/></svg></span></div>'+
             '<div class="roomsign" style="left:calc('+x+'px + var(--doorw) / 2)">'+f.rooms[i]+'</div>';
     });
     html+='<div class="board" style="left:872px">'+f.board+'</div>';
+    html+='<div class="poster" style="left:558px"><span class="poster-house"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 L97 46 L83 46 L83 96 L59 96 L59 67 L41 67 L41 96 L17 96 L17 46 L3 46 Z" fill="#1ca9e1"/></svg></span><span class="poster-word">BOYNEXTDOOR</span></div>';
+    html+='<div class="wallclock" style="left:1496px"></div>';
   }
   var stair=function(flip){
     var steps=flip?'M150 200 L150 172 L122 172 L122 144 L94 144 L94 116 L66 116 L66 88 L38 88 L38 60 L10 60 L10 200 Z'
@@ -3419,9 +3813,9 @@ function buildBg(floor){
     var rail=flip?'M146 150 L14 42':'M4 150 L136 42';
     return '<svg viewBox="0 0 150 200" preserveAspectRatio="none" aria-hidden="true">'+
       '<defs><linearGradient id="stairG" x1="0" y1="0" x2="0" y2="1">'+
-      '<stop offset="0" stop-color="#f2d3ac"/><stop offset="1" stop-color="#d9a877"/></linearGradient></defs>'+
-      '<path d="'+steps+'" fill="url(#stairG)" stroke="#b98d5e" stroke-width="4"/>'+
-      '<path d="'+rail+'" stroke="#ff8fb5" stroke-width="7" stroke-linecap="round" fill="none"/>'+
+      '<stop offset="0" stop-color="#f6ddba"/><stop offset="1" stop-color="#e8c491"/></linearGradient></defs>'+
+      '<path d="'+steps+'" fill="url(#stairG)" stroke="#d9b48c" stroke-width="4"/>'+
+      '<path d="'+rail+'" stroke="#35bdef" stroke-width="7" stroke-linecap="round" fill="none"/>'+
       '<circle cx="'+(flip?14:136)+'" cy="42" r="8" fill="#ff4d84" stroke="#fff" stroke-width="3"/></svg>';
   };
   html+='<div class="stairzone" style="left:6px">'+stair(false)+'</div>'+
@@ -3670,9 +4064,9 @@ function startGame(){
   spawnGuards(spR,[-300,-110,110,300],[-220,-80,80,220]);
   spawnSeller();
 
-  /* patrol director starts a floor away and walks the school on her own */
-  director=baseEnt(makeEl("is-director",directorSVG(),"巡逻主任"),1600,1,babyH()*1.14,100/140);
-  director.scale=1.14; director.kind="director";
+  /* patrol director starts a floor away and walks the school on his own */
+  director=baseEnt(makeEl("is-director",directorSVG(),"方主任"),1600,1,babyH()*1.10,116/140);
+  director.scale=1.10; director.kind="director";
   director.destX=90; director.pauseUntil=0;
   var dc=document.createElement("div");
   dc.className="dir-count";
@@ -4786,7 +5180,7 @@ function challengeEscalation(dt){
     sfxFever();
   }else if(elapsed>=45&&!challengeEscalation._t1){
     challengeEscalation._t1=true;
-    toast("⚡ 主任加速啦！宝宝更难电，LOVE 消耗加快");
+    toast("⚡ 方主任加速啦！宝宝更难电，LOVE 消耗加快");
   }else if(elapsed>=70&&!challengeEscalation._t2){
     challengeEscalation._t2=true;
     toast("🔥 最后20秒压力拉满！守住 LOVE 拼最高分");
@@ -5045,7 +5439,7 @@ function step(dt){
         tone(1047,0.14,"sine",0.14); tone(1319,0.18,"sine",0.13,0.07);
       }else{
         maskHeld=true;
-        popup(it.x,groundY-120,"拿到面具🎭 能挡主任一次","#1d6fd1");
+        popup(it.x,groundY-120,"拿到面具🎭 能挡方主任一次","#1d6fd1");
         tone(784,0.14,"sine",0.14); tone(1047,0.18,"sine",0.13,0.08);
       }
       it.el.remove();
@@ -5295,7 +5689,7 @@ function stepDirector(dt){
           dirGraceUntil=elapsed+0.8;
           seedTrail(d);
         }
-        popup(d.x,groundY-d.h-30,"主任发现啦！","#e03131");
+        popup(d.x,groundY-d.h-30,"方主任发现啦！","#e03131");
       }
     }
   }
@@ -5356,7 +5750,7 @@ function stepDirector(dt){
   d.el.classList.toggle("idle",!moving);
   d.el.classList.toggle("alert",dirChasing||(sameFloor&&distP<340&&!isBeauty()));
   var warnEl=$("warn");
-  warnEl.textContent=dirChasing?"主任冲过来啦！换层躲开！":"主任来了，别碰到她！";
+  warnEl.textContent=dirChasing?"方主任冲过来啦！换层躲开！":"方主任来了，别碰到他！";
   warnEl.style.display=((dirChasing&&sameFloor)||
     (sameFloor&&distP<340&&distP>=70&&!isBeauty()))?"block":"none";
   recordTrail(d);
@@ -5371,7 +5765,7 @@ function stepDirector(dt){
       d.el.classList.add("fallen");
       setTimeout(function(){ d.el.classList.remove("fallen"); },1500);
       haptic(30,true);
-      showBanner("面具挡住主任啦！");
+      showBanner("面具挡住方主任啦！");
       popup(player.x,groundY-player.h-26,"🎭 面具挡住啦，不掉心不丢宝宝","#1d6fd1");
       sfxFever();
       blownCooldownUntil=elapsed+2.6;
@@ -5400,7 +5794,7 @@ function stepDirector(dt){
           badgeOf(lost).style.display="";
         burstStars(lost.x,groundY-lost.h*0.9,6,false);
       }
-      showBanner("被主任吹飞啦！");
+      showBanner("被方主任吹飞啦！");
       popup(player.x,groundY-player.h-26,
         lost?"-1颗心 · 最新宝宝跑掉啦":"-1颗心","#e03131");
       if(lost)popup(lost.x,groundY-lost.h-62,
@@ -5463,8 +5857,9 @@ function updateChainBadge(owner){
   var txt="+"+hidden;
   if(owner.badgeEl.textContent!==txt)owner.badgeEl.textContent=txt;
   owner.badgeEl.style.background=(owner===player)?"#ff4d84":(owner.hair||"#7a5cff");
-  var bx=tail.x-(tail.face||1)*((tail.w||60)*0.62+20);
-  var by=groundY-(tail.h||100)*0.58;
+  var inParade=phase==="parade"&&owner===player;
+  var bx=tail.x-(tail.face||1)*((tail.w||60)*(inParade?0.52:0.62)+(inParade?9:20));
+  var by=groundY-(tail.h||100)*(inParade?0.50:0.58);
   owner.badgeEl.style.display="block";
   owner.badgeEl.style.transform="translate("+bx+"px,"+by+"px) translate(-50%,-50%)";
 }
@@ -5477,7 +5872,7 @@ function place(e){
   e.el.style.transform="translate("+(e.x+(phase==="play"?(e.recoilOff||0):0))+"px,"+(groundY-(e.lift||0))+"px) translate(-50%,-100%)";
   e.el.style.zIndex=String(e.kind==="player"?56:(e.kind==="director"?54:
     (e.kind==="rival"?42:(e.state==="charmed"?38:30))));
-  if(e.inner)e.inner.style.transform="scaleX("+e.face+")";
+  if(e.inner)e.inner.style.transform="scaleX("+e.face+")"; e.el.classList.toggle("face-left",e.face<0);
 }
 function placeItem(it){
   var visible=it.floor===player.floor&&phase==="play";
@@ -5701,7 +6096,7 @@ function endingFor(finalScore,mineCount,loveOut){
 /* vehicle geometry in babyH units: width, height, deck lift (player feet) */
 var VEHICLES={
   3:{w:2.05,h:0.72,lift:0.40},   /* 小推车 */
-  4:{w:2.10,h:1.66,lift:0.42},   /* 花车 */
+  4:{w:2.70,h:2.00,lift:0.55},   /* 花车 */
   5:{w:3.65,h:1.70,lift:0.36},   /* 轿子 */
   6:{w:3.65,h:1.74,lift:0.40}    /* 花辇 */
 };
@@ -5713,6 +6108,34 @@ function flowerRow(pts,r){
       '" r="'+(r*0.38)+'" fill="#ffb020"/>';
   });
   return out;
+}
+function flowerAt(x,y,r,col){
+  x=+x; y=+y;
+  var out="";
+  for(var i=0;i<5;i++){
+    var a=-Math.PI/2+i*Math.PI*2/5;
+    out+='<circle cx="'+(x+Math.cos(a)*r*0.62).toFixed(1)+'" cy="'+
+      (y+Math.sin(a)*r*0.62).toFixed(1)+'" r="'+(r*0.58).toFixed(1)+
+      '" fill="'+col+'" stroke="#ffffff" stroke-width="1.4"/>';
+  }
+  return out+'<circle cx="'+x+'" cy="'+y+'" r="'+(r*0.42).toFixed(1)+
+    '" fill="#ffb020" stroke="#ffffff" stroke-width="1.2"/>';
+}
+function heartAt(x,y,s,col){
+  return '<path d="M0 '+(s*0.85)+' C'+(-s*1.05)+' '+(s*0.1)+' '+(-s*0.95)+' '+
+    (-s*0.75)+' '+(-s*0.45)+' '+(-s*0.85)+' C'+(-s*0.15)+' '+(-s*0.92)+' 0 '+
+    (-s*0.55)+' 0 '+(-s*0.4)+' C0 '+(-s*0.55)+' '+(s*0.15)+' '+(-s*0.92)+' '+
+    (s*0.45)+' '+(-s*0.85)+' C'+(s*0.95)+' '+(-s*0.75)+' '+(s*1.05)+' '+
+    (s*0.1)+' 0 '+(s*0.85)+'Z" fill="'+col+'" stroke="#ffffff" stroke-width="2" '+
+    'transform="translate('+x+' '+y+')"/>';
+}
+function bowAt(x,y,s,col){
+  x=+x; y=+y;
+  return '<path d="M'+x+' '+y+' L'+(x-s)+' '+(y-s*0.62)+' Q'+(x-s*1.18)+' '+y+
+    ' '+(x-s)+' '+(y+s*0.62)+'Z" fill="'+col+'" stroke="#ffffff" stroke-width="1.8"/>'+
+    '<path d="M'+x+' '+y+' L'+(x+s)+' '+(y-s*0.62)+' Q'+(x+s*1.18)+' '+y+
+    ' '+(x+s)+' '+(y+s*0.62)+'Z" fill="'+col+'" stroke="#ffffff" stroke-width="1.8"/>'+
+    '<circle cx="'+x+'" cy="'+y+'" r="'+(s*0.34)+'" fill="#ffd93d" stroke="#ffffff" stroke-width="1.6"/>';
 }
 function vehicleSVG(tier){
   if(tier===3){ /* shopping-cart style pusher cart, deck rim at the feet */
@@ -5728,22 +6151,90 @@ function vehicleSVG(tier){
     '<circle cx="88" cy="81" r="10.5" fill="#5b2a4a"/><circle cx="88" cy="81" r="4.4" fill="#ffd93d"/>'+
     '<circle cx="172" cy="81" r="10.5" fill="#5b2a4a"/><circle cx="172" cy="81" r="4.4" fill="#ffd93d"/></svg>';
   }
-  if(tier===4){ /* flower cart: garland arch behind the player, pull ropes */
-    var arch=[];
-    for(var i=0;i<=10;i++){
-      var a=Math.PI*(i/10);
-      arch.push([130+Math.cos(a)*74,86-Math.sin(a)*62]);
+  if(tier===4){ /* flower carriage: big seat with a cushioned backrest
+       and armrests, a dense flower-and-heart arch over the player,
+       spoked wheels, garland skirt, bows where the ribbons tie on */
+    var cols=["#ff8fb5","#ff5d8f","#ffd93d","#ffffff","#ffb3cd","#c3a6ff"];
+    var arch="",inner="",i,a,px,py;
+    for(i=0;i<=18;i++){           /* outer arch: flowers + hearts, overlapping */
+      a=Math.PI-(i/18)*Math.PI;
+      px=162+Math.cos(a)*122; py=100-Math.sin(a)*80;
+      arch+=(i%4===2)?heartAt(px.toFixed(1),py.toFixed(1),13,"#ff4d84")
+                     :flowerAt(px.toFixed(1),py.toFixed(1),13,cols[i%cols.length]);
+      if(i<18){                   /* leaf tucked between neighbours */
+        a=Math.PI-((i+0.5)/18)*Math.PI;
+        arch+='<ellipse cx="'+(162+Math.cos(a)*130).toFixed(1)+'" cy="'+
+          (100-Math.sin(a)*86).toFixed(1)+'" rx="9" ry="4.6" fill="#7ed492" '+
+          'transform="rotate('+(-a*180/Math.PI+90).toFixed(0)+' '+
+          (162+Math.cos(a)*130).toFixed(1)+' '+(100-Math.sin(a)*86).toFixed(1)+')"/>';
+      }
     }
-    return '<svg viewBox="0 0 260 205" aria-hidden="true">'+
-    '<path d="M56 154 L56 86 Q56 20 130 20 Q204 20 204 86 L204 154" fill="none" '+
-      'stroke="#7ed492" stroke-width="7" stroke-linecap="round"/>'+
-    flowerRow(arch,9)+
-    '<path d="M214 150 L256 136" stroke="#c97b43" stroke-width="5" stroke-linecap="round"/>'+
-    '<path d="M58 166 L202 166 L188 192 L72 192 Z" fill="#ffd0e2" stroke="#e8437f" stroke-width="4"/>'+
-    flowerRow([[88,179],[130,182],[172,179]],8.5)+
-    '<rect x="42" y="146" width="176" height="17" rx="8.5" fill="#ff8fb5" stroke="#ffffff" stroke-width="3"/>'+
-    '<circle cx="84" cy="194" r="11" fill="#5b2a4a"/><circle cx="84" cy="194" r="4.6" fill="#ffd93d"/>'+
-    '<circle cx="176" cy="194" r="11" fill="#5b2a4a"/><circle cx="176" cy="194" r="4.6" fill="#ffd93d"/></svg>';
+    [124,148].forEach(function(y){ /* flowers continue down both posts */
+      arch+=flowerAt(40,y,12,"#ff8fb5")+flowerAt(284,y,12,"#ffd93d");
+    });
+    for(i=0;i<=12;i++){           /* inner garland row */
+      a=Math.PI-(i/12)*Math.PI;
+      inner+=flowerAt((162+Math.cos(a)*103).toFixed(1),
+        (100-Math.sin(a)*61).toFixed(1),8,cols[(i+2)%cols.length]);
+    }
+    var swag="";
+    [86,162,238].forEach(function(cx,j){  /* garland swags on the skirt */
+      swag+='<path d="M'+(cx-38)+' 186 Q'+cx+' 208 '+(cx+38)+' 186" fill="none" '+
+        'stroke="#7ed492" stroke-width="4" stroke-linecap="round"/>';
+      for(var k=0;k<=4;k++){
+        var t=k/4,sx=cx-38+76*t,sy=186+22*2*t*(1-t)*1.0;
+        swag+=flowerAt(sx.toFixed(1),sy.toFixed(1),7,cols[(j+k)%cols.length]);
+      }
+    });
+    var wheel=function(cx){
+      var spokes="";
+      for(var k=0;k<6;k++){
+        var aa=k*Math.PI/3;
+        spokes+='<path d="M'+cx+' 212 L'+(cx+Math.cos(aa)*20).toFixed(1)+' '+
+          (212+Math.sin(aa)*20).toFixed(1)+'" stroke="#ffb3cd" stroke-width="4" stroke-linecap="round"/>';
+      }
+      return '<circle cx="'+cx+'" cy="212" r="24" fill="#fff5f9" stroke="#5b2a4a" stroke-width="6"/>'+
+        spokes+flowerAt(cx,212,9,"#ff5d8f");
+    };
+    return '<svg viewBox="0 0 324 240" aria-hidden="true">'+
+    '<defs><linearGradient id="cartBody" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0" stop-color="#ffd0e2"/><stop offset="1" stop-color="#ff8fb5"/></linearGradient>'+
+    '<linearGradient id="cartSeat" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0" stop-color="#ffe3ee"/><stop offset="1" stop-color="#ffb3cd"/></linearGradient></defs>'+
+    /* arch vines behind everything */
+    '<path d="M40 178 L40 100 Q40 20 162 20 Q284 20 284 100 L284 178" fill="none" '+
+      'stroke="#5cb85c" stroke-width="7" stroke-linecap="round"/>'+
+    '<path d="M59 178 L59 100 Q59 39 162 39 Q265 39 265 100 L265 178" fill="none" '+
+      'stroke="#7ed492" stroke-width="4" stroke-linecap="round" opacity=".8"/>'+
+    /* cushioned backrest the player sits against */
+    '<rect x="96" y="72" width="132" height="100" rx="38" fill="url(#cartSeat)" '+
+      'stroke="#e8437f" stroke-width="4"/>'+
+    '<rect x="108" y="84" width="108" height="76" rx="30" fill="#fff0f6" '+
+      'stroke="#ffb3cd" stroke-width="3"/>'+
+    '<circle cx="126" cy="102" r="3.4" fill="#ff8fb5"/><circle cx="198" cy="102" r="3.4" fill="#ff8fb5"/>'+
+    '<circle cx="126" cy="140" r="3.4" fill="#ff8fb5"/><circle cx="198" cy="140" r="3.4" fill="#ff8fb5"/>'+
+    
+    /* armrests with flower finials, either side of the player */
+    '<path d="M100 132 Q66 126 62 156" fill="none" stroke="#ffb020" stroke-width="9" stroke-linecap="round"/>'+
+    '<path d="M224 132 Q258 126 262 156" fill="none" stroke="#ffb020" stroke-width="9" stroke-linecap="round"/>'+
+    flowerAt(62,158,11,"#ff5d8f")+flowerAt(262,158,11,"#ff8fb5")+
+    /* seat cushion + footrest the feet rest on */
+    '<rect x="76" y="146" width="172" height="26" rx="13" fill="#ff8fb5" stroke="#ffffff" stroke-width="3.5"/>'+
+    '<path d="M88 159 L236 159" stroke="#ffffff" stroke-width="3" stroke-dasharray="7 7" opacity=".75"/>'+
+    '<rect x="104" y="170" width="116" height="10" rx="5" fill="#ffb020" stroke="#ffffff" stroke-width="2.5"/>'+
+    /* carriage body / flower skirt */
+    '<path d="M50 176 L274 176 L250 216 L74 216 Z" fill="url(#cartBody)" '+
+      'stroke="#e8437f" stroke-width="4" stroke-linejoin="round"/>'+
+    swag+heartAt(162,196,15,"#ff2e6e")+
+    flowerRow([[70,214],[112,218],[162,220],[212,218],[254,214]],7.5)+
+    /* big spoked wheels + fenders */
+    wheel(86)+wheel(238)+
+    '<path d="M56 204 Q86 178 116 204" fill="none" stroke="#e8437f" stroke-width="7" stroke-linecap="round"/>'+
+    '<path d="M208 204 Q238 178 268 204" fill="none" stroke="#e8437f" stroke-width="7" stroke-linecap="round"/>'+
+    /* dense arch flowers over the top, bows where ribbons tie on */
+    inner+arch+
+    bowAt(46,184,15,"#ff4d84")+bowAt(278,184,15,"#ff4d84")+
+    '</svg>';
   }
   /* sedan chair (5) / grand palanquin (6): long carrying poles, canopy
      behind/above the player, curtains at the sides — face never covered */
@@ -5777,21 +6268,42 @@ function layoutVehicle(){
   el.style.width=(bh*parade.veh.w)+"px";
   el.style.height=(bh*parade.veh.h)+"px";
   el.style.transform="translate("+player.x+"px,"+groundY+"px) translate(-50%,-100%)";
-  if(parade.ropeEl){
-    var x1=player.x+bh*0.92,y1=groundY-bh*0.30;
-    var x2=player.x+bh*1.86,y2=groundY-bh*0.42;
-    var dx=x2-x1,dy=y2-y1;
-    parade.ropeEl.style.width=Math.sqrt(dx*dx+dy*dy)+"px";
-    parade.ropeEl.style.transform="translate("+x1+"px,"+y1+"px) rotate("+
-      (Math.atan2(dy,dx)*180/Math.PI)+"deg)";
-  }
+  /* satin ribbons: cart bow -> each front puller's near hand, and
+     cart rear bow -> the pusher's front hand. Slight sag, drawn
+     behind the babies so they never spear through a body. */
+  (parade.ropeEls||[]).forEach(function(r){
+    var ax=player.x+r.side*bh*0.95, ay=groundY-bh*0.47;
+    var hx=r.n.x-r.side*(r.n.w||bh*0.55)*0.40, hy=groundY-(r.n.h||bh*0.75)*0.40;
+    var x1=Math.min(ax,hx),x2=Math.max(ax,hx);
+    var sag=bh*0.10, top=Math.min(ay,hy), hgt=Math.abs(hy-ay)+sag;
+    var yA=((ay-top)/hgt*100).toFixed(1), yH=((hy-top)/hgt*100).toFixed(1);
+    var leftIsAnchor=ax<hx;
+    var d="M0 "+(leftIsAnchor?yA:yH)+" Q50 100 100 "+(leftIsAnchor?yH:yA);
+    if(r.d!==d){
+      r.d=d;
+      r.el.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
+        '<path d="'+d+'" fill="none" stroke="#e8437f" stroke-width="8.5" '+
+          'stroke-linecap="round" opacity=".38" vector-effect="non-scaling-stroke"/>'+
+        '<path d="'+d+'" fill="none" stroke="#ff6fa5" stroke-width="6.5" '+
+          'stroke-linecap="round" vector-effect="non-scaling-stroke"/>'+
+        '<path d="'+d+'" fill="none" stroke="#ffffff" stroke-width="2" '+
+          'stroke-linecap="round" stroke-dasharray="5 6" opacity=".85" '+
+          'vector-effect="non-scaling-stroke"/></svg>';
+    }
+    r.el.style.width=(x2-x1)+"px";
+    r.el.style.height=hgt+"px";
+    r.el.style.transform="translate("+x1+"px,"+top+"px)";
+  });
 }
 /* Formation offsets in babyH units from the player (+ = in front).
    Roles first (pusher / pullers / bearers), the rest queue behind. */
 function assignParadeOffsets(mine,tier){
-  var roles=[],queueStart=-0.72;
+  var roles=[],queueStart=-0.72,step=0.58;
   if(tier===3){ roles=[-1.28]; queueStart=-1.94; }
-  else if(tier===4){ roles=[1.38,1.98]; queueStart=-1.52; }
+  /* flower cart: two pullers close in front of the cart nose, the
+     rest in one tidy line behind (first of them pushing), every
+     baby the same follower size, all facing the way they walk */
+  else if(tier===4){ roles=[1.72,2.36]; queueStart=-1.72; step=0.64; }
   else if(tier>=5){
     roles=mine.length>=4?[-1.62,-1.05,1.05,1.62]:
           mine.length===3?[-1.62,-1.05,1.35]:
@@ -5802,7 +6314,7 @@ function assignParadeOffsets(mine,tier){
   roles=roles.slice(0,mine.length);
   mine.forEach(function(n,i){
     n.paradeOffset=i<roles.length?roles[i]
-      :queueStart-0.58*(i-roles.length);
+      :queueStart-step*(i-roles.length);
   });
 }
 function updateParadeBar(){
@@ -5895,16 +6407,24 @@ function endGame(reason){
     n.meterEl.style.display="none"; badgeOf(n).style.display="none";
     n.x=player.x+n.paradeOffset*babyH();
   });
-  var veh=VEHICLES[ending.tier]||null, vehicleEl=null, ropeEl=null;
+  var veh=VEHICLES[ending.tier]||null, vehicleEl=null, ropeEls=[];
   if(veh){
     vehicleEl=document.createElement("div");
     vehicleEl.className="vehicle";
     vehicleEl.innerHTML=vehicleSVG(ending.tier);
     world.appendChild(vehicleEl);
-    if(ending.tier===4&&mine.length){
-      ropeEl=document.createElement("div");
-      ropeEl.className="parade-rope";
-      world.appendChild(ropeEl);
+    if(ending.tier===4){
+      /* one ribbon per front puller, plus one to the pusher behind */
+      var ties=[];
+      if(mine[0])ties.push({n:mine[0],side:1});
+      if(mine[1])ties.push({n:mine[1],side:1});
+      if(mine[2])ties.push({n:mine[2],side:-1});
+      ties.forEach(function(t){
+        var rEl=document.createElement("div");
+        rEl.className="parade-rope";
+        world.appendChild(rEl);
+        ropeEls.push({el:rEl,n:t.n,side:t.side,d:""});
+      });
     }
   }
   var minePoints=0; mine.forEach(function(n){ minePoints+=n.points; });
@@ -5916,7 +6436,7 @@ function endGame(reason){
   var countStart=sweep?2.6:1.9;
   var finaleAt=countStart+mine.length*interval+0.45;
   parade={t:0,seq:gameSeq,mine:mine,order:order,tier:ending.tier,ending:ending,
-    veh:veh,vehicleEl:vehicleEl,ropeEl:ropeEl,liftF:veh?veh.lift:0,
+    veh:veh,vehicleEl:vehicleEl,ropeEls:ropeEls,liftF:veh?veh.lift:0,
     shown:shown,finalScore:finalScore,loveBonus:loveBonus,cleared:cleared,
     theirs:theirs,reason:reason,counted:0,interval:interval,sweep:sweep,
     countStart:countStart,finaleAt:finaleAt,endAt:finaleAt+1.8,
@@ -5982,9 +6502,9 @@ function stepParade(dt){
 
   /* petals drifting over the parade; fireworks for the top tier */
   if(P.mine.length&&P.t>=P.petalAt){
-    P.petalAt=P.t+0.24;
+    P.petalAt=P.t+0.16;
     particles.push({x:camX+rand(0,W),y:rand(-14,50),vx:rand(-26,8),
-      vy:rand(36,68),life:rand(2.4,3.6),t:0,size:rand(9,15),
+      vy:rand(36,68),life:rand(2.4,3.6),t:0,size:rand(10,17),
       hue:rand(325,350),shape:"petal",grav:14,seed:rand(0,9)});
   }
   if(P.tier>=6&&P.t>=P.fireAt){
