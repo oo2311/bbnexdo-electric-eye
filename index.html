@@ -2,8 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light">
+<meta name="theme-color" content="#bfe9fb">
 <link rel="icon" href="data:,">
 <title>BBNEXDO电眼游戏</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,8 +27,55 @@
    the system keyboard before the run; the result card only shows
    that nickname next to the player's own 上榜 button. */
 (function(){
-  var last=null, lastVars="", wantGame=false, gateMode="";
+  var last=null, lastVars="", lastVis="", wantGame=false, gateMode="";
   var appliedW=0, appliedH=0, appliedLand=null;
+  /* Typing in the nickname box: the keyboard must not push the
+     page up or leave a blank band under it. While the box has
+     focus the frozen stage size NEVER shrinks for the keyboard
+     (that shrink compressed the whole homepage into the top
+     half and left dotted blank below it), and html.kb-open
+     switches the homepage to a compact layout pinned to the
+     LIVE visual viewport (--vis-h / --vis-top below): the body
+     is exactly the area above the keyboard, offset by however
+     far iOS scrolled the visual viewport to reveal the input,
+     so nothing is pushed off the top and nothing blank shows
+     underneath. Mode cards, the nickname box and the start
+     button all stay visible above the keyboard; blur removes
+     the class and the page is back exactly as it was. */
+  var typing=false, kbBlurTimer=null, savedWrapScroll=0;
+  function isTextField(el){
+    return !!el&&/INPUT|TEXTAREA/.test(el.tagName||"")&&
+      el.type!=="checkbox"&&el.type!=="radio";
+  }
+  document.addEventListener("focusin",function(e){
+    if(!isTextField(e.target))return;
+    if(kbBlurTimer){ clearTimeout(kbBlurTimer); kbBlurTimer=null; }
+    if(!typing){
+      var wrap=document.querySelector(".wrap");
+      savedWrapScroll=wrap?wrap.scrollTop:0;
+    }
+    typing=true;
+    apply();
+    var wrap2=document.querySelector(".wrap");
+    if(wrap2)wrap2.scrollTop=0;
+    setTimeout(apply,60); setTimeout(apply,300);
+  });
+  document.addEventListener("focusout",function(e){
+    if(!isTextField(e.target))return;
+    /* a short delay, so tapping 开始 while the keyboard is up
+       still lands on the button before the layout springs back */
+    if(kbBlurTimer)clearTimeout(kbBlurTimer);
+    kbBlurTimer=setTimeout(function(){
+      kbBlurTimer=null;
+      if(isTextField(document.activeElement))return;
+      typing=false;
+      apply();
+      try{ window.scrollTo(0,0); }catch(err){}
+      var wrap=document.querySelector(".wrap");
+      if(wrap)wrap.scrollTop=savedWrapScroll;
+      setTimeout(apply,60); setTimeout(apply,350);
+    },280);
+  });
   /* No page zoom, ever: double-tap / pinch must not magnify the game
      (rapid-tapping a baby is gameplay). CSS touch-action is pan-y on
      the homepage's inner scroller and none everywhere else (never
@@ -54,20 +102,24 @@
        and shrink mid-slide. A new size is accepted only for a real
        change: first load, turning the phone, a width change over
        24px (window resize — pinch zoom never changes innerWidth),
-       a height jump over 170px (keyboard / split-screen, far more
-       than any toolbar), or while typing in the nickname box.
+       or a height jump over 170px (split-screen, far more than
+       any toolbar) — but never while typing: the keyboard's
+       height drop is not a stage resize, the kb-open layout
+       above handles it against the live visual viewport, and
+       the frozen size is what blur springs back to.
        Toolbar wobble in between changes nothing on screen; the
        homepage's inner scroller absorbs any small difference.
        Visual-viewport offsets are pinned to 0 for the same reason:
-       they shift while sliding/zooming and dragged overlays along. */
+       they shift while sliding/zooming and dragged overlays along.
+       The live offsets are published separately (--vis-*) and
+       only the kb-open homepage follows them. */
     var vv=window.visualViewport;
     var vh=vv?vv.height:h;
     var land=w>h;
     window.__vpLandscape=land;
-    var typing=!!(document.activeElement&&
-      /INPUT|TEXTAREA/.test(document.activeElement.tagName||""));
-    if(!appliedH||land!==appliedLand||Math.abs(w-appliedW)>24||
-       Math.abs(vh-appliedH)>170||typing){
+    if(!appliedH||land!==appliedLand||
+       (!typing&&(Math.abs(w-appliedW)>24||
+        Math.abs(vh-appliedH)>170))){
       appliedW=w; appliedH=vh; appliedLand=land;
     }
     var root=document.documentElement;
@@ -82,6 +134,23 @@
       st.setProperty("--stage-w",appliedW+"px");
       st.setProperty("--stage-h",appliedH+"px");
     }
+    /* live visual viewport, for the kb-open homepage only */
+    var visTop=vv?vv.offsetTop||0:0, visLeft=vv?vv.offsetLeft||0:0;
+    var vis=visLeft+","+visTop+","+Math.round(vh*10)/10;
+    if(vis!==lastVis){
+      lastVis=vis;
+      root.style.setProperty("--vis-h",vh+"px");
+      root.style.setProperty("--vis-top",visTop+"px");
+      root.style.setProperty("--vis-left",visLeft+"px");
+    }
+    /* kb-open from the moment the box is tapped on a touch
+       screen (compact layout ready before the keyboard lands,
+       so iOS has nothing to shove upward), or whenever the
+       visible height really has dropped for a keyboard */
+    var coarse=!!(window.matchMedia&&
+      window.matchMedia("(pointer:coarse)").matches);
+    root.classList.toggle("kb-open",
+      typing&&(coarse||vh<appliedH-80));
     root.classList.toggle("vp-landscape",land);
     root.classList.toggle("vp-portrait",!land);
     /* Short stage: a phone turned sideways inside a browser/host page
@@ -2595,20 +2664,49 @@
      door as small accents, rounded layered buttons. Corridor:
      cream-pink-blue walls, tidy frames, wainscot + pale wood
      floor, one small board, babies stay the loudest thing. */
-  body{font-family:"Baloo 2","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
-    background:#fff7e0}
-  /* page backdrop on its own fixed layer: one smooth blue -> pink
-     -> cream gradient across the whole screen. Painted on body it
-     only covered the first viewport-height of the scrolling home
-     column, then tiled — cream hard-cutting back to blue behind
-     the howto / credit lines. Fixed, it never repeats, however
-     far the homepage scrolls. */
+  body{font-family:"Baloo 2","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+  /* One smooth blue -> pink -> cream gradient, top of the screen
+     to the bottom, safe areas included — no hard cut anywhere.
+     It is painted on html AND body (not only on the fixed layer
+     below), sized to the LARGE viewport (100lvh, the full screen
+     under the browser chrome) so the top colour reaches the very
+     top edge and the cream reaches the very bottom. The solid
+     background-color is the gradient's TOP colour, and the
+     theme-color meta matches it: Safari tints its status-bar /
+     toolbar area from those, and when they were the bottom cream
+     the phone showed a cream band hard-cutting into the blue
+     page top. */
+  html,body{background-color:#bfe9fb;
+    background-image:linear-gradient(180deg,#bfe9fb 0%,#dff3ff 24%,#ffeef5 52%,#fff3e2 80%,#fff7e0 100%);
+    background-repeat:no-repeat;background-position:50% 0;
+    background-size:100% 100vh;background-size:100% 100lvh}
+  /* page backdrop on its own fixed layer: the same gradient plus
+     the dot pattern. Painted on body alone it only covered the
+     first viewport-height of the scrolling home column, then
+     tiled — cream hard-cutting back to blue behind the howto /
+     credit lines. Fixed, it never repeats, however far the
+     homepage scrolls; sized 100lvh like html/body so every
+     layer's stops line up exactly. */
   body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     background:
       radial-gradient(circle,rgba(255,159,182,.16) 3px,transparent 3.6px) 0 0/34px 34px,
       radial-gradient(circle,rgba(53,189,239,.16) 3px,transparent 3.6px) 17px 17px/34px 34px,
-      linear-gradient(180deg,#bfe9fb 0%,#dff3ff 24%,#ffeef5 52%,#fff3e2 80%,#fff7e0 100%)}
+      linear-gradient(180deg,#bfe9fb 0%,#dff3ff 24%,#ffeef5 52%,#fff3e2 80%,#fff7e0 100%);
+    background-repeat:repeat,repeat,no-repeat;background-position:0 0,17px 17px,50% 0;
+    background-size:34px 34px,34px 34px,100% 100vh;
+    background-size:34px 34px,34px 34px,100% 100lvh}
   body::before{opacity:.14}
+  /* the gate and the landscape game wear the same gradient, so
+     the blue top (and the theme-color chrome above it) never
+     hard-cuts into a pink screen either */
+  #rotateGate{background:
+      radial-gradient(circle at 16% 12%,rgba(255,255,255,.8) 0 64px,transparent 140px),
+      radial-gradient(circle at 86% 82%,rgba(190,228,255,.65) 0 76px,transparent 160px),
+      linear-gradient(180deg,#bfe9fb 0%,#dff3ff 24%,#ffeef5 52%,#fff3e2 80%,#fff7e0 100%)}
+  body.mode-landscape #gameScreen{background-color:#bfe9fb;
+    background-image:linear-gradient(180deg,#bfe9fb 0%,#dff3ff 24%,#ffeef5 52%,#fff3e2 80%,#fff7e0 100%);
+    background-repeat:no-repeat;background-position:50% 0;
+    background-size:100% 100vh;background-size:100% 100lvh}
 
   /* ---- hero ---- */
   .home-hero{text-align:center}
@@ -2925,6 +3023,114 @@
   #gateBackBtn{touch-action:none}
   img{-webkit-user-drag:none}
 
+  /* ===== typing a nickname: keyboard up, page stays put =====
+     html.kb-open (set in <head> while the nickname box has
+     focus) pins the body to the LIVE visual viewport: exactly
+     the strip above the keyboard, shifted by however far iOS
+     scrolled that viewport to reveal the input. The frozen
+     stage size behind it never shrank, so no blank band opens
+     under the content and the mode cards are not cropped off
+     the top. Inside, the homepage compacts to fit that strip:
+     small hero, babies shrink into whatever height is left
+     (to nothing on a sideways phone), mode + nickname + start
+     always whole above the keyboard, and the info / rank /
+     howto / credit lines step aside until blur restores the
+     normal one-screen layout untouched. */
+  html.kb-open body:not(.in-game){
+    height:var(--vis-h,var(--vvh))!important;
+    transform:translate(var(--vis-left,0px),var(--vis-top,0px))}
+  html.kb-open body:not(.in-game) .wrap{
+    height:100%!important;overflow:hidden!important;
+    padding:6px 14px 8px!important;touch-action:none}
+  html.kb-open body:not(.in-game) #selectScreen{
+    height:100%;gap:5px}
+  html.kb-open body:not(.in-game) .home-hero{flex:0 0 auto;padding:0}
+  html.kb-open body:not(.in-game) .bnd-eyebrow{display:none}
+  html.kb-open body:not(.in-game) #selectScreen .sub{display:none!important}
+  html.kb-open body:not(.in-game) #selectScreen h1.logo{
+    font-size:min(23px,7vw,calc(var(--vis-h,var(--vvh))*.075))!important;
+    line-height:1.15}
+  html.kb-open body:not(.in-game) .hero-title-row .stick{
+    width:16px;height:25px}
+  html.kb-open body:not(.in-game) .select-left{
+    flex:1 1 0;min-height:0;overflow:hidden;gap:4px;
+    justify-content:flex-start}
+  html.kb-open body:not(.in-game) .sec-title{
+    flex:0 0 auto;font-size:12.5px}
+  html.kb-open body:not(.in-game) .sec-title .sec-ico{
+    width:15px;height:15px}
+  html.kb-open body:not(.in-game) .sec-title .hint{
+    font-size:10.5px;padding:1px 7px}
+  /* the grid takes whatever height the keyboard leaves, so
+     there is never a blank band above or below the babies */
+  html.kb-open body:not(.in-game) #selectScreen .grid{
+    flex:1 1 0;min-height:0;height:auto;gap:6px}
+  html.kb-open body:not(.in-game) #selectScreen .card{
+    padding:3px 2px 3px;border-radius:14px}
+  html.kb-open body:not(.in-game) #selectScreen .card .nm{
+    height:14px;line-height:14px;font-size:11px}
+  html.kb-open body:not(.in-game) .select-right{
+    flex:0 0 auto;margin-top:0;gap:5px}
+  html.kb-open body:not(.in-game) #selectScreen .gamemode{gap:8px}
+  html.kb-open body:not(.in-game) #selectScreen .gamemode .modebtn{
+    min-height:clamp(40px,calc(var(--vis-h,var(--vvh))*.105),50px);
+    padding:5px 11px;border-radius:18px}
+  html.kb-open body:not(.in-game) #selectScreen .gamemode .mname{
+    font-size:16.5px}
+  html.kb-open body:not(.in-game) #selectScreen .gamemode .modebtn small{
+    font-size:10px;line-height:1.35}
+  html.kb-open body:not(.in-game) #selectScreen .gamemode .mbadge{
+    top:6px;right:8px;font-size:14px}
+  html.kb-open body:not(.in-game) #challengeName{
+    height:clamp(42px,calc(var(--vis-h,var(--vvh))*.11),48px);
+    font-size:16px;padding:6px 14px}
+  html.kb-open body:not(.in-game) #nicknameMsg,
+  html.kb-open body:not(.in-game) #nicknameDupNote{
+    margin-top:3px;font-size:12px;line-height:1.4}
+  html.kb-open body:not(.in-game) #nicknameDupBtns{margin-top:5px}
+  html.kb-open body:not(.in-game) #nicknameDupBtns .rank-submit,
+  html.kb-open body:not(.in-game) #nicknameDupBtns .rank-skip,
+  html.kb-open body:not(.in-game) #rankRenameSubmitBtn{
+    min-height:40px}
+  html.kb-open body:not(.in-game) #selectScreen .levelinfo,
+  html.kb-open body:not(.in-game) #selectScreen .rank-home-btn,
+  html.kb-open body:not(.in-game) #selectScreen .howto,
+  html.kb-open body:not(.in-game) #selectScreen .credit{
+    display:none!important}
+  html.kb-open body:not(.in-game) #selectScreen .startrow{gap:0}
+  html.kb-open body:not(.in-game) #selectScreen #startBtn{
+    min-height:clamp(44px,calc(var(--vis-h,var(--vvh))*.115),52px);
+    font-size:clamp(16px,calc(var(--vis-h,var(--vvh))*.045),19px);
+    padding:6px 14px}
+
+  /* ===== homepage sfx toggle =====
+     Small pill in the bottom-right corner, level with the
+     credit lines — the title spans nearly the whole width
+     upright, so a top corner would cover 戏. Sideways and on
+     wide screens the title is centred with room to spare and
+     the pill goes back to the top-right. Mirrors the game
+     menu's 音效 switch; the choice is remembered. */
+  #selectScreen{position:relative}
+  #homeSfxBtn{position:absolute;bottom:0;right:0;z-index:6;
+    appearance:none;cursor:pointer;font-family:inherit;
+    font-size:12.5px;font-weight:900;color:#2b7ba3;
+    background:rgba(255,255,255,.92);border:2px solid #bfe9fb;
+    border-radius:999px;padding:5px 11px;min-height:34px;
+    box-shadow:0 3px 0 rgba(43,123,163,.22),0 6px 14px rgba(120,90,130,.14);
+    touch-action:pan-y;white-space:nowrap}
+  #homeSfxBtn:active{transform:translateY(2px);
+    box-shadow:0 1px 0 rgba(43,123,163,.22)}
+  #homeSfxBtn.off{color:#a08a76;border-color:#e3d5c8;
+    background:rgba(255,255,255,.75);opacity:.85}
+  /* typing: the strip above the keyboard is for mode / nickname
+     / start only */
+  html.kb-open #homeSfxBtn{display:none}
+  body.in-game #homeSfxBtn{display:none}
+  html.vp-landscape #homeSfxBtn{top:0;bottom:auto}
+  @media (min-width:900px){
+    #homeSfxBtn{top:0;bottom:auto}
+  }
+
 </style>
 </head>
 <body>
@@ -2943,6 +3149,7 @@
 <div class="wrap">
 
   <section id="selectScreen">
+    <button id="homeSfxBtn" type="button" aria-label="音效开关" aria-pressed="true">🔊 音效</button>
     <div class="home-hero">
       <p class="bnd-eyebrow"><span class="eyebrow-house"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 L97 46 L83 46 L83 96 L59 96 L59 67 L41 67 L41 96 L17 96 L17 46 L3 46 Z" fill="#1ca9e1"/></svg></span>BOYNEXTDOOR<span class="eyebrow-heart">♡</span></p>
       <div class="hero-title-row"><span class="stick left" aria-hidden="true"><svg viewBox="0 0 60 92" aria-hidden="true"><path d="M30 3 L56 27 L48 27 L48 58 L37 58 L37 42 Q37 35 30 35 Q23 35 23 42 L23 58 L12 58 L12 27 L4 27 Z" fill="#35bdef" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/><rect x="25" y="60" width="10" height="26" rx="5" fill="#bfe9fb" stroke="#ffffff" stroke-width="3"/><circle cx="30" cy="70" r="2.6" fill="#ff8fb5"/></svg></span><h1 class="logo"><span class="blue">BBNEXDO</span> <span class="pinkword">电眼游戏</span></h1><span class="stick right" aria-hidden="true"><svg viewBox="0 0 60 92" aria-hidden="true"><path d="M30 3 L56 27 L48 27 L48 58 L37 58 L37 42 Q37 35 30 35 Q23 35 23 42 L23 58 L12 58 L12 27 L4 27 Z" fill="#35bdef" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/><rect x="25" y="60" width="10" height="26" rx="5" fill="#bfe9fb" stroke="#ffffff" stroke-width="3"/><circle cx="30" cy="70" r="2.6" fill="#ff8fb5"/></svg></span></div>
@@ -2964,9 +3171,10 @@
       <div class="optrow nickname-row">
         <label class="pick-label" for="challengeName">昵称</label>
         <div class="nickname-field">
-          <input id="challengeName" type="text" name="nickname" maxlength="24"
-            placeholder="比如：胖胖" autocomplete="nickname" autocapitalize="off"
+          <input id="challengeName" type="text" name="bb-player-label" maxlength="24"
+            placeholder="比如：胖胖" autocomplete="off" autocapitalize="off"
             autocorrect="off" spellcheck="false" enterkeyhint="done"
+            data-form-type="other"
             aria-label="挑战模式昵称，用于排行榜">
           <span class="nickname-note">用于排行榜</span>
         </div>
@@ -3018,7 +3226,7 @@
       <button class="iconbtn" id="menuBtn" type="button" aria-label="设置菜单" aria-expanded="false">☰</button>
       <div id="hudMenu" role="group" aria-label="设置">
         <div class="menurow"><span>背景音乐</span><button class="menubtn off" id="musicBtn" type="button" aria-label="背景音乐开关">♪</button></div>
-        <div class="menurow"><span>音效</span><button class="menubtn" id="sfxBtn" type="button" aria-label="音效开关">🔊</button></div>
+        <div class="menurow"><span>音效</span><button class="menubtn" id="sfxBtn" type="button" aria-label="音效开关" aria-pressed="true">🔊</button></div>
         <div class="menurow"><span>震动触感</span><button class="menubtn" id="vibeBtn" type="button" aria-label="震动开关">📳</button></div>
       </div>
     </div>
@@ -3343,8 +3551,17 @@ function directorSVG(){
   '<ellipse cx="58" cy="68" rx="4.4" ry="3.4" fill="#a03a3a"/></svg>';
 }
 
-/* ================= audio (music default OFF) ================= */
+/* ================= audio (music default OFF) =================
+   SFX has a toggle on the homepage and in the game menu; both
+   show the same state and the choice is remembered on this
+   device. Music stays default-off and is not remembered. */
 var AC=null, sfxOn=true, musicOn=false, musicTimer=null, musicStep=0;
+var SFX_KEY="bbnexdo-sfx-on";
+try{
+  var _sfx=localStorage.getItem(SFX_KEY);
+  if(_sfx==="0")sfxOn=false;
+  else if(_sfx==="1")sfxOn=true;
+}catch(e){}
 function audio(){
   if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } }
   if(AC&&AC.state==="suspended"){ try{AC.resume();}catch(e){} }
@@ -3477,12 +3694,29 @@ pressable($("musicBtn"),function(){
   if(musicOn){ musicStep=0; musicTick(); musicTimer=setInterval(musicTick,215); }
   else if(musicTimer){ clearInterval(musicTimer); musicTimer=null; }
 });
-pressable($("sfxBtn"),function(){
+function updateSfxUI(){
+  var game=$("sfxBtn"), home=$("homeSfxBtn");
+  if(game){
+    game.classList.toggle("off",!sfxOn);
+    game.textContent=sfxOn?"🔊":"🔇";
+    game.setAttribute("aria-pressed",sfxOn?"true":"false");
+  }
+  if(home){
+    home.classList.toggle("off",!sfxOn);
+    home.textContent=sfxOn?"🔊 音效":"🔇 音效";
+    home.setAttribute("aria-pressed",sfxOn?"true":"false");
+  }
+}
+function toggleSfx(){
   sfxOn=!sfxOn;
+  try{ localStorage.setItem(SFX_KEY,sfxOn?"1":"0"); }catch(e){}
   if(!sfxOn)setZapSound(false);
-  $("sfxBtn").classList.toggle("off",!sfxOn);
-  $("sfxBtn").textContent=sfxOn?"🔊":"🔇";
-});
+  updateSfxUI();
+  if(sfxOn){ audio(); tone(1319,0.1,"sine",0.09); }
+}
+pressable($("sfxBtn"),toggleSfx);
+pressable($("homeSfxBtn"),toggleSfx);
+updateSfxUI();
 
 /* ================= haptics (touch feel, own toggle) =================
    Rhythm follows the zap: a tick on ignite, a tiny pulse per meter
@@ -4203,7 +4437,10 @@ function requestStart(){
     nameCheckStartBusy=false;
     updateSelectUI();
     if(!mayStart){
-      $("nicknameSection").scrollIntoView({block:"center"});
+      /* while typing the kb-open layout already shows the box
+         whole above the keyboard; scrolling would shove it */
+      if(!document.documentElement.classList.contains("kb-open"))
+        $("nicknameSection").scrollIntoView({block:"center"});
       return;
     }
     go();
@@ -7499,7 +7736,8 @@ $("rankDupRenameBtn").addEventListener("click",function(){
   gameMode="challenge";
   goHome();
   checkNicknameDup();   /* show the taken-name choice under the field */
-  $("nicknameSection").scrollIntoView({block:"center"});
+  if(!document.documentElement.classList.contains("kb-open"))
+    $("nicknameSection").scrollIntoView({block:"center"});
   if(!window.__vpLandscape){
     var input=$("challengeName");
     input.focus();
