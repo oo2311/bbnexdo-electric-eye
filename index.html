@@ -927,6 +927,12 @@
   .rank-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:16px;
     background:rgba(255,255,255,.82);margin-bottom:7px;box-shadow:0 3px 9px rgba(91,42,74,.1)}
   .rank-row.me{background:#fff0f6;box-shadow:0 0 0 2.5px #ff8fb5,0 5px 14px rgba(255,77,132,.3)}
+  /* a row that just arrived from the cloud flashes gold once */
+  .rank-row.fresh{animation:rankFresh 1.8s ease-out}
+  @keyframes rankFresh{0%{background:#fff3bf;box-shadow:0 0 0 3px #ffd43b,0 6px 18px rgba(255,212,59,.55)}
+    100%{background:rgba(255,255,255,.82)}}
+  @media (prefers-reduced-motion:reduce){.rank-row.fresh{animation:none;outline:3px solid #ffd43b}}
+  .rank-refresh.spinning{opacity:.55;pointer-events:none}
   .rank-no{flex:0 0 34px;text-align:center;font-size:16px;font-weight:900;color:#a13a67}
   .rank-ava{flex:0 0 46px;width:46px;height:46px;border-radius:50%;overflow:hidden;
     background:radial-gradient(circle at 50% 30%,#fff,#ffe3ee);border:2.5px solid #ffb3cd}
@@ -2234,7 +2240,7 @@
     </div>
     <div class="rank-status" id="rankStatus"></div>
     <div class="rank-list" id="rankList"></div>
-    <div class="rank-foot">挑战模式前 100 名 · 只记在这台手机上</div>
+    <div class="rank-foot">挑战模式前 100 名 · 大家打开的都是同一张榜 💗</div>
   </div>
 </div>
 
@@ -5434,22 +5440,36 @@ function finishParade(){
 }
 pressable($("skipBtn"),function(){ finishParade(); });
 /* ================= challenge leaderboard =================
-   Local-only top 100, saved in this device's localStorage — no
-   external storage, no network requests. One name = one row:
-   submitting under a name already on the board pops a dialog to
-   either update that row with this run or rename. Full board: a
-   qualifying new score evicts the lowest. The avatar is the baby
-   you played as — no separate picker. */
+   Cloud-shared top 100, same scheme as the H2H whack-mole board:
+   MantleDB free backend, one scores/<id> per entry, free tier caps
+   at 100 entries. In-one-out-one: a qualifying new score first
+   evicts the lowest cloud entry, so the board always holds the
+   latest top 100 and everyone sees the same board. It refreshes
+   on open and every 6s while open (and when returning to the
+   page); newly arrived rows flash gold. Cloud is the single
+   source of truth — the local cache only shows until the cloud
+   copy lands, plus your own not-yet-uploaded (pending) scores,
+   which auto-retry. One name = one row: submitting under a name
+   already on the board pops a dialog to update that row or
+   rename. The avatar is the baby you played as — no picker —
+   and each row shows the other 5 babies, head x count. */
 var RANK_MAX=100;
-var RANK_LOCAL_KEY="bbnexdo-dianyan-rank-local-only-v1";
+var CLOUD_BASE="https://mantledb.sh/v2/bbnexdo-dianyan-9f7bd74ea0ae";
+var CLOUD_EXPORT="https://mantledb.sh/v2/export/bbnexdo-dianyan-9f7bd74ea0ae";
+var RANK_POLL_MS=6000; /* while the board is open, re-pull this often */
+var RANK_LOCAL_KEY="bbnexdo-dianyan-rank-cloud-v1";
 var RANK_NAME_KEY="bbnexdo-dianyan-rank-name";
 var rankMem=null, lastRankEntryId=null, rankSubmitted=false;
 var rankResultData=null;
 function escHtml(s){
-  return String(s).replace(/[&<>\"']/g,function(ch){
+  return String(s).replace(/[&<>"']/g,function(ch){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
   });
 }
+/* The cloud is publicly writable, so validate every row read back:
+   sane numbers, truncated name, avatar/counts only for known
+   babies. Rows that fail are dropped (and counted as junk to
+   evict first when space is needed). */
 function sanitizeRank(e,fallbackId){
   if(!e||typeof e!=="object")return null;
   var score=Math.floor(Number(e.score)), babies=Math.floor(Number(e.babies));
@@ -5472,7 +5492,8 @@ function sanitizeRank(e,fallbackId){
     if(any)counts=tmp;
   }
   return {id:id,name:name,avatar:avatar,score:score,babies:babies,counts:counts,
-    diff:e.diff==="challenge"?"challenge":(e.diff==="hard"?"hard":"easy"),date:date};
+    diff:e.diff==="challenge"?"challenge":(e.diff==="hard"?"hard":"easy"),date:date,
+    pending:e.pending===true,replace:e.replace===true};
 }
 function rankSort(arr){
   return arr.sort(function(a,b){
@@ -5480,14 +5501,20 @@ function rankSort(arr){
       String(a.date||"").localeCompare(String(b.date||""));
   });
 }
-/* one name, one row — keep only that name's highest score */
+/* one name, one row — keep that name's highest score; your own
+   pending update wins over the cloud row it is replacing, even
+   when the new score is lower (the player chose to update) */
 function dedupeRank(arr){
+  var sorted=(arr||[]).slice().sort(function(a,b){
+    return ((b.pending?1:0)-(a.pending?1:0))||(b.score-a.score)||
+      (b.babies-a.babies)||String(a.date||"").localeCompare(String(b.date||""));
+  });
   var seen={},out=[];
-  rankSort(arr.slice()).forEach(function(e){
+  sorted.forEach(function(e){
     if(!e||seen[e.name])return;
     seen[e.name]=1; out.push(e);
   });
-  return out;
+  return rankSort(out);
 }
 function loadLocalRank(){
   var stored=[];
@@ -5496,13 +5523,158 @@ function loadLocalRank(){
     var a=raw?JSON.parse(raw):[];
     if(Array.isArray(a))stored=a.map(function(e){return sanitizeRank(e);}).filter(Boolean);
   }catch(e){}
-  return dedupeRank(stored.concat(rankMem||[])).slice(0,RANK_MAX);
+  var all=dedupeRank(stored.concat(rankMem||[]));
+  /* top 100 as usual, but never drop your own pending score */
+  return all.filter(function(e,i){return i<RANK_MAX||e.pending;});
 }
 function saveLocalRank(arr){
-  rankMem=dedupeRank(arr||[]).slice(0,RANK_MAX);
+  rankMem=dedupeRank(arr||[]).filter(function(e,i){return i<RANK_MAX||e.pending;});
   try{ localStorage.setItem(RANK_LOCAL_KEY,JSON.stringify(rankMem)); }catch(e){}
   return rankMem;
 }
+function cloudFetch(url,opts){
+  if(typeof fetch==="undefined")return Promise.reject(new Error("no fetch"));
+  if(typeof AbortController==="undefined")return fetch(url,opts);
+  var ctrl=new AbortController();
+  var timer=setTimeout(function(){ctrl.abort();},9000);
+  opts=Object.assign({},opts||{},{signal:ctrl.signal});
+  return fetch(url,opts).then(
+    function(r){clearTimeout(timer);return r;},
+    function(err){clearTimeout(timer);throw err;});
+}
+function fetchCloudState(){
+  /* timestamp: in-app browsers cache GETs and would show a stale board */
+  return cloudFetch(CLOUD_EXPORT+"?t="+Date.now(),{method:"GET",cache:"no-store"})
+  .then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(data){
+    var entries=(data&&data.entries&&typeof data.entries==="object")?data.entries:{};
+    var valid=[],junk=[];
+    Object.keys(entries).forEach(function(path){
+      if(path.indexOf("scores/")!==0){junk.push(path);return;}
+      var e=sanitizeRank(entries[path],path.slice(7));
+      if(e&&e.id){e.pending=false;e.replace=false;valid.push(e);}
+      else junk.push(path);
+    });
+    var kept=dedupeRank(valid);
+    var keptIds={};
+    kept.forEach(function(e){keptIds[e.id]=1;});
+    /* lower duplicate-name rows are junk too: evict them first */
+    valid.forEach(function(e){if(!keptIds[e.id])junk.push("scores/"+e.id);});
+    /* total is what the cloud actually holds (junk included);
+       eviction math is based on it */
+    return {entries:kept,all:valid,junk:junk,total:Object.keys(entries).length};
+  });
+}
+function fetchCloudRank(){
+  return fetchCloudState().then(function(state){return state.entries;});
+}
+function pendingLocal(){
+  return loadLocalRank().filter(function(e){return e.id&&e.pending;});
+}
+/* Display follows the cloud: only your own pending scores ride
+   along, and the local cache is aligned to the cloud so rows
+   evicted up there don't linger on this phone. */
+function cloudDisplay(cloud){
+  var cloudIds={};
+  cloud.forEach(function(e){if(e.id)cloudIds[e.id]=1;});
+  var pending=pendingLocal().filter(function(e){
+    return !cloudIds[e.id]&&!rankDupBlocked[e.id];
+  });
+  var merged=dedupeRank(cloud.concat(pending));
+  saveLocalRank(merged);
+  return merged;
+}
+function clearPending(id){
+  saveLocalRank(loadLocalRank().map(function(e){
+    if(e.id!==id)return e;
+    var c=Object.assign({},e); c.pending=false; c.replace=false; return c;
+  }));
+}
+function postCloudEntry(entry){
+  var clean=Object.assign({},entry);
+  delete clean.pending; delete clean.replace; /* local-only flags */
+  return cloudFetch(CLOUD_BASE+"/scores/"+encodeURIComponent(entry.id),{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(clean)
+  }).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return true;
+  });
+}
+function deleteCloudPath(path){
+  var url=CLOUD_BASE+"/"+path.split("/").map(encodeURIComponent).join("/");
+  return cloudFetch(url,{method:"DELETE"}).then(function(r){
+    if(!r.ok&&r.status!==404)throw new Error("HTTP "+r.status);
+    return true;
+  });
+}
+/* Sync one score to the cloud: in-one-out-one. Pull the full
+   board first: only post if it makes the top 100; when the cloud
+   is full, evict junk, then same-name rows being replaced, then
+   the lowest scores, to free exactly one slot. A same-name row
+   the player hasn't agreed to replace comes back as {dup} so
+   the dialog can ask — never silently overwrite. If posting
+   still fails after evicting, someone else grabbed the slot:
+   re-pull and retry. */
+function syncCloudEntry(entry){
+  var attempt=0;
+  function tryOnce(){
+    attempt++;
+    return fetchCloudState().then(function(state){
+      var cloud=state.entries;
+      if(cloud.some(function(e){return e.id===entry.id;})){
+        return {posted:true,cloud:cloud};
+      }
+      var same=state.all.filter(function(e){
+        return e.name===entry.name&&e.id!==entry.id;
+      });
+      if(same.length&&!entry.replace){
+        var best=same[0];
+        same.forEach(function(e){if(e.score>best.score)best=e;});
+        return {posted:false,dup:best,cloud:cloud};
+      }
+      var merged=dedupeRank(cloud.filter(function(e){
+        return e.name!==entry.name;
+      }).concat([entry]));
+      var rank=merged.findIndex(function(e){return e.id===entry.id;})+1;
+      if(rank>RANK_MAX){
+        return {posted:false,rank:rank,cloud:cloud};
+      }
+      var need=Math.max(0,state.total-RANK_MAX+1);
+      var evict=[];
+      same.forEach(function(e){evict.push("scores/"+e.id);});
+      state.junk.forEach(function(p){
+        if(evict.length<need&&evict.indexOf(p)<0)evict.push(p);
+      });
+      for(var i=cloud.length-1;i>=0&&evict.length<need;i--){
+        if(cloud[i].name!==entry.name)evict.push("scores/"+cloud[i].id);
+      }
+      var chain=Promise.resolve();
+      evict.forEach(function(p){
+        chain=chain.then(function(){return deleteCloudPath(p);});
+      });
+      return chain.then(function(){return postCloudEntry(entry);}).then(function(){
+        return {posted:true,rank:rank,cloud:merged.slice(0,RANK_MAX)};
+      },function(err){
+        if(attempt<3)return tryOnce();
+        throw err;
+      });
+    },function(err){
+      /* can't pull the board: post directly — fine while the cloud
+         isn't full; if it is, this fails and the score stays
+         pending on this phone for the next retry */
+      if(attempt>1)throw err;
+      return postCloudEntry(entry).then(function(){
+        return {posted:true,rank:0,cloud:null};
+      });
+    });
+  }
+  return tryOnce();
+}
+var rankFreshIds={};
 function renderRank(entries){
   var list=$("rankList");
   entries=(entries||[]).slice(0,RANK_MAX);
@@ -5528,7 +5700,8 @@ function renderRank(entries){
         '<img src="'+x.img+'" alt="'+escHtml(x.name)+'"></span>x'+
         (has?n:"-")+'</span>';
     }).join("")+'</span>';
-    return '<div class="rank-row'+(e.id&&e.id===lastRankEntryId?" me":"")+'">'+
+    return '<div class="rank-row'+(e.id&&e.id===lastRankEntryId?" me":"")+
+      (e.id&&rankFreshIds[e.id]?" fresh":"")+'">'+
       '<span class="rank-no">'+(medals[i]||(i+1))+'</span>'+
       '<span class="rank-ava">'+ava+'</span>'+
       '<span class="rank-main"><span class="rank-name">'+escHtml(e.name)+
@@ -5538,6 +5711,19 @@ function renderRank(entries){
   }).join("");
 }
 var rankOpenedAt=0, rankFocusMe=false;
+var rankLiveTimer=null, rankRefreshing=false;
+var rankKnownIds=null, rankLastSig="", rankShown=false;
+var rankDupBlocked={};
+function rankSig(arr){
+  return (arr||[]).slice(0,RANK_MAX).map(function(e){
+    return (e.id||e.name)+":"+e.score+":"+e.babies+":"+e.name;
+  }).join("|");
+}
+function liveTimeText(prefix){
+  var d=new Date(),p=function(n){return (n<10?"0":"")+n;};
+  return prefix+" · "+p(d.getHours())+":"+p(d.getMinutes())+":"+
+    p(d.getSeconds())+" 已同步";
+}
 function scrollRankMeIntoView(){
   if(!rankFocusMe)return;
   var me=$("rankList").querySelector(".rank-row.me");
@@ -5546,22 +5732,120 @@ function scrollRankMeIntoView(){
     setTimeout(function(){ me.scrollIntoView({block:"center"}); },60);
   }
 }
-function refreshRank(){
+/* Pull the latest cloud board and update in place: no re-render
+   when nothing changed (no flicker, no scroll jump); new rows
+   flash gold. Also retries your pending scores. */
+function refreshRank(manual){
+  if(rankRefreshing)return;
   if(!$("rankOverlay").classList.contains("open"))return;
-  var entries=loadLocalRank();
-  renderRank(entries);
-  $("rankStatus").textContent=entries.length
-    ?"这台手机上的挑战纪录 · 共 "+entries.length+" 条 💗"
-    :"这台手机上的挑战纪录 💗";
-  scrollRankMeIntoView();
+  rankRefreshing=true;
+  $("rankRefreshBtn").classList.add("spinning");
+  if(manual)$("rankStatus").textContent="正在拉最新排行榜…💗";
+  fetchCloudRank().then(function(cloud){
+    rankRefreshing=false;
+    $("rankRefreshBtn").classList.remove("spinning");
+    if(!$("rankOverlay").classList.contains("open"))return;
+    var cloudIds={};
+    cloud.forEach(function(e){if(e.id)cloudIds[e.id]=1;});
+    var queue=pendingLocal().filter(function(e){
+      return !cloudIds[e.id]&&!rankDupBlocked[e.id];
+    }).filter(function(e){
+      var merged=dedupeRank(cloud.filter(function(x){
+        return x.name!==e.name;
+      }).concat([e]));
+      return merged.findIndex(function(x){return x.id===e.id;})<RANK_MAX;
+    }).slice(0,10);
+    var display=cloudDisplay(cloud);
+    var sig=rankSig(display);
+    if(sig!==rankLastSig){
+      rankFreshIds={};
+      if(rankKnownIds){ /* first pull isn't "new"; later arrivals flash */
+        display.slice(0,RANK_MAX).forEach(function(e){
+          if(e.id&&!rankKnownIds[e.id])rankFreshIds[e.id]=1;
+        });
+      }
+      rankKnownIds={};
+      display.forEach(function(e){if(e.id)rankKnownIds[e.id]=1;});
+      rankLastSig=sig;
+      var keepScroll=rankShown?$("rankList").scrollTop:null;
+      renderRank(display);
+      rankShown=true;
+      if(keepScroll!=null&&!rankFocusMe)$("rankList").scrollTop=keepScroll;
+      scrollRankMeIntoView();
+      $("rankStatus").textContent=liveTimeText(
+        Object.keys(rankFreshIds).length?"🎉 有新成绩进榜啦":"🟢 实时更新中")+
+        " · 共 "+Math.min(display.length,RANK_MAX)+" 条";
+    }else{
+      $("rankStatus").textContent=liveTimeText("🟢 实时更新中")+
+        " · 共 "+Math.min(display.length,RANK_MAX)+" 条";
+    }
+    if(!queue.length)return;
+    var chain=Promise.resolve(),changed=false;
+    queue.forEach(function(e){
+      chain=chain.then(function(){
+        return syncCloudEntry(e).then(function(res){
+          if(res.dup){rankDupBlocked[e.id]=1;return;}
+          if(!res.posted)clearPending(e.id); /* didn't qualify; stop retrying */
+          changed=true;
+        },function(){});
+      });
+    });
+    chain.then(function(){if(changed)refreshRank(false);});
+  },function(){
+    rankRefreshing=false;
+    $("rankRefreshBtn").classList.remove("spinning");
+    if(!$("rankOverlay").classList.contains("open"))return;
+    $("rankStatus").textContent="🟠 网络没连上，正在自动重试…";
+    if(!rankShown){
+      var local=loadLocalRank();
+      if(local.length){
+        renderRank(local); rankShown=true;
+        $("rankStatus").textContent=
+          "🟠 网络没连上，先看这台手机上的记录，联网后自动同步大家的榜 💗";
+      }else{
+        $("rankList").innerHTML='<div class="rank-empty">网络没连上…💗<br>'+
+          '联网后会自动同步大家的排行榜</div>';
+      }
+    }
+  });
 }
-function openRank(focusMe){
+function startRankLive(){
+  stopRankLive();
+  rankLiveTimer=setInterval(function(){
+    if(!$("rankOverlay").classList.contains("open")){stopRankLive();return;}
+    if(!document.hidden)refreshRank(false);
+  },RANK_POLL_MS);
+}
+function stopRankLive(){
+  if(rankLiveTimer){clearInterval(rankLiveTimer);rankLiveTimer=null;}
+}
+function openRank(focusMe,prefetched){
   rankOpenedAt=Date.now();
   rankFocusMe=!!focusMe;
+  rankKnownIds=null; rankFreshIds={}; rankLastSig=""; rankShown=false;
   $("rankOverlay").classList.add("open");
-  refreshRank();
+  if(Array.isArray(prefetched)){
+    var display=cloudDisplay(prefetched);
+    rankLastSig=rankSig(display);
+    rankKnownIds={};
+    display.forEach(function(e){if(e.id)rankKnownIds[e.id]=1;});
+    renderRank(display); rankShown=true;
+    scrollRankMeIntoView();
+  }else{
+    var local=loadLocalRank();
+    if(local.length){
+      renderRank(local); rankShown=true; /* cache first, cloud replaces it */
+      scrollRankMeIntoView();
+    }else{
+      $("rankList").innerHTML='<div class="rank-empty">正在拉取大家的排行榜…💗</div>';
+    }
+  }
+  $("rankStatus").textContent="正在同步最新排行榜…💗";
+  startRankLive();
+  refreshRank(false); /* even with a prefetched board, pull the latest */
 }
 function closeRank(){
+  stopRankLive();
   $("rankOverlay").classList.remove("open");
 }
 /* click-only: opening on pointerdown would let the same tap's release
@@ -5570,14 +5854,22 @@ $("rankHomeBtn").addEventListener("click",function(){
   audio(); tone(1047,0.1,"sine",0.1); openRank();
 });
 $("rankCloseBtn").addEventListener("click",closeRank);
-$("rankRefreshBtn").addEventListener("click",function(){ refreshRank(); });
+$("rankRefreshBtn").addEventListener("click",function(){ refreshRank(true); });
 $("rankOverlay").addEventListener("click",function(ev){
   if(ev.target===this&&Date.now()-rankOpenedAt>500)closeRank();
 });
+/* back to this page / from background: sync right away */
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)refreshRank(false);
+});
+window.addEventListener("focus",function(){refreshRank(false);});
+window.addEventListener("pageshow",function(){refreshRank(false);});
 
 /* ---- submit from the challenge result card ---- */
+var rankFormSeq=0;
 function showRankForm(P){
   rankSubmitted=false;
+  var seq=++rankFormSeq;
   var counts={};
   BABIES.forEach(function(b){ counts[b.id]=0; });
   P.mine.forEach(function(n){ if(n.baby)counts[n.baby.id]++; });
@@ -5592,26 +5884,46 @@ function showRankForm(P){
   var savedName="";
   try{ savedName=localStorage.getItem(RANK_NAME_KEY)||""; }catch(e){}
   $("rankName").value=savedName;
-  /* tell them straight away roughly where this score lands */
-  var entries=loadLocalRank();
-  var myName=savedName.trim();
-  var ahead=entries.filter(function(e){
-    return e.name!==myName&&
-      (e.score>rankResultData.score||
-       (e.score===rankResultData.score&&e.babies>=rankResultData.babies));
-  }).length;
-  var rank=ahead+1;
-  if(rank<=RANK_MAX){
-    $("rankFormTitle").textContent="🏆 目前第 "+rank+" 名，填名字上榜吧";
-  }else{
-    $("rankFormMsg").textContent="这局大概第 "+rank+
-      " 名，还没进前 "+RANK_MAX+" 名，再冲一冲就能上榜啦 💗";
+  /* tell them straight away roughly where this score lands,
+     by the cloud board; fall back to this phone's cache offline */
+  function announce(entries){
+    if(seq!==rankFormSeq||rankSubmitted)return;
+    var myName=savedName.trim();
+    var ahead=entries.filter(function(e){
+      return e.name!==myName&&
+        (e.score>rankResultData.score||
+         (e.score===rankResultData.score&&e.babies>=rankResultData.babies));
+    }).length;
+    var rank=ahead+1;
+    if(rank<=RANK_MAX){
+      $("rankFormTitle").textContent="🏆 目前第 "+rank+" 名，填名字上榜吧";
+    }else{
+      $("rankFormMsg").textContent="这局大概第 "+rank+
+        " 名，还没进前 "+RANK_MAX+" 名，再冲一冲就能上榜啦 💗";
+    }
   }
+  var local=loadLocalRank();
+  if(local.length)announce(local);
+  fetchCloudRank().then(function(cloud){
+    announce(cloudDisplay(cloud));
+  },function(){});
 }
 var rankPendingEntry=null;
+function showRankDup(entry,best){
+  rankPendingEntry=entry;
+  $("rankDupText").innerHTML=
+    "「"+escHtml(entry.name)+"」已经在排行榜上啦<br>"+
+    "现有最高分 <span class='pink'>"+fmt(best.score)+"</span> 分 · "+
+    "本局 <span class='pink'>"+fmt(entry.score)+"</span> 分<br>"+
+    (entry.score<best.score
+      ?"点「更新分数」的话，榜上会变成 <span class='pink'>"+
+        fmt(entry.score)+"</span> 分（比现在低哦）"
+      :"点「更新分数」就用本局成绩更新那一条");
+  $("rankDupOverlay").classList.add("open");
+}
 function submitRank(){
   if(rankSubmitted||!rankResultData)return;
-  rankSubmitted=true;
+  rankSubmitted=true; /* lock first: no double-submit while syncing */
   var name=$("rankName").value.trim().slice(0,24)||"匿名宝宝";
   try{ localStorage.setItem(RANK_NAME_KEY,name); }catch(e){}
   var entry=sanitizeRank({
@@ -5621,57 +5933,98 @@ function submitRank(){
     diff:rankResultData.diff,
     date:new Date().toISOString()
   });
+  entry.pending=true; /* until the cloud confirms; auto-retries offline */
   if(document.activeElement&&document.activeElement.blur)
     document.activeElement.blur();
-  /* same name already on the board? let the player decide — never
-     silently add a second row under one name */
-  var same=loadLocalRank().filter(function(e){return e.name===name;});
-  if(!same.length){ doLocalRank(entry,false); return; }
-  var best=same[0];
-  same.forEach(function(e){ if(e.score>best.score)best=e; });
-  rankPendingEntry=entry;
-  $("rankDupText").innerHTML=
-    "「"+escHtml(name)+"」已经在排行榜上啦<br>"+
-    "现有最高分 <span class='pink'>"+fmt(best.score)+"</span> 分 · "+
-    "本局 <span class='pink'>"+fmt(entry.score)+"</span> 分<br>"+
-    (entry.score<best.score
-      ?"点「更新分数」的话，榜上会变成 <span class='pink'>"+
-        fmt(entry.score)+"</span> 分（比现在低哦）"
-      :"点「更新分数」就用本局成绩更新那一条");
-  $("rankDupOverlay").classList.add("open");
-}
-function doLocalRank(entry,forceReplace){
+  /* remember any same-name row in the cache before saving, then
+     save on this phone first so the score is never lost */
+  var localSame=loadLocalRank().filter(function(e){return e.name===name;});
+  saveLocalRank(loadLocalRank().concat([entry]));
+  lastRankEntryId=entry.id;
   var btn=$("rankSubmitBtn");
   btn.disabled=true; btn.textContent="上榜中…";
-  var merged=dedupeRank(loadLocalRank().filter(function(e){
-    return e.name!==entry.name;
-  }).concat([entry]));
-  var rank=merged.findIndex(function(e){return e.id===entry.id;})+1;
-  if(rank>RANK_MAX){
-    lastRankEntryId=null;
+  /* same name already on the shared board? let the player decide —
+     never silently add a second row or overwrite someone's row.
+     Check the fresh cloud board; offline, check this phone's cache
+     (sync re-checks before posting either way). */
+  function checkDup(entries){
+    var same=entries.filter(function(e){
+      return e.name===name&&e.id!==entry.id;
+    });
+    if(!same.length){doCloudRank(entry);return;}
+    var best=same[0];
+    same.forEach(function(e){if(e.score>best.score)best=e;});
     btn.disabled=false; btn.textContent="上榜";
-    rankSubmitted=false;   /* let them fix the name and try again */
-    $("rankFormMsg").textContent="这局第 "+rank+" 名，还没进前 "+RANK_MAX+
-      " 名，再来一局冲一冲！💗";
-    return;
+    showRankDup(entry,best);
   }
-  saveLocalRank(merged);
+  fetchCloudRank().then(function(cloud){
+    checkDup(cloud.concat(pendingLocal()));
+  },function(){
+    checkDup(localSame);
+  });
+}
+function doCloudRank(entry){
+  var btn=$("rankSubmitBtn");
+  btn.disabled=true; btn.textContent="上榜中…";
+  saveLocalRank(loadLocalRank().filter(function(e){
+    return e.id!==entry.id&&e.name!==entry.name;
+  }).concat([entry]));
   lastRankEntryId=entry.id;
-  btn.disabled=false; btn.textContent="上榜";
-  $("rankFormMsg").textContent="🎉 上榜啦，目前第 "+rank+" 名！";
-  $("rankForm").style.display="none";
-  setTimeout(function(){ openRank(true); },650);
+  function finish(msg,prefetched){
+    btn.disabled=false; btn.textContent="上榜";
+    $("rankFormMsg").textContent=msg;
+    $("rankForm").style.display="none";
+    setTimeout(function(){ openRank(true,prefetched); },650);
+  }
+  syncCloudEntry(entry).then(function(res){
+    if(res.dup){ /* someone took the name meanwhile: ask, don't overwrite */
+      btn.disabled=false; btn.textContent="上榜";
+      showRankDup(entry,res.dup);
+      return;
+    }
+    if(!res.posted){
+      clearPending(entry.id); /* didn't make top 100; stop retrying */
+      btn.disabled=false; btn.textContent="上榜";
+      rankSubmitted=false;   /* let them fix the name and try again */
+      $("rankFormMsg").textContent="这局第 "+res.rank+" 名，还没进前 "+
+        RANK_MAX+" 名，再来一局冲一冲！💗";
+      return;
+    }
+    /* cloud confirmed; pull the full board for the real rank,
+       then open it with their row highlighted */
+    return fetchCloudRank().then(function(cloud){
+      var all=cloudDisplay(cloud);
+      var rank=all.findIndex(function(e){return e.id===entry.id;})+1;
+      finish(rank>0&&rank<=RANK_MAX
+        ?"🎉 上榜啦，目前第 "+rank+" 名，大家打开排行榜都能看到你！"
+        :"🎉 上榜啦，大家打开排行榜都能看到你！",all);
+    },function(){
+      clearPending(entry.id);
+      finish("🎉 上榜啦，大家打开排行榜都能看到你！",res.cloud);
+    });
+  },function(){
+    finish("💗 成绩先记在这台手机上了，网络恢复后打开一次排行榜，"+
+      "就会自动同步给大家看哦",null);
+  });
 }
 $("rankDupUpdateBtn").addEventListener("click",function(){
   $("rankDupOverlay").classList.remove("open");
   if(rankPendingEntry){
     var entry=rankPendingEntry; rankPendingEntry=null;
-    doLocalRank(entry,true);
+    entry.replace=true; entry.pending=true;
+    delete rankDupBlocked[entry.id];
+    doCloudRank(entry);
   }
 });
 $("rankDupRenameBtn").addEventListener("click",function(){
   $("rankDupOverlay").classList.remove("open");
-  rankPendingEntry=null;
+  if(rankPendingEntry){
+    /* drop the pending row saved under the taken name */
+    var dropId=rankPendingEntry.id;
+    rankPendingEntry=null;
+    saveLocalRank(loadLocalRank().filter(function(e){return e.id!==dropId;}));
+    if(lastRankEntryId===dropId)lastRankEntryId=null;
+  }
   rankSubmitted=false;
   var input=$("rankName");
   input.focus(); input.select();
